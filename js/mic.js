@@ -42,7 +42,7 @@ G.Mic = class {
     this.held = true; if (!V.v.down()) this.end(this.T.err.other, true, { why: '듣기를 시작하지 못함' });
   }
   again() { if (this.st === 'on') V.v.down(true); }
-  up() { this.held = false; if (this.st === 'on') V.v.up(); }
+  up() { this.held = false; if (this.st === 'on') { V.v.up(); this.u.shutk?.(); } }
   cancel(why = '취소') { if (!this.busy) return false; const s = this.st; this.skip = s === 'fin'; if (s === 'on') V.v.cancel(); this.end(this.T.cancel, false, { why }); return true; }
   got(q, m) {
     if (this.skip || this.st !== 'fin') { this.skip = false; return; } const o = { why: m.why, raw: m.heard, sec: m.sec, ms: m.ms, net: m.msNet, off: q.off, w0: 0, w: m.words.filter(w => w.cls || w.suf).map(w => `${w.txt}(${w.p.toFixed(1)})`).join(' '), text: q.text };
@@ -51,14 +51,16 @@ G.Mic = class {
     this.heard = q.text; this.end(this.T.sent, false, o); this.u.send(q.text, { raw: m.heard, fz: q.fz, lost: q.lost }); this.mark(o);
   }
   // 보낸 말이 바로 실행됐는지, 되물었는지, 못 받았는지
-  mark(o) { const W = this.u.world?.(), l = this.log[this.log.length - 1], R = W?.hist?.[W.hist.length - 1]; if (!l || !R) return; if (R.kind === 'ans') { l.st = 'ans'; if (!/취소|아니|하지|됐어|그만/.test(o.text)) for (let i = this.log.length - 1; i--;) if (this.log[i].st) { if (this.log[i].st === 'ask') this.log[i].st = 'ask1'; break; } return; } l.st = W.prop?.s?.id === 'ro' && W.prop.t >= W.t - .01 || R.g.some(g => g.need) ? 'ask' : R.g.some(g => g.ids?.length && !g.why) ? 'run' : 'no'; }
+  // 명령대로 되지 않은 말을 가른다. 못 받음: 아무 부대도 움직이지 않음. 의심: 곧바로 취소하거나 같은 부대에 고쳐 말함
+  judge() { const W = this.u.world?.(), H = W?.hist || [], sg = R => R.g.map(g => g.ids.join('+') + ':' + g.steps.map(q => q.act + (q.place?.name || '')).join('>')).join('/'); for (const l of this.log) { if (l.st !== 'run' || !l.R) continue; const R = l.R, bad = R.log.some(e => e.kind === '실패'), done = R.log.some(e => /^(?:시작|적용|예약|결과|완료|자체 판단)$/.test(e.kind)); if (bad && !done) { l.st = 'no'; continue; } const I = new Set(R.g.flatMap(g => g.ids)), n = H[H.indexOf(R) + 1]; if (n && n.t - R.t < 13 && (n.kind === 'ans' ? /취소|아니|하지\s*마|그만/.test(n.text) : /^(?:음성|입력|예약 취소)$/.test(n.via) && n.g.some(g => g.ids.some(i => I.has(i))) && sg(n) !== sg(R))) l.st = 'sus'; } }
+  mark(o) { const W = this.u.world?.(), l = this.log[this.log.length - 1], R = W?.hist?.[W.hist.length - 1]; if (!l || !R) return; l.R = R; l.T = W.t; if (R.kind === 'ans') { l.st = 'ans'; if (!/취소|아니|하지|됐어|그만/.test(o.text)) for (let i = this.log.length - 1; i--;) if (this.log[i].st) { if (this.log[i].st === 'ask') this.log[i].st = 'ask1'; break; } return; } l.st = W.prop?.s?.id === 'ro' && W.prop.t >= W.t - .01 || R.g.some(g => g.need) ? 'ask' : R.g.some(g => g.ids?.length && !g.why) ? 'run' : 'no'; }
   // 어떻게 끝나든 이곳을 지난다: 소리와 화면을 되돌리고 기록을 남긴다
   end(msg, bad, o = {}) { if (this.L) { this.log.push({ ...this.L, ...o }); this.L = null; } this.st = 'idle'; this.held = false; this.u.hush(false); this.draw(msg, bad); this.u.back?.(); }
   // 전투 기록에 붙는 글. 성공하지 못한 것도 모두 남는다
   report() {
     const f = t => `${String(t / 60 | 0).padStart(2, '0')}:${String(t % 60 | 0).padStart(2, '0')}`, d = V.d, st = V.st === 'ready' ? `음성 인식 준비됨 (받기 ${(d.down / 1000).toFixed(1)}초${d.kept ? ', 전에 받아 둔 것 사용' : ''}, 준비 ${(d.build / 1000).toFixed(1)}초)` : V.st === 'fail' ? '음성 인식을 쓸 수 없음: ' + V.why : V.st === 'load' ? V.text : '음성 인식 꺼짐';
-    const C = this.log.filter(l => l.st !== 'ans' && !/취소/.test(l.why || '') && l.why !== '무음'), c = k => C.filter(l => k.includes(l.st)).length, r = c(['run']), a = c(['ask', 'ask1']), sum = C.length ? `\n바로 실행 ${r}, 확인 뒤 실행 ${a}, 못 받음 ${C.length - r - a} (바로 실행 ${Math.round(r / C.length * 100)}%)` : '';
-    return '\n\n[마이크 기록] ' + st + '\n' + (this.log.length ? `${this.log.length}번\n` + this.log.map((l, i) => `${i + 1}. ${f(l.t)} ${l.sec ? `말 ${l.sec.toFixed(1)}초, 알아듣기 ${(l.ms / 1000).toFixed(1)}초, ` : ''}끝난 이유: ${l.why || '알 수 없음'}${l.raw !== undefined ? ` / 들린 말: ${l.raw || '(없음)'} / 고른 낱말: ${l.w || '(없음)'} / 차이 ${l.off?.toFixed(1)}` : ''} / 보낸 글: ${l.text || '(없음)'}`).join('\n') + sum : '쓰지 않음');
+    this.judge(); const C = this.log.filter(l => l.st !== 'ans' && !/취소/.test(l.why || '') && l.why !== '무음'), c = k => C.filter(l => k.includes(l.st)).length, r = c(['run']), a = c(['ask', 'ask1']), z = c(['sus']), KO = { run: '바로 실행', ask: '되물음', ask1: '되묻고 실행', sus: '잘못 실행 의심', no: '실행 안 됨', ans: '물음에 답' }, sum = C.length ? `\n바로 실행 ${r}, 확인 뒤 실행 ${a}, 잘못 실행 의심 ${z}, 못 받음 ${C.length - r - a - z} (바로 실행 ${Math.round(r / C.length * 100)}%)` : '';
+    return '\n\n[마이크 기록] ' + st + '\n' + (this.log.length ? `${this.log.length}번\n` + this.log.map((l, i) => `${i + 1}. ${f(l.t)} ${l.sec ? `말 ${l.sec.toFixed(1)}초, 알아듣기 ${(l.ms / 1000).toFixed(1)}초, ` : ''}끝난 이유: ${l.why || '알 수 없음'}${l.raw !== undefined ? ` / 들린 말: ${l.raw || '(없음)'} / 고른 낱말: ${l.w || '(없음)'} / 차이 ${l.off?.toFixed(1)}` : ''} / 보낸 글: ${l.text || '(없음)'} / 처리: ${KO[l.st] || '못 받음'}`).join('\n') + sum : '쓰지 않음');
   }
 };
 })(window);
