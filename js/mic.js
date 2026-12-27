@@ -23,7 +23,7 @@ G.Mic = class {
     document.body.classList.add('mic'); const v = V.h; v.state = () => this.badge(); v.ready = () => this.lex(1); v.read = r => { const q = G.words(r, this.u.world?.()); if (q.ok && !this.u.full?.(q.text)) q.ok = false; return q; };
     v.start = () => { this.st = 'on'; this.t1 = now(); this.u.ready?.(); this.draw(); }; v.level = (r, act) => { if (act) this.u.box.style.setProperty('--lv', Math.min(1, r * 14).toFixed(2)); }; v.think = () => { this.st = 'fin'; this.t2 = now(); this.draw(); };
     v.none = why => { this.heard = ''; this.end(this.T.empty, true, { why }); }; v.cancel = () => { }; v.mic = (on, why) => { if (!on && why === 'lost') { this.end(this.T.err.lost, true, { why: '마이크 연결이 끊김' }); } }; v.fail = m => { if (this.busy) this.end(this.T.err.other, true, { why: '오류: ' + m }); else this.badge(); };
-    v.result = (q, m) => this.got(q, m); V.start(); this.badge(); this.iv = setInterval(() => { this.lex(); if (this.st === 'fin' && now() - this.t2 > 15000) this.end(this.T.err.other, true, { why: '15초 넘게 답이 없음' }); }, 400);
+    v.result = (q, m) => this.got(q, m); V.start(); this.badge(); this.iv = setInterval(() => { this.lex(); this.learn(); if (this.st === 'fin' && now() - this.t2 > 15000) this.end(this.T.err.other, true, { why: '15초 넘게 답이 없음' }); }, 400);
     // 전에 마이크를 허락했으면 묻지 않고 켜 둔다
     navigator.permissions?.query({ name: 'microphone' }).then(p => { if (p.state === 'granted') V.v?.openMic(); }).catch(() => { });
   }
@@ -50,12 +50,23 @@ G.Mic = class {
     if (q.none || !q.text) { this.heard = ''; return this.end(this.T.again, true, o); } if (!q.ok && !this.u.full?.(q.text) && !q.K.some(k => k.c === 'U' || k.c === 'A')) { this.heard = q.text; return this.end(this.T.half, true, o); }
     this.heard = q.text; this.end(this.T.sent, false, o); this.u.send(q.text, { raw: m.heard, fz: q.fz, lost: q.lost }); this.mark(o);
   }
+  // 플레이하면서 배우기: 되물음에 "맞다"고 했거나, 못 알아들어 곧바로 다시 말해 성공한 것만 센다
+  learn() {
+    const W = this.u.world?.(), H = W?.hist, L = G.Learn; if (!H || !L || this.busy) return; this.log.forEach((l, i) => {
+      if (l.ln || !l.raw || l.st === 'run' || l.st === 'ans' || l.st === 'sus') return; try {
+        if (l.R && /^ask/.test(l.st || '')) { const n = H[H.indexOf(l.R) + 1]; if (!n) return; l.ln = 1; if (n.kind !== 'ans') { l.ln = 0; l.st9 = 1; } else { const t = n.text || ''; if (/취소|아니|하지|됐어|그만/.test(t)) return void L.teach(l.raw, l.text, W, -1); const u = Object.values(G.UNIT).find(u => t.includes(u)) || (/전 부대/.test(t) ? '전 부대' : ''); return void L.teach(l.raw, u ? u + ' ' + l.text : l.text, W); } }
+        const m = this.log[i + 1]; if (!m) return; if (m.t - l.t > 20 || m.st !== 'run') { l.ln = 1; return; } if (W.t - m.t < 13 && !W.over) return; l.ln = 1; this.judge(); if (m.st === 'run') L.teach(l.raw, m.text, W);
+      } catch { l.ln = 1; }
+    });
+  }
   // 보낸 말이 바로 실행됐는지, 되물었는지, 못 받았는지
   // 명령대로 되지 않은 말을 가른다. 못 받음: 아무 부대도 움직이지 않음. 의심: 곧바로 취소하거나 같은 부대에 고쳐 말함
-  judge() { const W = this.u.world?.(), H = W?.hist || [], sg = R => R.g.map(g => g.ids.join('+') + ':' + g.steps.map(q => q.act + (q.place?.name || '')).join('>')).join('/'); for (const l of this.log) { if (l.st !== 'run' || !l.R) continue; const R = l.R, bad = R.log.some(e => e.kind === '실패'), done = R.log.some(e => /^(?:시작|적용|예약|결과|완료|자체 판단)$/.test(e.kind)); if (bad && !done) { l.st = 'no'; continue; } const I = new Set(R.g.flatMap(g => g.ids)), n = H[H.indexOf(R) + 1]; if (n && n.t - R.t < 13 && (n.kind === 'ans' ? /취소|아니|하지\s*마|그만/.test(n.text) : /^(?:음성|입력|예약 취소)$/.test(n.via) && n.g.some(g => g.ids.some(i => I.has(i))) && sg(n) !== sg(R))) l.st = 'sus'; } }
+  judge() { const W = this.u.world?.(), H = W?.hist || [], sg = R => R.g.map(g => g.ids.join('+') + ':' + g.steps.map(q => q.act + (q.place?.name || '')).join('>')).join('/'); for (const l of this.log) { if (l.st !== 'run' || !l.R) continue; const R = l.R, bad = R.log.some(e => e.kind === '실패'), done = R.log.some(e => /^(?:시작|적용|예약|결과|완료|자체 판단)$/.test(e.kind)); if (bad && !done) { l.st = 'no'; continue; } const I = new Set(R.g.flatMap(g => g.ids)), n = H[H.indexOf(R) + 1]; if (n && n.t - R.t < 13 && (n.kind === 'ans' ? /취소|아니|하지\s*마|그만/.test(n.text) : /^(?:음성|입력|예약 취소)$/.test(n.via) && n.g.some(g => g.ids.some(i => I.has(i))) && sg(n) !== sg(R) && (/아니|말고|취소|라고|라니까/.test(n.text) || G.soundLike((n.text || '').replace(/\s/g, ''), (R.text || '').replace(/\s/g, '')) < .45))) l.st = 'sus'; } }
   mark(o) { const W = this.u.world?.(), l = this.log[this.log.length - 1], R = W?.hist?.[W.hist.length - 1]; if (!l || !R) return; l.R = R; l.T = W.t; if (R.kind === 'ans') { l.st = 'ans'; if (!/취소|아니|하지|됐어|그만/.test(o.text)) for (let i = this.log.length - 1; i--;) if (this.log[i].st) { if (this.log[i].st === 'ask') this.log[i].st = 'ask1'; break; } return; } l.st = W.prop?.s?.id === 'ro' && W.prop.t >= W.t - .01 || R.g.some(g => g.need) ? 'ask' : R.g.some(g => g.ids?.length && !g.why) ? 'run' : 'no'; }
   // 어떻게 끝나든 이곳을 지난다: 소리와 화면을 되돌리고 기록을 남긴다
   end(msg, bad, o = {}) { if (this.L) { this.log.push({ ...this.L, ...o }); this.L = null; } this.st = 'idle'; this.held = false; this.u.hush(false); this.draw(msg, bad); this.u.back?.(); }
+  // 짧은 기록에 붙는 글: 잘못되거나 되물은 것만
+  brief() { this.judge(); const f = t => `${String(t / 60 | 0).padStart(2, '0')}:${String(t % 60 | 0).padStart(2, '0')}`, C = this.log.filter(l => l.st !== 'ans' && !/취소/.test(l.why || '') && l.why !== '무음'), B = C.filter(l => l.st !== 'run'), KO = { ask: '되물음', ask1: '되묻고 실행', sus: '잘못 실행 의심', no: '실행 안 됨' }; return '\n\n[마이크 오류] ' + (C.length ? `${C.length}번 가운데 바로 실행 ${C.length - B.length}번` : '쓰지 않음') + B.map(l => `\n${f(l.t)} ${KO[l.st] || '못 받음'}: 들린 말 "${l.raw || ''}", 보낸 글 "${l.text || ''}"`).join(''); }
   // 전투 기록에 붙는 글. 성공하지 못한 것도 모두 남는다
   report() {
     const f = t => `${String(t / 60 | 0).padStart(2, '0')}:${String(t % 60 | 0).padStart(2, '0')}`, d = V.d, st = V.st === 'ready' ? `음성 인식 준비됨 (받기 ${(d.down / 1000).toFixed(1)}초${d.kept ? ', 전에 받아 둔 것 사용' : ''}, 준비 ${(d.build / 1000).toFixed(1)}초)` : V.st === 'fail' ? '음성 인식을 쓸 수 없음: ' + V.why : V.st === 'load' ? V.text : '음성 인식 꺼짐';

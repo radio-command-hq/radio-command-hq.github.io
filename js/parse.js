@@ -11,7 +11,7 @@ const norm = t => { for (const [a, b] of TYPO) t = t.replace(a, b); return t.rep
 // 지도에 없는 이름이면 소리가 비슷한 곳을 찾아 되묻는다
 const jamo = w => [...w].flatMap(c => { const k = c.charCodeAt(0) - 0xAC00; return k < 0 || k > 11171 ? [c] : [100 + (k / 588 | 0), 200 + ((k % 588) / 28 | 0), ...(k % 28 ? [300 + k % 28] : [])]; });
 const lev = (a, b) => { let p = b.map((_, i) => i + 1); p.unshift(0); for (let i = 1; i <= a.length; i++) { const q = [i]; for (let j = 1; j <= b.length; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = q; } return p[b.length]; };
-const STOP = /^(?:적|적들|적군|적병|놈|놈들|저놈들?|빨리|신속|신속히|조용|조용히|은밀|은밀히|크게|모두|전부|다시|지금|바로|먼저|그리고|천천히|일단|거기|저기|여기|그쪽|이쪽|저쪽|근처|주변|건물|남은|계속|우리|아군|좀|해|해줘|하라|그냥|얼른|당장|왼쪽|오른쪽|앞|뒤|옆|안|밖|위|아래|부근|일대|지역|지점|병력|인원|함께|같이|서로|따로|새로|최대한|제대로|그대로|차례|순서|횡대|종대|일렬|전방|후방|정면|측면|좌측|우측|반대|전속력|수류탄|유탄|기관총|화력|총|즉시|급히|조심|조심히|조심해서|몰래|멀리|넓게|가까이|가까운|안전|안전한|곳|쪽|방향|한|두|세|명|들|들켰네|그|저|이|것|수|때|중|다음|나서|있는|있던|보이는|발견한|하면서|하고|해서|가서|목표|위치|자리|길|산|숲|엄폐|은폐|후폭풍|부상자|부상병|환자|탄약|상황|보고|요청|지원|서서히|재빨리|빠르게|확실히|철저히|꼼짝|절대|아직|잠시|잠깐|이제|인제|어서|다|못|안전하게|기도비닉|스나이퍼|저격수|드론|판처파우스트|연막|포탄|경계|준비|대기|각|전|각자|서서|엎드려서|건너|건너편|너머|가로|세로|좌우|퍼져|퍼져라|퍼지|벌려|벌리|흩어져|산개|펼쳐|간격|입구|출구|옥상|창문|창가|종탑|지붕|꼭대기|전속|그럼|경유|순서대로|이어서|도착|도착하면|끝나면|예약|교전|기동|우선|자동|사용|사용해서|이용|활용|높은|가장|제일|적위치|적의|배후|노려|바로|뛰어가|뛰어가서|저희|병사|부터|선두|후미|쏠|있도록|변경|교체|가능한|각각|그쪽으로|거기로|일부|절반|준비되면|계획|신호|명령|돌아|시작|개시|돌격|바람|터트려|터뜨려|터트려라|쏴버려|판처|폭약|폭파|폭파해|동안|달릴|뛸|사거리|사거리내|발씩|각각|순서|점령지|다른|나머지)$/, JO = /(?:에서부터|쪽으로|에서|으로|까지|부터|에게|쪽에|쪽|에|을|를|로|은|는|이|가|도|의|만)$/;
+const STOP = /^(?:적|적들|적군|적병|놈|놈들|저놈들?|빨리|신속|신속히|조용|조용히|은밀|은밀히|크게|모두|전부|다시|지금|바로|먼저|그리고|천천히|일단|거기|저기|여기|그쪽|이쪽|저쪽|근처|주변|건물|남은|계속|우리|아군|좀|해|해줘|하라|그냥|얼른|당장|왼쪽|오른쪽|앞|뒤|옆|안|밖|위|아래|부근|일대|지역|지점|병력|인원|함께|같이|서로|따로|새로|최대한|제대로|그대로|차례|순서|횡대|종대|일렬|전방|후방|정면|측면|좌측|우측|반대|전속력|수류탄|유탄|기관총|화력|총|즉시|급히|조심|조심히|조심해서|몰래|멀리|넓게|가까이|가까운|안전|안전한|곳|쪽|방향|한|두|세|명|들|들켰네|그|저|이|것|수|때|중|다음|나서|있는|있던|보이는|발견한|하면서|하고|해서|가서|목표|위치|자리|길|산|숲|엄폐|은폐|후폭풍|부상자|부상병|환자|탄약|상황|보고|요청|지원|서서히|재빨리|빠르게|확실히|철저히|꼼짝|절대|아직|잠시|잠깐|이제|인제|어서|다|못|안전하게|기도비닉|스나이퍼|저격수|드론|판처파우스트|연막|포탄|경계|준비|대기|각|전|각자|서서|엎드려서|건너|건너편|너머|가로|세로|좌우|퍼져|퍼져라|퍼지|벌려|벌리|흩어져|산개|펼쳐|간격|입구|출구|옥상|창문|창가|종탑|지붕|꼭대기|전속|그럼|경유|순서대로|이어서|도착|도착하면|끝나면|예약|교전|기동|우선|자동|사용|사용해서|이용|활용|높은|가장|제일|적위치|적의|배후|노려|바로|뛰어가|뛰어가서|저희|병사|부터|선두|후미|쏠|있도록|변경|교체|가능한|각각|그쪽으로|거기로|일부|절반|준비되면|계획|신호|명령|돌아|시작|개시|돌격|바람|터트려|터뜨려|터트려라|쏴버려|판처|폭약|폭파|폭파해|동안|달릴|뛸|사거리|사거리내|발씩|각각|순서|점령지|다른|나머지|남북|동서|북쪽|남쪽|동쪽|서쪽|건너편으로)$/, JO = /(?:에서부터|쪽으로|에서|으로|까지|부터|에게|쪽에|쪽|에|을|를|로|은|는|이|가|도|의|만)$/;
 function guess(seg, W) {
   let best = null, unk = null, alt = null; for (const w0 of seg.split(/[\s,.!?~]+/)) { if (w0.length < 2) continue; const w = (w0.length > 2 ? w0.replace(JO, '') || w0 : w0).replace(/(?<=..)으$/, ''), lc = /(?:으로|까지|쪽|에|로|으)$/.test(w0) && w !== w0 || W.near1 === w0 && !/(?:게|히|서|고|며|록|면|이|씩|만|은|는|도)$/.test(w0); if (w.length < 2 || STOP.test(w) || STOP.test(w0) || /^(?:적|놈|곳|길|산|앞|뒤|옆)[을를이가은는]$/.test(w0) || /\d/.test(w)) continue; const a = jamo(w); let hit = 0; for (const p of W.T.places) for (const n of [p.name, ...(p.alias || [])]) { if (p.t === 'hq' && n !== '본부' || Math.abs(n.length - w.length) > 1 || n.length < 2) continue; const b = jamo(n.replace(/\s/g, '')), d = lev(a, b); if (d <= Math.max(1, Math.floor(b.length * .42))) { hit = 1; if (!best || d < best.d) { if (best && best.p !== p && best.d - d < 1) alt = best; best = { d, p, w, n: b.length }; } else if (d === best.d && p !== best.p) alt = { d, p, w }; } } if (!hit && lc && !unk) unk = w; }
   return best ? { best, amb: alt && alt.d === best.d && alt.p } : unk ? { unk } : null;
@@ -21,7 +21,7 @@ const UNW = ['박격', '수색', '수색대', '박격포', '박격포반', '수�
 const VERBS = [
   ['aid', /(?:부상|환자|다친|쓰러진)[^,.]*?(?:조치|치료|처치|구호|구조|돌봐|돌보|챙겨|챙기|후송|옮겨|옮기|대피|이송|수습|구해|구하|살려|끌어)|응급\s*(?:처치|조치)|후송|치료/g],
   ['snipe', /저격(?!\s*(?:수|조|팀))/g],
-  ['holdfire', /사격\s*(?:중지|금지|하지)|쏘지\s*(?:마|말)|발포\s*금지|포격\s*중지/g],
+  ['holdfire', /사격\s*(?:중지|중단|금지|하지|그만|멈)|쏘지\s*(?:마|말)|발포\s*금지|포격\s*중지/g],
   ['defend', /(?:후퇴|철수|퇴각)하지\s*(?:마|말)|물러(?:서|나)지\s*(?:마|말)/g],
   ['halt', /(?:공격|이동|전진)하지\s*(?:마|말)|가지\s*(?:마|말)/g],
   ['qclear', /(?:예약|남은\s*명령|다음\s*명령|대기\s*명령)[^,.]*(?:취소|지워|없애|삭제)/g],
@@ -38,7 +38,7 @@ const VERBS = [
   ['ambush', /매복/g],
   ['defend', /방어|사수|지켜|진지|엄폐|은폐|숨어|엎드|자리\s*(?:를\s*|좀\s*)?(?:잡|지키)|포진|배치|진을?\s*(?:치|쳐)|방어선|머물|버티|지키|막고|막아|유지|참호|버텨|경계|올려\s*보내/g],
   ['move', /이동|기동|도하|움직|출발|달려|뛰어|진입|옮겨|붙어|따라와|전진|진출|진격|접근|올라가|들어가|건너|앞장|집결|집합|(?:로|쪽|까지|에)\s*가(?:라|서|줘|자|세요|고|있|$|\s|\.|,)|(?:로|쪽|까지|에|서)\s*(?:간다|가자|갑|가도록|가게|갈\s*것)|향해|향한|가라|나아가|앞으로(?=\s*$|\s*[.,!]|\s*(?:가|나))/g],
-  ['halt', /정지|멈춰|멈추|대기|기다|가만|스톱|중지|취소/g],
+  ['halt', /정지|멈춰|멈추|대기|기다|가만|스톱|중지|중단|그만(?!큼)|취소/g],
 ];
 const REPORT = /보고|상황|상태|어디|위치|피해|탄약|응답|들리|감도|보이|몇\s*명/;
 function units(t, W) {
@@ -77,6 +77,8 @@ function places(t, W) {
   // "묘지 동쪽 능선", "읍내 표적 8", "G1 가장 높은 고지"는 한 곳이다
   for (let i = out.length - 1; i > 0; i--) { const a = out[i - 1], b = out[i], g = t.slice(a.e, b.i); if (!/^\s*(?:의|에서|에|안의?|쪽|에\s*있는)?\s*$/.test(g)) continue; if (/^[동서남북]+쪽/.test(b.name) && !b.rel) { out.splice(i, 1); used.splice(used.findIndex(u => u[0] === b.i), 1); } else if (/^표적/.test(b.name) && !/^표적/.test(a.name)) out.splice(i - 1, 1); else if (b.high && b.rel && !a.rel) { const q = top(a.x, a.y, a.grid ? a.sub ? 8 : 24 : 34); a.x = q[0]; a.y = q[1]; a.name += ' 높은 곳'; a.e = b.e; out.splice(i, 1); } }
   for (const o of out) { const s = t.slice(o.e, o.e + 9); m = /^\s*(?:의\s*)?(약간\s*|조금\s*|살짝\s*|좀\s*|바로\s*)?(북동|북서|남동|남서|북|남|동|서)(?:쪽|측|편|방)?(?=\s|으로|까지|에|을|의|,|$|사면|능선)/.exec(s); if (m && !/우회/.test(t.slice(o.e + m[0].length, o.e + m[0].length + 6))) { const d = G.DIRS.find(d => d[0] === m[2]), l = Math.hypot(d[1], d[2]), k = o.grid ? 16 : m[1] ? 15 : 30; o.dx = d[1] / l; o.dz = d[2] / l; o.ox = o.x; o.oy = o.y; o.x += d[1] / l * k; o.y += d[2] / l * k; o.name += ' ' + m[2] + '쪽'; delete o.b; used.push([o.e, o.e + m[0].length]); o.e += m[0].length; const r = /^\s*(?:의\s*)?(?:능선|언덕|봉우리|산(?=\s|에|으|을|$)|숲|둑)/.exec(t.slice(o.e, o.e + 7)); if (r) { const h = top(o.x, o.y, 22); if (!/숲|둑/.test(r[0])) { o.x = h[0]; o.y = h[1]; } o.name += ' ' + r[0].trim(); used.push([o.e, o.e + r[0].length]); o.e += r[0].length; } } }
+  // "다리 왼쪽": 본부에서 목표를 바라볼 때의 왼쪽과 오른쪽
+  for (const o of out) if (!o.rel) { m = /^\s*(?:의\s*)?(약간\s*|조금\s*|살짝\s*|좀\s*|바로\s*)?(왼|오른|좌|우)(?:쪽|측|편)(?=\s|으로|까지|에|을|의|,|$)/.exec(t.slice(o.e, o.e + 12)); if (m && !/우회|돌아/.test(t.slice(o.e + m[0].length, o.e + m[0].length + 7))) { const v = G.side9(W, m[2]), k = o.grid ? 16 : m[1] ? 15 : 28; o.x += v[0] * k; o.y += v[1] * k; o.name += /왼|좌/.test(m[2]) ? ' 왼쪽' : ' 오른쪽'; delete o.b; used.push([o.e, o.e + m[0].length]); o.e += m[0].length; } }
   // 앞, 뒤, 옆, 너머, 층과 옥상
   for (const o of out) { if (m = /^\s*(?:의\s*)?(종탑|탑\s*위|옥상|지붕(?!\s*집)|꼭대기|위층|[2-4]\s*층|[이삼사]\s*층|위(?=에|로|\s))(?:\s*창(?:가|문))?/.exec(t.slice(o.e, o.e + 12))) { o.up = /종탑|탑|옥상|지붕|꼭대기|위(?!층)/.test(m[1]) ? 9 : +m[1][0] || { 이: 2, 삼: 3, 사: 4 }[m[1][0]] || 2; used.push([o.e, o.e + m[0].length]); o.e += m[0].length; } if (m = /^\s*(?:을|를|의|쪽)?\s*(넘어|너머|건너편|앞|뒤편|뒤|옆)(?!장|따|산|쪽\s*산)/.exec(t.slice(o.e, o.e + 8))) { if (/넘어|너머|건너편/.test(m[1])) o.over = 1; else o.mod = m[1][0]; o.name += { 앞: ' 앞', 뒤: ' 뒤', 옆: ' 옆' }[o.mod] || ''; used.push([o.e, o.e + m[0].length]); o.e += m[0].length; } }
   // "주유소 북쪽 참호", "참호로": 그 근처에 실제로 있는 참호를 찾는다
@@ -84,8 +86,9 @@ function places(t, W) {
   re = /(?:강|냇물|냇가|개울|하천|개천|시내|물)\s*(?:을|를)?\s*(?=건너)/g; while (m = re.exec(t)) if (!/[가-힣]/.test(t[m.index - 1] || '')) put(m.index, re.lastIndex, { rel: [0, 0], water: 1, name: '강' });
   re = /적\s*(?:의\s*)?참호(?!선)/g; while (m = re.exec(t)) put(m.index, re.lastIndex, { rel: [0, 0], trench: 1, foe: 1, name: '적 참호' });
   re = /(?:건물\s*)?(?:([2-4])|([이삼사]))\s*층(?:\s*창(?:가|문))?|옥상|지붕\s*위/g; while (m = re.exec(t)) put(m.index, re.lastIndex, { rel: [0, 0], up: +m[1] || { 이: 2, 삼: 3, 사: 4 }[m[2]] || 9, name: '건물 위층' });
-  re = /(?:가까운\s*)?참호(?=\s*(?:로|에|를|안|속|까지|쪽|앞|점령|확보|공격|이동|들어))/g; while (m = re.exec(t)) put(m.index, re.lastIndex, { rel: [0, 0], trench: 1, name: '가까운 참호' });
+  re = /(?:가까운\s*)?참호(?=\s*(?:로|에|를|안|속|까지|쪽|앞|점령|확보|공격|이동|들어|방어|대기|엄폐|숨|기다|지켜))/g; while (m = re.exec(t)) put(m.index, re.lastIndex, { rel: [0, 0], trench: 1, name: '가까운 참호' });
   re = /(북동|북서|남동|남서|북|남|동|서)(?:쪽|측|방향?)(?:으로|에)?\s*(?:(\d+)\s*(?:미터|m|M)|(능선|언덕|봉우리|고지))?/g; while (m = re.exec(t)) { if (/^\s*(?:크게|멀리|넓게|빙|살짝|조금|좀)?\s*(?:빙\s*)?(?:우회|돌아|돌)/.test(t.slice(re.lastIndex))) continue; const d = G.DIRS.find(d => d[0] === m[1]), l = Math.hypot(d[1], d[2]), k = +m[2] || (m[3] ? 60 : 50); put(m.index, re.lastIndex, { rel: [d[1] / l * k, d[2] / l * k], high: m[3] ? 1 : 0, dir: m[2] || m[3] ? 0 : 1, name: m[3] ? m[1] + '쪽 ' + m[3] : m[1] + '쪽 ' + k + 'm' }); }
+  re = /(왼|오른)쪽(?:으로|에)\s*(?:(\d+)\s*(?:미터|m|M))?/g; while (m = re.exec(t)) { if (/^\s*(?:크게|멀리|넓게|빙|살짝|조금|좀)?\s*(?:빙\s*)?(?:우회|돌|벌|퍼)/.test(t.slice(re.lastIndex)) || !G.side9) continue; const v = G.side9(W, m[1]), k = +m[2] || 40; put(m.index, re.lastIndex, { rel: [v[0] * k, v[1] * k], name: m[1] + '쪽 ' + k + 'm' }); }
   return out.sort((a, b) => a.i - b.i);
 }
 const bp = i => { const b = G.M.buildings[i]; return { x: b.x, y: b.z, r: 6, b: i, name: b.nm || b.no + '번 건물' }; };
@@ -177,14 +180,14 @@ function parse(text, W, last, deep = 0) {
   for (let i = out.length - 1; i--;) for (const s of out[i].steps) if (s.bare && out[i + 1].steps[0] && !['via', 'halt'].includes(out[i + 1].steps[0].act)) { s.act = out[i + 1].steps[0].act; if (s.act === 'fire') s.act = 'cover'; } // "1분대 표적 1, 2분대 표적 2 공격"
   return out;
 }
-const L = { move: '이동', attack: '공격', defend: '방어', recon: '정찰', retreat: '후퇴', halt: '정지', cover: '엄호', join: '합류', ambush: '매복', holdfire: '사격 중지', firefree: '자유 사격', fire: '포격', smoke: '연막', clear: '건물 점령', snipe: '저격', aid: '부상자 조치', resup: '탄약 보급', thermal: '열상 탐지', follow: '따라가며 엄호', avoid: '교전 회피', climb: '배치', auto: '자동 지원 사격', autooff: '자동 사격 중지', mtadv: '사거리까지 전진해 지원 사격', pol1: '무기 자유 사용', pol0: '무기 아껴 쓰기', qclear: '예약 취소', pzfree: '판처파우스트 자유 사용', pzf: '판처파우스트 사격', c4: 'C4 폭파', via: '경유', drecon: '드론 정찰', dstrike: '드론 공격', dback: '드론 복귀' };
+const L = { move: '이동', attack: '공격', defend: '방어', recon: '정찰', retreat: '후퇴', halt: '정지', cover: '엄호', join: '합류', ambush: '매복', holdfire: '사격 중지', firefree: '자유 사격', fire: '포격', smoke: '연막', clear: '건물 점령', snipe: '저격', aid: '부상자 조치', resup: '탄약 보급', thermal: '열상 탐지', follow: '따라가며 엄호', avoid: '교전 회피', climb: '배치', auto: '표적마다 사격 건의', autooff: '사격 건의 중지', mtadv: '사거리까지 전진해 지원', pol1: '무기 자유 사용', pol0: '무기 아껴 쓰기', qclear: '예약 취소', pzfree: '판처파우스트 자유 사용', pzf: '판처파우스트 사격', c4: 'C4 폭파', via: '경유', drecon: '드론 정찰', dstrike: '드론 공격', dback: '드론 복귀' };
 const josa = (w, a, b) => { const c = w.charCodeAt(w.length - 1); if (c >= 0xAC00 && c <= 0xD7A3) return w + ((c - 0xAC00) % 28 ? a : b); return w + (/[013678m]$/.test(w) ? a : b); };
 const ro = w => { const c = w.charCodeAt(w.length - 1), j = (c - 0xAC00) % 28; return w + (c >= 0xAC00 ? (j && j !== 8 ? '으로' : '로') : /[036]$/.test(w) ? '으로' : '로'); };
 function say(s, W) { // 명령 한 단계를 말로
   const p = s.place?.name, side = s.side ? ({ L: '왼쪽', R: '오른쪽' }[s.side] || s.side + '쪽') + '으로 우회해 ' : '', un = s.unit && W.byId[s.unit]?.name, mo = s.quiet ? '은밀히 ' : s.fast ? '신속히 ' : '';
   switch (s.act) {
     case 'move': return side + (p ? ro(p) + ' ' : un ? un + ' 쪽으로 ' : '') + mo + '이동'; case 'retreat': return (p ? ro(p) + ' ' : '') + '후퇴';
-    case 'join': return un ? G.josa(un, '과', '와') + ' 합류' : (p || '') + ' 지원'; case 'cover': return (un || p || '전방') + ' 엄호'; case 'defend': case 'ambush': return (p ? p + '에서 ' : '현 위치 ') + L[s.act];
+    case 'join': return un ? G.josa(un, '과', '와') + ' 합류' : (p || '') + ' 지원'; case 'cover': return !un && /^표적/.test(p || '') ? p + ' 사격' : (un || p || '전방') + ' 엄호'; case 'defend': case 'ambush': return (p ? p + '에서 ' : '현 위치 ') + L[s.act];
     case 'halt': case 'holdfire': case 'firefree': return L[s.act]; case 'follow': return (un ? un + ' ' : '') + L[s.act]; default: return side + mo + (p ? p + ' ' : '') + (L[s.act] || '실시');
   }
 }

@@ -20,6 +20,9 @@ G.Sound = class {
   // 마이크가 열렸으니 말하라는 짧은 신호음
   beep() { this.key9([[0, 2100, 1300, .05, .2], [.055, 1500, 2300, .075, .13]]); }
   // 단추를 떼면 송신이 끝났다는 짧은 소리
+  // 확인을 물을 때의 무전 잡음과 승인했을 때의 짧은 신호
+  ask9() { this.key9([[0, 1700, 2700, .07, .24], [.09, 2600, 1500, .05, .2], [.16, 1500, 2500, .11, .26], [.31, 2300, 1700, .06, .16]]); }
+  yes9() { this.key9([[0, 2000, 1400, .05, .2]]); if (!this.c || this.c.state !== 'running') return; for (const [w, f] of [[70, 620], [170, 880]]) setTimeout(() => this.tone(.16, f, f, .1, 0, 'sine'), w); }
   tsk() { this.key9([[0, 3000, 1500, .06, .17]]); }
   // 무전기 단추 소리: 잡음을 짧게 끊어 만든다
   key9(L) { if (!this.c || !this.b) return; const c = this.c; for (const [w, f0, f1, d, v] of L) { const t = c.currentTime + w, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.b; f.type = 'bandpass'; f.Q.value = .9; f.frequency.setValueAtTime(f0, t); f.frequency.linearRampToValueAtTime(f1, t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * 3, t + .004); g.gain.setValueAtTime(v * 3, t + d * .7); g.gain.linearRampToValueAtTime(0, t + d); s.connect(f); f.connect(g); g.connect(this.al); s.start(t, Math.random()); s.stop(t + d + .01); } }

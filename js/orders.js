@@ -1,7 +1,15 @@
 // 명령을 부대, 행동, 대상, 순서, 무기 사용 방침, 강행 여부로 나눠 읽는다. 한 가지 일의 세부는 parse.js가 읽는다
 (function (G) {
 const base = G.parseOrder, SQ = ['p1', 'p2', 'p3', 'p4', 'rc'], UN = { '1분대': 'p1', '2분대': 'p2', '3분대': 'p3', '4분대': 'p4', '수색조': 'rc', '박격포반': 'mt' };
+const SYN = G.SYN; // hear.js 의 같은 뜻 표현
+const esc9 = s => s.replace(/\s+/g, '\\s*'), SYNR = Object.entries(SYN).map(([k, s]) => [new RegExp('(^|[\\s,])(?:' + s.split('|').sort((a, b) => b.length - a.length).map(esc9).join('|') + ')(?=$|[\\s,.!?])', 'g'), '$1' + k]);
+// 표현을 기본 말로 바꾼다. "건물 날려 버려"는 분대에게는 C4, 박격포에게는 포격이다
+const syn = t => { t = t.replace(/(^|[\s,])(십?[일이삼사오육칠팔구]|[이삼사오육]십[일이삼사오육칠팔구]?|십)\s*번\s*(?=건물|참호|집)/g, (_, a, n) => { const D = '영일이삼사오육칠팔구', i = n.indexOf('십'); return a + (i < 0 ? D.indexOf(n) : (i ? D.indexOf(n[0]) : 1) * 10 + (n[i + 1] ? D.indexOf(n[i + 1]) : 0)) + '번 '; }); if (/왜|말고/.test(t)) return t; if (!/빅터|박격|K-?9|자주포/.test(t)) t = t.replace(/((?:건물|집|벙커)(?:을|를|에|에다)?)\s+(?:날려\s*(?:버려|줘)?|터뜨려(?:\s*버려)?|터트려|(?:고)?폭탄\s*(?:설치|투척)\S*|폭탄으로\s*\S+|무너뜨려)(?=$|[\s,.!?])/g, '$1 C4 폭파'); if (/표적/.test(t)) t = t.replace(/교전(?:해|하라|해라|해 줘)(?=$|[\s.!])/, '공격'); t = t.replace(/(?:서둘러|급히|얼른|빨리)\s+가(?:라|자|줘)?(?=$|[\s.!])/, '신속히 이동'); t = t.replace(new RegExp('(' + UX + '\\S*\\s+' + UX + ')(?:을|를)?\\s+지켜(?:\\s*(?:줘|주라)|라)?(?=$|[\\s.!])'), '$1 엄호').replace(/수류탄(?:을|를)?(?:\s*(?:써|사용|사용해|까))?(?=\s*[.!]*$)/, '수류탄 투척').replace(/(^|\s)유탄(?:을|를)?(?:\s*(?:써|사용|사용해))?(?=\s*[.!]*$)/, '$1유탄 사격'); for (const [r, k] of SYNR) t = t.replace(r, k); return t; };
+const TRN = G.TRN = () => G.M?.places?.some(p => p.name === '아군 참호') ? '아군 참호' : '가까운 참호'; // 훈련장에는 그 이름의 장소가 있다
 const FIX = [
+  // 멈추라는 말: 중단, 중지, 멈춰, 멈추라고, 그만은 모두 정지다
+  [/(?:사격|포격|발사|발포|총질)(?:을|를|은)?\s*(?:당장\s*|즉시\s*|좀\s*)?(?:중단|중지|멈춰|멈추|멈춤|그만|스톱|정지)(?!\s*(?:하고|고|두고|시키고))\S*/g, '사격 중지'], [/그만\s*(?:좀\s*)?(?:쏴|쏘|때려)\S*|쏘는\s*(?:거|것|걸)\s*(?:좀\s*)?(?:멈춰|멈추|그만|중단|중지)\S*/g, '사격 중지'], [/(?:이동|전진|공격|작전|교전)(?:을|를|은)?\s*(?:중단|중지|그만|멈춰|멈추)(?!\s*(?:하고|고|두고|시키고))\S*/g, '정지'], [/(?:멈추|정지하|중단하|중지하)라(?:고|니까|구)\S*/g, '정지'], [/(^|[\s,])(?:전군|아군\s*전체|전체\s*아군|전\s*아군|우리\s*(?:전체|모두))(?=\s|$|[은는이가도,])/g, '$1전 부대'],
+  [/(?:북쪽(?:에서|부터)?\s*남쪽|남쪽(?:에서|부터)?\s*북쪽)(?:까지|으로)?/g, '남북으로'], [/(?:동쪽(?:에서|부터)?\s*서쪽|서쪽(?:에서|부터)?\s*동쪽)(?:까지|으로)?/g, '동서로'], [/부상병/g, '부상자'], [/(?:아군\s*)?참모(?=에서|로|에|\s*(?:안|속)|\s+(?:대기|방어|기다))/g, () => TRN()], [/아군\s*참호/g, () => TRN()], [/화력(?:을)?\s*집중\S*|집중\s*(?:사격|공격)\S*/g, '사격'], [/공격\s*들어?[온론](?=\s|$)|공격\s*들은론/g, '공격 드론'], [/(드론\s*)(두|세|네|2|3|4)\s*부대(?=\s|$)/g, '$1$2 대'],
   // 마이크가 자주 틀리게 듣는 말: "도와줘"가 "도하죠"로, "드론"이 "들은"으로
   [/((?:분대|수색조|박격포반?|아군|부대|수색대)(?:을|를|이)?)\s*도\s*(?:하|와|아)\s*(?:죠|줘|조|주|쥬|좌)\S{0,2}(?=\s|$)/g, '$1 도와줘'], [/(?:쫓아|붙어)\s*(?=다니|가[며면])/g, '따라'], [/따라\s*(?:다니|가)(?:면서|며)\s*(?:도와|도우|돕)\S*/g, '따라가며 엄호'], [/따라\s*(?:다니)(?:면서|며)(?=\s*$)/g, '따라가며 엄호'],
   // "후퇴 멈추고 공격": 앞의 일은 그만두고 뒤의 일만 한다
@@ -25,14 +33,33 @@ const FOE = { mg: /기관총/, ar: /표적\s*\d+|장갑차|전차|탱크/, sn: /
 const weapons = c => WALL.test(c) ? ['pz', 'dr', 'gl', 'nd', 'th', 'c4'] : Object.keys(WP).filter(k => WP[k].test(c));
 const unitsIn = c => [...c.matchAll(/([1-4]분대|수색조|박격포반)/g)].map(m => ({ id: UN[m[1]], i: m.index, e: m.index + m[0].length }));
 const who = (c, W) => { const u = [...new Set(unitsIn(c).map(o => o.id))]; return ALL.test(c) ? [...G.P3, 'rc'] : SQS.test(c) ? G.P3.slice() : u; };
+// 적과 가장 가까이 붙어 있는 소총 분대
+const near9 = (W, p) => { const E = p && !p.rel ? [{ x: p.x, y: p.y }] : W.view.enemies.filter(e => !e.gone && W.t - e.lt < 60), L = G.P3.filter(i => alive(W, i)).map(i => [i, Math.min(999, ...E.map(e => dst(W, i, e))) - (W.fights?.(W.byId[i]) ? 40 : 0)]).sort((a, b) => a[1] - b[1]); return L.length ? [L[0][0]] : ['p1']; };
 const grp = (ids, steps, o = {}) => ({ ids, steps, spread: null, report: false, ...o });
 const spot = (c, W) => { const P = G.placesOf(c, W).filter(p => !p.rel); return P.find(p => p.mid) || P[P.length - 1] || null; };
+
+// 병사 이름: "찰리 황진수 중사 치료해"
+const RKN = '(?:이병|일병|상병|병장|하사|중사|상사|소위|중위)';
+const people = (t, W) => { for (const m of W.men || []) if (!m.side && m.name && m.name.length > 1 && t.includes(m.name)) { const sq = Object.keys(UN).find(k => UN[k] === m.s.id); t = t.replace(new RegExp('(?:' + RKN + '\\s*)?' + m.name + '\\s*(?:' + RKN + ')?(?:님)?(?:은|는|이|가|을|를|도|한테|에게)?\\s*', 'g'), (z, i) => (i && t.slice(0, i).match(/[1-4]분대|수색조|박격포반/) || !sq ? '' : sq + ' ') + (m.state === 'down' ? '좀 ' : '')); } return t; };
+// "서쪽에 있는 적", "왼쪽 적": 그 방향에서 가장 가까운 확인된 적
+const fwd9 = W => { const h = G.M.OP?.hq || [0, 0], O = W.T.objective, l = Math.hypot(O.x - h[0], O.y - h[1]) || 1; return [(O.x - h[0]) / l, (O.y - h[1]) / l]; };
+G.side9 = (W, w) => { const d = G.DIRS.find(d => d[0] === w); if (d) { const l = Math.hypot(d[1], d[2]); return [d[1] / l, d[2] / l]; } const f = fwd9(W); return /왼|좌/.test(w) ? [f[1], -f[0]] : /오른|우/.test(w) ? [-f[1], f[0]] : /뒤/.test(w) ? [-f[0], -f[1]] : f; };
+const foeAt = (t, W, last) => t.replace(/(북동|북서|남동|남서|북|남|동|서|왼|오른|좌|우|앞|뒤)(?:쪽|측|편)(?:에\s*있는|에서\s*오는|에서|에|의)?\s*(?:보이는\s*|가까운\s*)?적(?:군|병|들)?(?=\s|을|를|에|부터|한테|$)/g, (m, w, i) => { const u = [...t.slice(0, i).matchAll(/[1-4]분대|수색조|박격포반/g)].pop(), id = u ? UN[u[0]] : last?.[0] || 'p1', s = W.byId[id]; if (!s) return m; const c = W.mid(s), v = G.side9(W, w), e = W.view.enemies.filter(e => !e.gone).map(e => { const x = e.x - c.x, z = e.y - c.z, l = Math.hypot(x, z) || 1; return [e, (x * v[0] + z * v[1]) / l, l]; }).filter(q => q[1] > .6).sort((a, b) => a[2] + Math.min(80, W.t - a[0].lt) - b[2] - Math.min(80, W.t - b[0].lt))[0]; return e ? '표적 ' + e[0].n : m; });
+const AIDW = /치료|응급\s*(?:처치|조치)|(?:부상|환자|다친|쓰러진)[^,.]*(?:조치|처치|구호|구조|돌봐|돌보|챙|후송|구해|구하|살려|수습)/;
 
 // ---------- 한 마디 읽기 ----------
 function clause(c, W, cx) {
   const ws = weapons(c), us = unitsIn(c), ids = who(c, W), force = FORCE.test(c) ? 1 : 0, has = id => us.some(u => u.id === id); let m;
   // 부대만 부르면 대답하고 다음 말을 기다린다
   if ((m = /^\s*([1-4]분대|수색조|박격포반)\s*(?:장|나와라?|응답하라?|들리나)?\s*[,!?~]*\s*$/.exec(c))) return [grp([UN[m[1]]], [], { call: 1 })];
+  // 치료: "찰리 좀 치료해 줘"는 가까운 다른 분대가 찰리의 부상자를 돌본다. "알파가 찰리 치료해"는 알파가 간다
+  if (AIDW.test(c) && !TASK.test(c.replace(/부상자?/g, '')) && !ws.length) {
+    const N = us.filter(u => u.id !== 'mt'), hurt = i => W.byId[i]?.men.filter(m => m.state === 'down' && !m.stable).length || 0; if (!ALL.test(c) && !SQS.test(c)) {
+      if (N.length === 2 && !/(?:와|과|랑|하고|,)\s*$/.test(c.slice(0, N[1].i).trim())) return [grp([N[0].id], [{ act: 'aid', unit: N[1].id, place: null }], { force })];
+      if (N.length === 1) { const own = alive(W, N[0].id); return [grp([N[0].id], [{ act: 'aid', place: null, help: !/부상|환자|다친/.test(c) || /좀|한테|에게|[을를]/.test(c.slice(N[0].e, N[0].e + 5)) || !own || W.ok(W.byId[N[0].id]).length < 2 ? 1 : 0 }], { force })]; }
+      if (!N.length) { const L = [...G.P3, 'rc'].filter(hurt); return [grp(L.length ? L : cx.last?.length ? cx.last : ['p1'], [{ act: 'aid', place: null, help: 1 }], { force })]; }
+    } else return [grp([...G.P3, 'rc'].filter(i => alive(W, i)), [{ act: 'aid', place: null }], { force })];
+  }
   // "총공격": 분대는 모두 나아가다 적이 보이면 서서 쏘고, 수색조는 저격, 박격포반은 쏠 수 있는 곳까지 옮긴다
   if (!has('mt') && (!us.length || /총\s*(?:공격|돌격|공세)/.test(c)) && !ws.length && !/준비|하지\s*(?:마|말)|중지|금지|취소|멈/.test(c) && /총\s*(?:공격|돌격|공세)|(?:전원|다\s*같이|다\s*함께|모두|다들|전\s*부대|일제히)\s*(?:[^,.]{0,12}\s)?(?:다\s*같이\s*|일제히\s*)?공격/.test(c)) { const O = W.T.objective, p = spot(c, W) || { x: O.x, y: O.y, r: O.r, name: O.name }, al = !us.length, A = (al ? G.P3 : ids.filter(i => i !== 'rc')).filter(i => alive(W, i)), L = []; if (A.length) L.push(grp(A, [{ act: 'attack', place: p, adv: 1 }], { force: 1 })); if ((al || has('rc')) && alive(W, 'rc')) L.push(grp(['rc'], [{ act: 'snipe', place: p, far: 1 }], { force: 1 })); if (al && alive(W, 'mt')) L.push(grp(['mt'], [{ act: 'mtadv', place: p }], { force: 1 })); if (L.length) return L; }
   // 장소 없는 "전진": 분대는 점령 목표 쪽으로 나아가다 적이 보이면 서서 쏘고, 수색조는 들키지 않게 앞쪽 볼 자리로 간다
@@ -52,7 +79,7 @@ function clause(c, W, cx) {
   // 총알이 날아온 쪽으로 가거나 살피기
   if (/(?:총알|총탄|총소리|사격|적[^,.]{0,6}(?:쏘|쏜)|쏘고|쏘는)[^,.]{0,8}(?:방향|곳|쪽|데|위치)/.test(c) && /이동|가|찾|정찰|확인|살펴|공격|접근|전진/.test(c) && !has('mt')) { const L = ids.length ? ids : cx.last, mg = /기관총/.test(c) && W.view.enemies.filter(e => !e.gone && e.mg).sort((a, b) => b.lt - a.lt)[0], q = L.map(i => W.byId[i]?.thr && W.t - W.byId[i].contactT < 90 && W.byId[i].thr).find(Boolean) || [...G.P3, 'rc'].map(i => W.byId[i]).filter(s => s?.thr && W.t - s.contactT < 45).sort((a, b) => b.contactT - a.contactT)[0]?.thr, p = mg ? { x: mg.x, y: mg.y, name: '표적 ' + mg.n } : q ? { x: q.x, y: q.z, name: '총알이 날아온 쪽' } : null; if (!p) return [{ ...grp(L, []), need: { why: '총알이 날아온 방향을 아직 모르겠습니다. 어느 쪽을 살필지 불러 주십시오' } }]; return [grp(L, [{ act: /찾|정찰|확인|살펴/.test(c) ? 'recon' : /공격/.test(c) ? 'attack' : 'move', place: p, quiet: /찾|정찰|확인|살펴/.test(c) }], { force })]; }
   // 수류탄 던지기
-  if (WP.nd.test(c) && !SUPPLY.test(c) && /까|던져|던지|투척|굴려|날려|먹여|공격/.test(c)) { const p = spot(c, W), h = /건물|집|상가/.test(c); return [grp(ids.length ? ids.filter(i => i !== 'mt') : cx.last, [{ act: 'pol1', w: ['nd'], place: null }, { act: h ? 'clear' : 'attack', place: p, foe: 1, fast: /빨리|즉시/.test(c) }], { force })]; }
+  if (WP.nd.test(c) && !SUPPLY.test(c) && /까|던져|던지|투척|굴려|날려|먹여|공격/.test(c)) { const p = spot(c, W), h = /건물|집|상가/.test(c); return [grp(ids.some(i => i !== 'mt') ? ids.filter(i => i !== 'mt') : near9(W, p), [{ act: 'pol1', w: ['nd'], place: null }, { act: h ? 'clear' : 'attack', place: p, foe: 1, fast: /빨리|즉시/.test(c) }], { force })]; }
   // 자리를 먼저 잡고 저격
   if (/저격/.test(c) && (m = /(?:까지|으로|로|에)\s*(?:가서|가고|이동해서|이동\s*후|이동하고|올라가서|올라가)/.exec(c)) && (!us.length || has('rc'))) { const P = G.placesOf(c, W).filter(p => !p.rel), a = P.filter(p => p.i < m.index).pop(), z = P.filter(p => p.i > m.index).pop(); if (a) return [grp(['rc'], [{ act: a.up ? 'climb' : 'move', place: a, quiet: 1 }, { act: 'snipe', place: z || null, far: 1 }], { force })]; }
   const pw = ws.length ? ws : cx.w && USE.test(c) ? cx.w : [];
@@ -133,14 +160,16 @@ function read(text, W, last) { text = typo(G.canon(text), W); if (text.w) return
   if (/^\s*(?:(?:저기\s*)?적(?:들)?(?:이다|이야|이네|\s*(?:온다|나타났다|발견))|(?:와|우와|아|오|헐|대박|이런|젠장|아이고|아싸|좋았어|잘했어|수고했어|고마워|미안)|[ㅋㅎㅠㅜ]+|[으아악야와오어우]{2,})[\s!?.~ㅋㅎ]*$/.test(text)) return [{ ...grp([], []), why: 'ok' }];
   // "D3 5"는 D3-5와 같다. 뒤의 숫자가 분대나 표적 번호면 건드리지 않는다
   text = text.replace(/([A-Ha-h]\s?[1-6])\s+([1-9])(?!\d|\s*(?:분대|번|명|발|대|호|층|시|m|M|미터|개|초|분)|\s*[,와과랑]\s*[1-4])/g, '$1-$2').replace(/((?:표적|장갑차|벙커|건물|참호)[^,.]*?)\s*드론\s*$/, '$1 드론 공격');
-  let t = G.normOrder(text.trim()); for (const [a, b] of FIX) t = t.replace(a, b); if (!t) return null; t = c4w(t);
+  let t = syn(G.normOrder(text.trim())); for (const [a, b] of FIX) t = t.replace(a, b); if (!t) return null; t = people(t, W); t = foeAt(t, W, [].concat(last || W.last || [])); t = c4w(t);
+  // "알파 왜 브라보를 쏘는 거야. 멈춰", "왜 쏴", "쏘지 마"는 사격을 멈추라는 말이다
+  if (/왜[^.!?]*(?:쏘|쏴|사격|때리)/.test(t) && !/왜[^.!?]*(?:안|못)\s*(?:쏘|쏴|사격|하)|왜[^.!?]*지\s*(?:않|못)/.test(t) || /쏘지\s*(?:마|말라)\S*[\s.!~]*$/.test(t) && !weapons(t).length && !/이동|전진|정찰|가(?:라|서|고)|엄호|방어/.test(t)) { const u = unitsIn(t); return [grp(ALL.test(t) || !u.length ? [...G.P3, 'rc', 'mt'].filter(i => alive(W, i)) : [u[0].id], [{ act: 'holdfire', place: null }])]; }
   // "3분대라고", "2분대 말고 3분대": 바로 앞 명령을 그 부대로 바꾼다
   { const m = new RegExp('^\\s*(?:아니\\s*[,.]?\\s*)?(?:' + UX + '\\s*말고\\s*)?(' + UX + ')\\s*(?:라고|라니까|라구|말이야|말한\\s*거야|이야|야|한테|보고)?\\s*(?:한\\s*말이야|시킨\\s*거야)?\\s*[!.]*$').exec(t); if (m && W.lastText && /라고|라니까|라구|말|야|시킨/.test(t)) { let q = G.normOrder(W.lastText); for (const [a, b] of FIX) q = q.replace(a, b); const R = new RegExp('^\\s*(?:' + UX + '\\s*[,와과랑]?\\s*)+'); return read(R.test(q) ? q.replace(R, m[1] + ' ') : m[1] + ' ' + q, { ...W, byId: W.byId, view: W.view, T: W.T, t: W.t, lastTgt: W.lastTgt, last: W.last, mid: s => W.mid(s), ok: s => W.ok(s), gun: W.gun, lastText: '' }, last); } }
   // 앞에 부른 분대가 뒤의 분대를 돕는다
   t = t.replace(new RegExp('(' + UX + ')(?:는|은|이|가|도)?\\s+(' + UX + ')(?:을|를|의)?(?=\\s*(?:(?:뒤에서|뒤따라(?:가며|가면서)?|옆에서|후방에서|뒤쪽에서)\\s*)?(?:좀\\s*)?(?:엄호|지원|도와|도우|보호))', 'g'), '$1는 $2 ').replace(new RegExp('(는 ' + UX + ') +(?=(?:엄호|보호))', 'g'), '$1를 ');
   t = list(t);
   // "1분대 엄호, 2,3분대 마을 공격": 쉼표 앞의 임무는 앞 분대 것이다. 장소를 빼면 뒤 분대의 목표를 엄호한다
-  { const U1 = '(?:[1-4]분대|수색조|박격포반)', UL = U1 + '(?:\\s*[,와과랑]?\\s*' + U1 + ')*'; t = t.replace(new RegExp('^\\s*(' + UL + ')(?:은|는|이|가)?\\s*(엄호(?:\\s*사격)?|제압\\s*사격|지원\\s*사격)(?:해|해라|하고|해줘|하라)?\\s*,\\s*(' + UL + ')(?:은|는|이|가)?\(.+?)\\s*((?:공격|점령|돌격|진입|이동|소탕|확보|탈환).*)$'), '$1 $4 $2. $3 $4 $5').replace(new RegExp('(엄호|사격|공격|이동|대기|방어|정찰|점령|지원|보급|폭파|제압|저격|탐지|집결|준비|돌격)(?:해|해라|해줘|하고|하라)?\\s*,\\s*(?=' + U1 + ')', 'g'), '$1. '); }
+  { const U1 = '(?:[1-4]분대|수색조|박격포반)', UL = U1 + '(?:\\s*[,와과랑]?\\s*' + U1 + ')*'; t = t.replace(new RegExp('^\\s*(' + UL + ')(?:은|는|이|가)?\\s*(엄호(?:\\s*사격)?|제압\\s*사격|지원\\s*사격)(?:해|해라|하고|해줘|하라)?\\s*,\\s*(' + UL + ')(?:은|는|이|가)?\(.+?)\\s*((?:공격|점령|돌격|진입|이동|소탕|확보|탈환).*)$'), '$1 $4 $2. $3 $4 $5').replace(new RegExp('(엄호|사격|공격|이동|대기|방어|정찰|관측|감시|수색|확인|치료|전진|진입|후퇴|엄폐|매복|정지|점령|지원|보급|폭파|제압|저격|탐지|집결|준비|돌격)(?:해|해라|해줘|하고|하라)?\\s*,\\s*(?=' + U1 + ')', 'g'), '$1. '); }
   // "A 말고 B", "A 하지 말고 B": B만 한다
   { const V9 = '정찰|이동|폭파|방어|후퇴|돌격|대기|저격|엄호|보급|점령|진입|투척' + (weapons(t).length ? '|공격|사격' : ''); t = t.replace(new RegExp('(?:' + V9 + ')(?:을|를|은|는)?\\s*(?:하지\\s*)?(?:말고|않고)\\s*,?\\s*(?=\\S)', 'g'), '').replace(new RegExp('(?!' + UX + ')(?:적\\s*)?(?:표적\\s*\\d+번?|\\d+번\\s*(?:건물|참호|집)|[가-힣A-Ha-h0-9]{1,10})(?<!(?<!고)지|분대|조|반)(?:을|를|은|는|로|으로|에)?\\s*말고\\s*,?\\s*(?=\\S)', 'g'), ''); }
   // "찰리 시에라랑 같이 이동": 갈 곳이 있으면 함께 가고, 없으면 앞 부대가 뒤 부대를 따라간다
