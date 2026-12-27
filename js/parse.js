@@ -55,7 +55,7 @@ function top(x, y, r) { const M = G.M; let b = [x, y], bh = -99; for (let j = -r
 function places(t, W) {
   const T = W.T, out = [], used = [], put = (i, e, p) => { if (used.some(u => i < u[1] && e > u[0])) return; used.push([i, e]); out.push({ i, e, ...p }); }; let m, re;
   re = /(?:좌표\s*)(\d{3})[\s,-]*(\d{3})(?!\d)/g; while (m = re.exec(t)) { const w = G.wxy(Math.min(394, Math.max(6, +m[1])), Math.min(294, Math.max(6, +m[2]))); put(m.index, re.lastIndex, { x: w[0], y: w[1], name: '좌표 ' + m[1] + ' ' + m[2] }); }
-  re = /(?:표적|목표물|적)\s*(\d+)(?!\s*(?:명|개|분대))(?:\s*번)?/g; while (m = re.exec(t)) { const k = W.view.enemies.find(e => e.n === +m[1]) || T.places.find(p => p.n === +m[1]); if (k) put(m.index, re.lastIndex, k.kd ? k : { x: k.x, y: k.y, name: '표적 ' + k.n }); }
+  re = /(?:표적|목표물|적)\s*(\d+)(?!\s*(?:명|개|분대))(?:\s*번)?/g; while (m = re.exec(t)) { const k = W.view.enemies.find(e => e.n === +m[1]) || T.places.find(p => p.n === +m[1]); if (k) put(m.index, re.lastIndex, k.kd ? k : { x: k.x, y: k.y, name: '표적 ' + k.n }); else if (/^표적/.test(m[0])) put(m.index, re.lastIndex, { x: 0, y: 0, name: '표적 ' + m[1], miss: 1 }); }
   // 참호 번호: "2번 참호", "참호 2번"
   re = /(\d{1,2})\s*번\s*(?:(?:아군|적)\s*)?참호|참호\s*(\d{1,2})\s*번/g; while (m = re.exec(t)) { const q = G.M.tr9.find(q => q.no === +(m[1] || m[2])); if (q) put(m.index, re.lastIndex, { x: q.m[0], y: q.m[1], r: 14, t: 'trench', name: q.no + '번 참호', tno: q.no }); }
   re = /([A-Ha-h])\s*[-–]?\s*([1-6])(?!\d|\s*(?:소대|분대))(?:\s*(?:[-–]|의|다시)\s*([1-9])(?!\d|\s*(?:소대|분대)))?/g; while (m = re.exec(t)) put(m.index, re.lastIndex, GR(m[1].toUpperCase(), +m[2], +m[3] || 0));
@@ -135,7 +135,7 @@ function parse(text, W, last, deep = 0) {
     if (!isM && /진입|들어가|들어갈|안으로/.test(seg)) for (const s of steps) if (s.act === 'move' && s.place && !s.place.rel && s.place !== W.T.objective && s.place.name !== W.T.objective.name && s.place.t !== 'village' && s.place.t !== 'farm' && s.place.t !== 'road' && !/참호|고지/.test(s.place.name) && G.M?.buildings.some(b => b.doors.length && Math.hypot(b.x - s.place.x, b.z - s.place.y) < 17)) s.act = 'clear';
     for (const s of steps) if (s.act === 'recon' && !s.place) { if (/주변|근처|주위|둘레|인근|사방/.test(seg)) s.around = 1; else s.fresh = 1; }
     // 드론, 판처파우스트는 무기를 부르면 그 무기로 하는 일로 읽는다
-    if (/드론|무인기/.test(seg)) { ids = [G.drU(W, ids)]; steps = [{ act: /복귀|돌아와|돌아오|불러|회수|철수/.test(seg) ? 'dback' : /공격|때려|때리|자폭|폭격|박아|박어|꽂아|날려|없애|처치|제거|쏴|쏘아|타격|잡아|부숴|부셔|터뜨|터트|죽여|점령|갈겨|조져|파괴|격파|직격|공습|보내\s*버려|(?:쳐|치)(?!다)(?=\s*$|\s*[.,!~]|라|줘|자|고|세|십)/.test(seg) ? 'dstrike' : 'drecon', place: ps[ps.length - 1] || null }]; vs.length = 1; }
+    if (/드론|무인기/.test(seg)) { ids = [G.drU(W, ids)]; steps = [{ act: /복귀|돌아와|돌아오|불러|회수|철수/.test(seg) ? 'dback' : /공격|때려|때리|자폭|폭격|박아|박어|꽂아|날려|없애|처치|제거|쏴|쏘아|타격|잡아|부숴|부셔|터뜨|터트|죽여|점령|갈겨|조져|파괴|격파|직격|공습|보내\s*버려|(?:쳐|치)(?!다)(?=\s*$|\s*[.,!~]|라|줘|자|고|세|십)/.test(seg) || /표적\s*\d+\s*(?:번)?\s*(?:에|한테|에게|로|으로)?\s*드론/.test(seg) && !/정찰|살펴|확인|찾|감시/.test(seg) ? 'dstrike' : 'drecon', place: ps[ps.length - 1] || null }]; vs.length = 1; }
     else if (/판처파우스트|판처|대전차|로켓/.test(seg) && /자유롭게|알아서|필요하면|자율|(?:쓰|쏘|사용하)지\s*(?:마|말)|아껴|금지/.test(seg)) { steps = [{ act: 'pzfree', on: /지\s*(?:마|말)|아껴|금지/.test(seg) ? 0 : 1 }]; if (g.implied || !ids.some(i => W.byId[i]?.kit === 'pz')) ids = G.P3.filter(i => W.byId[i]?.kit === 'pz'); vs.length = 1; }
     else if (/판처파우스트|판처|대전차|로켓/.test(seg)) { steps = [{ act: 'pzf', place: ps[ps.length - 1] || null, all: pzAll, vis: pzVis }]; const own = G.P3.filter(i => W.byId[i]?.men.some(m => m.state === 'ok' && m.pz > 0)); if (g.implied || !ids.length || g.ids.includes('all') || !ids.some(i => own.includes(i)) && g.implied) ids = !own.length ? ['p1'] : pzAll || g.ids.includes('all') ? own : ids.some(i => own.includes(i)) ? ids.filter(i => own.includes(i)) : [own[0]]; vs.length = 1; }
     else if (/열상|열화상|열\s*감지|적외선|서멀/.test(seg)) { ids = ['rc']; steps = [{ act: 'thermal', place: ps[ps.length - 1] || null }]; vs.length = 1; }
@@ -182,7 +182,7 @@ function say(s, W) { // 명령 한 단계를 말로
   const p = s.place?.name, side = s.side ? ({ L: '왼쪽', R: '오른쪽' }[s.side] || s.side + '쪽') + '으로 우회해 ' : '', un = s.unit && W.byId[s.unit]?.name, mo = s.quiet ? '은밀히 ' : s.fast ? '신속히 ' : '';
   switch (s.act) {
     case 'move': return side + (p ? ro(p) + ' ' : un ? un + ' 쪽으로 ' : '') + mo + '이동'; case 'retreat': return (p ? ro(p) + ' ' : '') + '후퇴';
-    case 'join': return un ? un + (/대$/.test(un) ? '와 합류' : '과 합류') : (p || '') + ' 지원'; case 'cover': return (un || p || '전방') + ' 엄호'; case 'defend': case 'ambush': return (p ? p + '에서 ' : '현 위치 ') + L[s.act];
+    case 'join': return un ? G.josa(un, '과', '와') + ' 합류' : (p || '') + ' 지원'; case 'cover': return (un || p || '전방') + ' 엄호'; case 'defend': case 'ambush': return (p ? p + '에서 ' : '현 위치 ') + L[s.act];
     case 'halt': case 'holdfire': case 'firefree': return L[s.act]; case 'follow': return (un ? un + ' ' : '') + L[s.act]; default: return side + mo + (p ? p + ' ' : '') + (L[s.act] || '실시');
   }
 }
