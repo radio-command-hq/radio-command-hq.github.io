@@ -1,4 +1,4 @@
-// 음성 명령: V 나 단추를 한 번 누르고 말하면, 말이 끝난 뒤 저절로 명령으로 보낸다. 누르고 있다가 떼도 된다
+// 음성 명령: V는 누르고 있는 동안만 듣고, 마우스 단추는 한 번 눌러 켜고 다시 눌러 끈다. 끝내면 명령으로 보낸다
 // 소리는 이 컴퓨터 안에서만 글로 바뀐다. 인식 파일은 시작 화면에서부터 받고, 한 번 받으면 브라우저에 남는다
 (function (G) {
 const now = () => performance.now(), ENG = () => new URL('/radio-voice-test/engine/', location).href;
@@ -29,20 +29,21 @@ G.Mic = class {
   }
   lex(f) { const k = G.lexKey(this.u.world?.()); if (V.st !== 'ready' || !f && k === this.key || this.busy) return; this.key = k; V.v.setLex(G.lexicon(this.u.world?.())); }
   get busy() { return this.st === 'open' || this.st === 'on' || this.st === 'fin'; }
-  badge() { const b = this.u.btn, k = V.st === 'load' ? V.build ? '준비 중' : `받는 중 ${Math.floor(V.got / V.all * 100)}%` : V.st === 'fail' ? '사용 불가' : '말하기'; if (this.bk === k) return; this.bk = k; b.innerHTML = '<kbd>V</kbd>' + k; b.classList.toggle('wait', V.st !== 'ready'); }
+  badge() { const b = this.u.btn, on = this.st === 'on', k = on ? this.src === 'M' ? this.T.bm : this.T.bv : V.st === 'load' ? V.build ? '준비 중' : `받는 중 ${Math.floor(V.got / V.all * 100)}%` : V.st === 'fail' ? '사용 불가' : '말하기'; if (this.bk === k) return; this.bk = k; b.innerHTML = (on && this.src === 'M' ? '<i class="rec"></i>' : '<kbd>V</kbd>') + k; b.setAttribute('aria-pressed', on); b.classList.toggle('wait', V.st !== 'ready'); }
   // 들린 말에서 명령으로 옮기지 못한 낱말
   row(h, W) { const n = s => s.replace(/[^가-힣a-z0-9]/gi, '').toLowerCase(), L = W.map(w => n(w.txt)).filter(Boolean); return h.split(/\s+/).filter(Boolean).map(w => { const k = n(w), ok = !k || L.some(t => k.includes(t) || t.includes(k) && k.length > 1 || G.soundLike?.(k, t) < .34); const e = document.createElement(ok ? 'span' : 'mark'); e.textContent = w; return e; }); }
   show() { const q = this.u.box, D = this.D; q.replaceChildren(); const R = (h, L) => { const p = document.createElement('p'), i = document.createElement('i'); i.textContent = h; p.append(i, ...L.flatMap((e, k) => k ? [' ', e] : [e])); q.append(p); }; R('들린 말', D.raw ? this.row(D.raw, D.w) : [document.createTextNode('없음')]); if (D.text) { const e = document.createElement('strong'); e.textContent = D.text; R('명령', [e]); } if (D.why) { const e = document.createElement('em'); e.textContent = D.why; R('결과', [e]); } }
-  draw(msg, bad) { if (this.D && !this.busy) { const q = this.u.box; clearTimeout(this.ht); q.className = 'res' + (bad ? ' bad' : ''); this.D.why = bad ? msg : ''; this.show(); this.D = null; this.u.btn.classList.remove('on'); document.body.classList.add('mon'); this.ht = setTimeout(() => { if (!bad) q.className = 'hide'; document.body.classList.remove('mon'); }, 4000); return; } if (!this.u.box.querySelector(':scope>b')) this.u.box.innerHTML = '<b></b><span></span>'; const q = this.u.box, on = this.busy; clearTimeout(this.ht); q.className = on ? 'on ' + this.st : bad ? 'bad' : ''; q.firstElementChild.textContent = msg || this.T[this.st] || ''; q.lastElementChild.textContent = on ? '' : this.heard || ''; this.u.btn.classList.toggle('on', on); document.body.classList.add('mon'); if (!on) this.ht = setTimeout(() => { q.className = 'hide'; document.body.classList.remove('mon'); }, bad ? 4500 : 2500); }
+  draw(msg, bad) { if (this.D && !this.busy) { const q = this.u.box; clearTimeout(this.ht); q.className = 'res' + (bad ? ' bad' : ''); this.D.why = bad ? msg : ''; this.show(); this.D = null; this.u.btn.classList.remove('on'); this.badge(); document.body.classList.add('mon'); this.ht = setTimeout(() => { if (!bad) q.className = 'hide'; document.body.classList.remove('mon'); }, 4000); return; } if (!this.u.box.querySelector(':scope>b')) this.u.box.innerHTML = '<b></b><span></span>'; const q = this.u.box, on = this.busy; clearTimeout(this.ht); q.className = on ? 'on ' + this.st : bad ? 'bad' : ''; q.firstElementChild.textContent = msg || this.T[this.st === 'on' && this.src === 'M' ? 'onm' : this.st] || ''; this.badge(); q.lastElementChild.textContent = on ? '' : this.heard || ''; this.u.btn.classList.toggle('on', on); document.body.classList.add('mon'); if (!on) this.ht = setTimeout(() => { q.className = 'hide'; document.body.classList.remove('mon'); }, bad ? 4500 : 2500); }
   // 누른 순간 바로 불러야 브라우저가 마이크를 허락한다
-  async down() {
-    if (this.st === 'on') { V.v.down(); return; } if (this.busy || !this.u.can()) return; this.heard = ''; if (V.st !== 'ready') return this.draw(V.st === 'fail' ? this.T.nope : V.text + '. ' + this.T.kb, V.st === 'fail');
-    this.u.shut?.(); this.L = { t: this.u.clock?.() ?? 0 }; this.lex(); this.t1 = 0; this.u.hush(true);
-    if (!V.v.micOn) { this.st = 'open'; this.held = true; this.draw(); const t = now(), e = await V.v.openMic(); this.L && (this.L.open = now() - t); if (this.st !== 'open') return; if (e) return this.end(this.T.err[e] || this.T.err.other, true, { why: '마이크를 열지 못함: ' + e }); V.v.busy = false; if (!V.v.down()) return this.end(this.T.err.other, true, { why: '듣기를 시작하지 못함' }); if (!this.held) V.v.up(); return; }
-    this.held = true; if (!V.v.down()) this.end(this.T.err.other, true, { why: '듣기를 시작하지 못함' });
+  async down(src = 'V') {
+    if (this.busy || !this.u.can()) return; this.heard = ''; if (V.st !== 'ready') return this.draw(V.st === 'fail' ? this.T.nope : V.text + '. ' + this.T.kb, V.st === 'fail');
+    this.src = src; const tap = src === 'M'; this.u.shut?.(); this.L = { t: this.u.clock?.() ?? 0, src }; this.lex(); this.t1 = 0; this.held = true; this.u.hush(true);
+    if (!V.v.micOn) { this.st = 'open'; this.draw(); const t = now(), e = await V.v.openMic(); this.L && (this.L.open = now() - t); if (this.st !== 'open') return; if (e) return this.end(this.T.err[e] || this.T.err.other, true, { why: '마이크를 열지 못함: ' + e }); V.v.busy = false; if (!this.held) { this.end(this.T.opened, false, { why: '취소' }); return; } }
+    if (!V.v.down(tap)) this.end(this.T.err.other, true, { why: '듣기를 시작하지 못함' });
   }
-  again() { if (this.st === 'on') V.v.down(true); }
-  up() { this.held = false; if (this.st === 'on') { V.v.up(); this.u.shutk?.(); } }
+  up(src = 'V') { if (this.src !== src) return; this.held = false; if (this.st === 'on') { V.v.up(); this.u.shutk?.(); } }
+  // 마우스 단추: 한 번 눌러 켜고, 다시 눌러 끈다
+  tap() { if (this.st === 'on') { if (this.src === 'M') this.up('M'); } else this.down('M'); }
   cancel(why = '취소') { if (!this.busy) return false; const s = this.st; this.skip = s === 'fin'; if (s === 'on') V.v.cancel(); this.end(this.T.cancel, false, { why }); return true; }
   got(q, m) {
     if (this.skip || this.st !== 'fin') { this.skip = false; return; } const o = { why: m.why, raw: m.heard, sec: m.sec, ms: m.ms, net: m.msNet, off: q.off, w0: 0, w: m.words.filter(w => w.cls || w.suf).map(w => `${w.txt}(${w.p.toFixed(1)})`).join(' '), text: q.text };
@@ -66,12 +67,12 @@ G.Mic = class {
   // 어떻게 끝나든 이곳을 지난다: 소리와 화면을 되돌리고 기록을 남긴다
   end(msg, bad, o = {}) { if (this.L) { this.log.push({ ...this.L, ...o }); this.L = null; } this.st = 'idle'; this.held = false; this.u.hush(false); this.draw(msg, bad); this.u.back?.(); }
   // 짧은 기록에 붙는 글: 잘못되거나 되물은 것만
-  brief() { this.judge(); const f = t => `${String(t / 60 | 0).padStart(2, '0')}:${String(t % 60 | 0).padStart(2, '0')}`, C = this.log.filter(l => l.st !== 'ans' && !/취소/.test(l.why || '') && l.why !== '무음'), B = C.filter(l => l.st !== 'run'), KO = { ask: '되물음', ask1: '되묻고 실행', sus: '잘못 실행 의심', no: '실행 안 됨' }; return '\n\n[마이크 오류] ' + (C.length ? `${C.length}번 가운데 바로 실행 ${C.length - B.length}번` : '쓰지 않음') + B.map(l => `\n${f(l.t)} ${KO[l.st] || '못 받음'}: 들린 말 "${l.raw || ''}", 보낸 글 "${l.text || ''}"`).join(''); }
+  brief() { this.judge(); const f = t => `${String(t / 60 | 0).padStart(2, '0')}:${String(t % 60 | 0).padStart(2, '0')}`, C = this.log.filter(l => l.st !== 'ans' && !/취소/.test(l.why || '') && l.why !== '무음'), B = C.filter(l => l.st !== 'run'), KO = { ask: '되물음', ask1: '되묻고 실행', sus: '잘못 실행 의심', no: '실행 안 됨' }; return '\n\n[마이크 오류] ' + (C.length ? `${C.length}번 가운데 바로 실행 ${C.length - B.length}번` : '쓰지 않음') + B.map(l => `\n${f(l.t)} (${l.src === 'M' ? '마우스' : 'V'}) ${KO[l.st] || '못 받음'}: 들린 말 "${l.raw || ''}", 보낸 글 "${l.text || ''}"`).join(''); }
   // 전투 기록에 붙는 글. 성공하지 못한 것도 모두 남는다
   report() {
     const f = t => `${String(t / 60 | 0).padStart(2, '0')}:${String(t % 60 | 0).padStart(2, '0')}`, d = V.d, st = V.st === 'ready' ? `음성 인식 준비됨 (받기 ${(d.down / 1000).toFixed(1)}초${d.kept ? ', 전에 받아 둔 것 사용' : ''}, 준비 ${(d.build / 1000).toFixed(1)}초)` : V.st === 'fail' ? '음성 인식을 쓸 수 없음: ' + V.why : V.st === 'load' ? V.text : '음성 인식 꺼짐';
     this.judge(); const C = this.log.filter(l => l.st !== 'ans' && !/취소/.test(l.why || '') && l.why !== '무음'), c = k => C.filter(l => k.includes(l.st)).length, r = c(['run']), a = c(['ask', 'ask1']), z = c(['sus']), KO = { run: '바로 실행', ask: '되물음', ask1: '되묻고 실행', sus: '잘못 실행 의심', no: '실행 안 됨', ans: '물음에 답' }, sum = C.length ? `\n바로 실행 ${r}, 확인 뒤 실행 ${a}, 잘못 실행 의심 ${z}, 못 받음 ${C.length - r - a - z} (바로 실행 ${Math.round(r / C.length * 100)}%)` : '';
-    return '\n\n[마이크 기록] ' + st + '\n' + (this.log.length ? `${this.log.length}번\n` + this.log.map((l, i) => `${i + 1}. ${f(l.t)} ${l.sec ? `말 ${l.sec.toFixed(1)}초, 알아듣기 ${(l.ms / 1000).toFixed(1)}초, ` : ''}끝난 이유: ${l.why || '알 수 없음'}${l.raw !== undefined ? ` / 들린 말: ${l.raw || '(없음)'} / 고른 낱말: ${l.w || '(없음)'} / 차이 ${l.off?.toFixed(1)}` : ''} / 보낸 글: ${l.text || '(없음)'} / 처리: ${KO[l.st] || '못 받음'}`).join('\n') + sum : '쓰지 않음');
+    return '\n\n[마이크 기록] ' + st + '\n' + (this.log.length ? `${this.log.length}번\n` + this.log.map((l, i) => `${i + 1}. ${f(l.t)} ${l.src === 'M' ? '마우스' : 'V'}, ${l.sec ? `말 ${l.sec.toFixed(1)}초, 알아듣기 ${(l.ms / 1000).toFixed(1)}초, ` : ''}끝난 이유: ${l.why || '알 수 없음'}${l.raw !== undefined ? ` / 들린 말: ${l.raw || '(없음)'} / 고른 낱말: ${l.w || '(없음)'} / 차이 ${l.off?.toFixed(1)}` : ''} / 보낸 글: ${l.text || '(없음)'} / 처리: ${KO[l.st] || '못 받음'}`).join('\n') + sum : '쓰지 않음');
   }
 };
 })(window);

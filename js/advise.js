@@ -2,7 +2,7 @@
 (function (G) {
 const M = G.M, hyp = Math.hypot, WAIT = 14; // 명령을 보낸 부대는 잠시 다시 추천하지 않는다
 // 작전 단계: 앞 단계를 확보하면 다음 단계를 권한다
-const PLAN = { town: { go: ['주유소', '읍내'], scout: ['앞산', '주유소', '교회', '급수탑', '시장'] }, mount: { go: ['장군바위', '적 참호', '221고지'], scout: ['장군바위', '헬기장', '약수터', '적 참호', '감시초소'] }, field: { go: ['양곡 창고', '다리', '샛말'], scout: ['철길', '양곡 창고', '과수원', '다리', '뒷산'] }, camp: { go: ['다리', '적 참호', '모의 마을'], scout: ['관측탑', '다리', '적 참호', '솔숲', '뒷산'] } }[M.op];
+const PLAN = { town: { go: ['주유소', '읍내'], scout: ['앞산', '주유소', '교회', '급수탑', '시장'] }, mount: { go: ['장군바위', '적 참호', '221고지'], scout: ['장군바위', '헬기장', '약수터', '적 참호', '감시초소'] }, field: { go: ['양곡 창고', '다리', '샛말'], scout: ['철길', '양곡 창고', '과수원', '다리', '뒷산'] }, junc: { go: ['나들목', '주유소', '물류단지'], scout: ['솔재 언덕', '나들목', '주유소', '요금소', '정비고'] }, camp: { go: ['다리', '적 참호', '모의 마을'], scout: ['관측탑', '다리', '적 참호', '솔숲', '뒷산'] } }[M.op];
 const place = n => M.places.find(p => p.name === n), ACT = { attack: '공격', move: '이동', recon: '정찰', retreat: '후퇴' };
 G.Advisor = class {
   constructor(sim) { this.sim = sim; this.stage = 0; this.scouted = new Set(); this.sent = new Map(); this.list = []; }
@@ -79,6 +79,7 @@ G.Advisor = class {
     if (busy && !holding.length && !blind && smk(P.x, P.y)) add(safe(P.x, P.y) ? 58 : 79, `빅터 ${P.name}에 연막`, '다가가는 분대를 가려 준다');
     for (const u of S) if (u.q !== rc && free(u) && !u.hot && t - (u.q.ordT ?? -99) > 30 && u.q.gar == null && !holding.length && !on(P.x, P.y) && s.freeB(u.q, u.c.x, u.c.z, 32) >= 0) add(34, `${u.q.name} 건물 점령`, '');
     if (S.some(u => u.q === rc && free(u))) add(40, `시에라 ${P.name} 엄호`, '떨어져서 사격으로 돕는다'); for (const u of holding) if (!u.wait && u.q.step?.act === 'defend' && foes.length) add(36, `${u.q.name} 표적 ${foes[foes.length - 1].n} 엄호`, '다가오는 적에게 사격을 모은다');
+    { const h = s.squads.find(q => q.hv), l = h ? s.ok(h) : []; if (l.length && h.hw.st !== 'dead' && !h.step && t - (h.ordT ?? -99) > 40 && t - h.hw.fireT > 25 && h.hw.am > 0) { const c = s.mid(h), e = foes.map(e => [e, hyp(e.x - c.x, e.y - c.z)]).sort((a, b) => a[1] - b[1])[0]; if (h.hv === 'ap' ? e : e || P) add(77, h.hv === 'ap' ? `${h.name} ${P.name} 엄호` : e ? `${h.name} 표적 ${e[0].n} 엄호` : `${h.name} ${P.name} 엄호`, h.hv === 'k4' ? '유탄으로 진지를 두드린다' : '멀리서 기관총으로 제압한다'); } }
     const w = S.filter(u => !u.wait && u.q !== rc).sort((a, b) => a.q.skill - b.q.skill)[0]; if (w && t > 20) add(30, `${w.q.name} 상황 보고`, w.q.skill < .4 ? '서툰 분대라 확인이 필요하다' : '위치와 피해를 묻는다'); for (const u of S) if (!u.wait && t > 20) add(12, `${u.q.name} 상황 보고`, '위치와 피해를 묻는다'); add(20, '전 분대 상황 보고', '전체 상태를 묻는다');
     // 한 부대가 추천을 독차지하지 않게 두 개까지만
     // 지금 하고 있는 일은 다시 권하지 않는다
