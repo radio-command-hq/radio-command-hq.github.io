@@ -61,7 +61,8 @@ G.lexKey = sim => sim ? [G.Learn?.v || 0, seenT(sim).join(), sim.prop?.alts.map(
 const SURE = -1.1, SUREP = -1.7, SUREU = -1.4, OFF = 2.3, core = c => 'UPA'.includes(c);
 // 낱말표로 못 엮은 말은 들린 글 그대로 읽어 본다. 부대와 할 일이 모두 분명할 때만 쓴다
 const NAMED = /(?:알파|브라보|찰리|델타|시에라|빅터|에코|폭스트롯|골프|호텔|전\s*부대|드론 모두|전원|모두|[1-8]분대|수색조|박격포반?)(?=\s|$|[은는이가도와과랑을를,])/;
-G.words = (r, sim) => { const w = words1(r, sim), m = /(\d+)\s*번\s*(?:참호|참오|차모|찬호)/.exec(r.free || ''); if (m && w.text?.includes('가까운 참호')) w.text = w.text.replace('가까운 참호', m[1] + '번 참호'); return w; }; // 없는 번호의 참호를 다른 참호로 바꾸지 않는다
+G.words = (r, sim) => { const w = words1(r, sim), m = /(\d+)\s*번\s*(?:참호|참오|차모|찬호)/.exec(r.free || ''); if (m && w.text?.includes('가까운 참호')) w.text = w.text.replace('가까운 참호', m[1] + '번 참호'); return w.fz === 1 && !w.tie ? { ...w, fz: 2 } : w; }; // 없는 번호의 참호를 다른 참호로 바꾸지 않는다
+// 그럴듯한 뜻이 하나면 바로 실행한다. 부대가 불확실하거나 뜻이 둘로 갈릴 때(tie)만 묻는다
 const words1 = (r, sim) => {
   const q = G.words0(r, sim); if (q.ok && q.fz !== 1 && q.off < 1 || !sim?.read9 || !r.free || !G.hear) return q; const full = t => { try { const P = t && sim.read9(t); return P?.length && NAMED.test(t) && P.every(g => g.ids?.length && !g.need && !g.why && (g.steps.length || g.report)); } catch { return false; } };
   let e = null, n = null; try { const h = G.hear(r.free, sim); if (full(h.text)) e = { text: h.text, fz: h.fz ? 1 : 0, ok: true, none: false, off: q.off, K: q.K, ear: 1 }; } catch { }
@@ -69,7 +70,7 @@ const words1 = (r, sim) => {
   try { n = G.near?.(r.free, sim); if (n && !(n.ok && full(n.text))) n = null; if (n) n = { ...n, off: q.off }; } catch { }
   if (e && n && e.text !== n.text && (/정지|중지/.test(n.text) && !/정지|중지/.test(e.text))) e = null; // 낱말표로 읽은 것이 들린 글과 많이 다르면, 들린 글과 더 가까운 쪽을 쓴다
   if (q.ok && q.fz !== 1) { if (n && !n.fz && n.text !== q.text && n.d < .12) return n; return q; }
-  const L = [q.ok ? q : null, e, n].filter(Boolean); if (!L.length) return q; const same = L.find((a, i) => L.some((b, k) => k > i && a.text === b.text)); if (same) return { ...same, fz: 0 }; return L.find(a => !a.fz) || L[0];
+  const L = [q.ok ? q : null, e, n].filter(Boolean); if (!L.length) return q; const same = L.find((a, i) => L.some((b, k) => k > i && a.text === b.text)); if (same) return { ...same, fz: 0 }; const b = L.find(a => !a.fz) || L[0], say = a => { try { return sim.tell(sim.read9(a.text)); } catch { return a.text; } }; return b.fz && L.some(a => say(a) !== say(b)) ? { ...b, tie: 1 } : b;
 };
 G.words0 = (r, sim) => {
   const len = Math.max(3, r.words.reduce((a, w) => a + w.txt.length, 0)), off = (r.freeLp - r.lp) / len, K = [], fr = (r.free || '').replace(/\s/g, '').toLowerCase();

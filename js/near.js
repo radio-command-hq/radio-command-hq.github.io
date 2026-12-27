@@ -33,7 +33,7 @@ G.near = (raw, sim, lim = .34) => {
   const H = split(raw || '', vocab(sim), lim); const b = H[0]; if (!b) return null; const C = core(b.L); if (!C.length || b.sk > b.n * .4) return null; const sg = h => core(h.L).map(k => k.id).join('|'), alt = H.find(h => sg(h) !== sg(b)), W = b.L.filter(k => k.suf || k.cls).map(k => ({ cls: k.cls, id: k.id, suf: k.suf, txt: k.txt, p: -k.d * 4, fr: 0 }));
   if (NEG.test(raw)) for (let i = W.length - 1; i-- > 0;) if (W[i].cls === 'A' && /^(?:정지|사격 중지)$/.test(W[i + 1].id || '') && !STOP.test(W[i].id)) { if (/사격/.test(W[i].id)) W[i + 1].id = '사격 중지'; W.splice(i, 1); } // "공격하지 말라"
   const q = G.words0({ free: raw, words: W, lp: 0, freeLp: 0 }, sim); if (q.none || !q.text) return null; if (NEG.test(raw) && !STOP.test(q.text)) return null; // 멈추라는 말을 하라는 뜻으로 짐작하지 않는다
-  const d = Math.max(...C.map(k => k.d)); if (!NEG.test(raw) && /정지|중지/.test(q.text) && d > .2) return null; return { ...q, d, fz: q.fz === 1 || d > .27 || b.sk > 2 || alt && alt.c - b.c < .3 && d > .12 ? 1 : 0, near: 1 }; };
+  const d = Math.max(...C.map(k => k.d)); if (!NEG.test(raw) && /정지|중지/.test(q.text) && d > .2) return null; return { ...q, d, fz: q.fz === 1 || d > .27 || b.sk > 2 || alt && alt.c - b.c < .3 && d > .12 ? 1 : 0, tie: alt && alt.c - b.c < .3 && d > .12 || C.some(k => k.cls === 'U' && k.d > .27), near: 1 }; };
 G.nearK = (text, sim) => { const h = split(text, vocab(sim), .1)[0]; return h ? core(h.L).filter(k => !(k.cls === 'A' && !k.id)) : []; };
 // ---------- 배우기 ----------
 const KEY = 'heard9', NEED = 2, L = G.Learn = {
