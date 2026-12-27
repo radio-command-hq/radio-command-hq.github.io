@@ -1,0 +1,8 @@
+// 병사 이름. 성을 뺀 이름은 한 중대 안에서 겹치지 않는다
+(function (G) {
+// ---------- 부대의 무전 이름: 분대가 늘어나면 목록 차례대로 이름을 받는다 ----------
+G.CODE = ['알파', '브라보', '찰리', '델타', '에코', '폭스트롯', '골프', '호텔']; G.UNIT = {}; G.KNAME = {}; G.CODE.forEach((c, i) => { G.UNIT['p' + (i + 1)] = c; G.KNAME['p' + (i + 1)] = i + 1 + '분대'; }); Object.assign(G.UNIT, { rc: '시에라', mt: '빅터' }); Object.assign(G.KNAME, { rc: '수색조', mt: '박격포반' }); G.UFULL = {}; for (const k in G.UNIT) G.UFULL[k] = `${G.UNIT[k]}(${G.KNAME[k]})`;
+// 글을 읽을 때는 무전 이름을 원래 이름으로 바꾸고, 보여 줄 때는 무전 이름으로 바꾼다
+const BYC = Object.fromEntries(Object.keys(G.UNIT).map(k => [G.UNIT[k], G.KNAME[k]])), CRE = new RegExp('(^|[^가-힣])(' + Object.values(G.UNIT).join('|') + ')(?:\\s*(?:분대|소대))?(?=$|[^가-힣]|(?:은|는|이|가|을|를|도|만|와|과|랑|하고|한테|에게|부터|의|로|으로|보고|나와|들어)(?:$|[^가-힣])|(?:' + Object.values(G.UNIT).join('|') + '))', 'g');
+G.canon = t => { let p; do { p = t; t = t.replace(CRE, (_, a, c, i, s) => a + BYC[c] + (/^[가-힣]{2,}/.test(s.slice(i + _.length)) && !/^(?:하고|한테|에게|부터|으로|보고|나와|들어)/.test(s.slice(i + _.length)) ? ' ' : '')); } while (p !== t); return t; };
+const KRE = /([1-8])분대|수색조|박격포반(이라|으로|이|을|은|과)?(?=[^가-힣]|$)|박격포반/g; G.nick = t => t.replace(KRE, (m, n, j) => n ? G.UNIT['p' + n] : m === '수색조' ? G.UNIT.rc : G.UNIT.mt + ({ 이라: '라', 으로: '로', 이: '가', 을: '를', 은: '는', 과: '와' }[j] || '')); G.SUR = '김김김이이이박박최최정정강조윤장임한오서신권황안송류홍'.split(''); G.GIV = ['민준', '도윤', '서준', '지훈', '현우', '태민', '준호', '성민', '우진', '건우', '재현', '승우', '동현', '상혁', '영재', '기태', '병철', '정훈', '용준', '찬영', '진수', '경호', '원석', '창민', '세준', '형석', '주원', '인수', '광민', '대현', '한결', '시후', '명수', '규철', '보성', '윤재', '태식', '해성']; })(typeof window === 'undefined' ? globalThis : window);
