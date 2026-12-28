@@ -1,24 +1,25 @@
 // 병사 이름. 성을 뺀 이름은 한 중대 안에서 겹치지 않는다
 (function (G) {
 // ---------- 부대의 무전 이름: 분대가 늘어나면 목록 차례대로 이름을 받는다 ----------
-G.CODE = ['알파', '브라보', '찰리', '델타', '에코', '폭스트롯', '골프', '호텔']; G.UNIT = {}; G.KNAME = {}; G.CODE.forEach((c, i) => { G.UNIT['p' + (i + 1)] = c; G.KNAME['p' + (i + 1)] = i + 1 + '분대'; }); Object.assign(G.UNIT, { rc: '시에라', mt: '빅터' }); Object.assign(G.KNAME, { rc: '수색조', mt: '박격포반' }); G.UFULL = {}; for (const k in G.UNIT) G.UFULL[k] = `${G.UNIT[k]}(${G.KNAME[k]})`;
+G.CODE = ['알파', '브라보', '찰리', '델타', '에코', '폭스트롯', '호텔', '인디아']; G.UNIT = {}; G.KNAME = {}; G.CODE.forEach((c, i) => { G.UNIT['p' + (i + 1)] = c; G.KNAME['p' + (i + 1)] = i + 1 + '분대'; }); Object.assign(G.UNIT, { rc: '시에라', mt: '빅터' }); Object.assign(G.KNAME, { rc: '수색조', mt: '박격포반' }); G.UFULL = {}; for (const k in G.UNIT) G.UFULL[k] = `${G.UNIT[k]}(${G.KNAME[k]})`;
 // 글을 읽을 때는 무전 이름을 원래 이름으로 바꾸고, 보여 줄 때는 무전 이름으로 바꾼다
 const BYC = Object.fromEntries(Object.keys(G.UNIT).map(k => [G.UNIT[k], G.KNAME[k]])), CRE = new RegExp('(^|[^가-힣])(' + Object.values(G.UNIT).join('|') + ')(?:\\s*(?:분대|소대))?(?=$|[^가-힣]|(?:은|는|이|가|을|를|도|만|와|과|랑|하고|한테|에게|부터|의|로|으로|보고|나와|들어)(?:$|[^가-힣])|(?:' + Object.values(G.UNIT).join('|') + '))', 'g');
 G.canon = t => { let p; do { p = t; t = t.replace(CRE, (_, a, c, i, s) => a + BYC[c] + (/^[가-힣]{2,}/.test(s.slice(i + _.length)) && !/^(?:하고|한테|에게|부터|으로|보고|나와|들어)/.test(s.slice(i + _.length)) ? ' ' : '')); } while (p !== t); return t; };
 const KRE = /([1-8])분대|수색조|박격포반(이라|으로|이|을|은|과)?(?=[^가-힣]|$)|박격포반/g; G.nick = t => t.replace(KRE, (m, n, j) => n ? G.UNIT['p' + n] : m === '수색조' ? G.UNIT.rc : G.UNIT.mt + ({ 이라: '라', 으로: '로', 이: '가', 을: '를', 은: '는', 과: '와' }[j] || '')); G.SUR = '김김김이이이박박최최정정강조윤장임한오서신권황안송류홍'.split(''); G.GIV = ['민준', '도윤', '서준', '지훈', '현우', '태민', '준호', '성민', '우진', '건우', '재현', '승우', '동현', '상혁', '영재', '기태', '병철', '정훈', '용준', '찬영', '진수', '경호', '원석', '창민', '세준', '형석', '주원', '인수', '광민', '대현', '한결', '시후', '명수', '규철', '보성', '윤재', '태식', '해성']; 
 // ---------- 지원부대 이름: 정식 명칭은 K6 중기관총, K4 유탄기관포. 무엇으로 불러도 알아듣는다 ----------
 // 글 속에서는 다른 말과 겹치지 않는 이름(중화기조, 척탄조, 기갑조)으로 바꿔 읽는다
-G.SUPT = { k6: '중화기조', k4: '척탄조', ap: '기갑조' }; Object.assign(G.UNIT, { k6: 'K6', k4: 'K4', ap: '장갑차' }); Object.assign(G.KNAME, G.SUPT); Object.assign(G.UFULL, { k6: 'K6 중기관총', k4: 'K4 유탄기관포', ap: 'K808 장갑차' }); G.SUPON = null;
-const JO = '(?=$|[\\s,.!?]|은|는|이|가|을|를|도|만|와|과|랑|하고|한테|에게|에|의|로|야|아)', TL = '(?:\\s*(?:사격\\s*)?(?:반|조|팀|분대|부대)' + JO + ')?', HD = '(^|[^A-Za-z0-9가-힣])', KK = '(?:K|케이|캐이|게이|케의)\\s*-?\\s*',
-  R6 = new RegExp(HD + KK + '(?:6|육|유크|식스|씩스|식쓰|식수|식스트)(?!\\d)(?:\\s*중?\\s*기\\s*관\\s*총)?' + TL, 'gi'), R4 = new RegExp(HD + KK + '(?:4|사(?!격|수|용)|포(?!병|대|격|탄)|뽀|퍼)(?!\\d)(?:\\s*(?:고속\\s*)?유탄\\s*(?:기\\s*관\\s*)?(?:포|총|발사기))?' + TL, 'gi'),
+G.SUPT = { k6: '중화기조', k4: '척탄조', ap: '기갑조' }; Object.assign(G.UNIT, { k6: '마이크', k4: '골프', ap: '로미오' }); Object.assign(G.KNAME, G.SUPT); Object.assign(G.UFULL, { k6: '마이크(K6 중기관총)', k4: '골프(K4 유탄기관포)', ap: '로미오(K808 장갑차)' }); G.SUPN = { k6: 'K6 중기관총', k4: 'K4 유탄기관포', ap: 'K808 장갑차' }; G.SUPON = []; // 이번 작전에 나온 지원부대
+const JO = '(?=$|[\\s,.!?]|은|는|이|가|을|를|도|만|와|과|랑|하고|한테|에게|에|의|로|야|아)', TL = '(?:\\s*(?:사격\\s*)?(?:반|조|팀|분대|부대)' + JO + ')?', HD = '(^|[^A-Za-z0-9가-힣])', KK = '(?:K|케이|캐이|게이|케의|헤이)\\s*-?\\s*',
+  R6 = new RegExp(HD + KK + '(?:6\\s*스|6|육|유크|식스|씩스|식쓰|식수|식스트)(?!\\d)(?:\\s*중?\\s*기\\s*관\\s*총)?' + TL, 'gi'), R4 = new RegExp(HD + KK + '(?:4|사(?!격|수|용)|포(?!병|대|격|탄)|뽀|퍼)(?!\\d)(?:\\s*(?:고속\\s*)?유탄\\s*(?:기\\s*관\\s*)?(?:포|총|발사기))?' + TL, 'gi'),
   RG = new RegExp(HD + '(?:(?:고속|자동)\\s*유탄(?:\\s*(?:기\\s*관\\s*(?:총|포)|발사기|포))?|유탄\\s*기\\s*관\\s*(?:총|포)|유탄\\s*포(?!격|탄))' + TL, 'g'), RM = new RegExp(HD + '(적(?:의)?\\s*)?(?:중\\s*기\\s*관\\s*총|중기(?:관포)?(?=반|조|팀|' + JO.slice(3) + '|캘리버\\s*(?:50|오십|피프티)?)' + TL, 'g'),
   RA = new RegExp(HD + '(?:(?:우리|아군)\\s*장\\s*갑\\s*차|(?:K|케이)\\s*-?\\s*(?:808|팔공팔|팔백팔|팔영팔)(?:\\s*장\\s*갑\\s*차)?|차륜형(?:\\s*장\\s*갑\\s*차)?|백호(?:\\s*장\\s*갑\\s*차)?)' + TL, 'gi'), can0 = G.canon, nk0 = G.nick;
+const CN = [['k6', '마이크|마이끄|마이클|마익|마이그'], ['k4', '골프|꼴프|골푸|콜프|고프'], ['ap', '로미오|노미오|로미요|로미어|르미오|로미호']].map(([k, r]) => [new RegExp(HD + '(?:' + r + ')(?:\\s*(?:반|조|팀|분대|부대))?(?=$|[\\s,.!?]|(?:은|는|이|가|을|를|도|만|와|과|랑|하고|한테|에게|의|로|야|아)(?:$|[\\s,.!?]))', 'g'), '$1' + G.SUPT[k]]);
 const UW = '(?:[1-4]\\s*분대|수색조|박격포반|전\\s*(?:부대|분대))';
 G.canon = t => {
-  t = can0(String(t).replace(R6, '$1중화기조').replace(R4, '$1척탄조').replace(RG, '$1척탄조').replace(RA, '$1기갑조')); if (G.SUPON === 'k6') t = t.replace(RM, (m, a, e) => e ? m : a + '중화기조');
+  t = String(t); for (const [r, k] of CN) t = t.replace(r, k); t = can0(t.replace(R6, '$1중화기조').replace(R4, '$1척탄조').replace(RG, '$1척탄조').replace(RA, '$1기갑조')); if (G.SUPON.includes('k6')) t = t.replace(RM, (m, a, e) => e ? m : a + '중화기조');
   // 우리 장갑차가 나온 작전에서 "장갑차"는 우리 부대다. 적 장갑차를 치라는 말은 그대로 둔다
-  if (G.SUPON === 'ap') t = t.replace(/장\s*갑\s*차/g, (m, i, s) => { const b = s.slice(0, i), a = s.slice(i + m.length); if (/적(?:의|군)?\s*$|표적\s*$/.test(b)) return m; if (/^\s*(?:에|로)?\s*(?:타(?=\s|$|라|고|서)|탑승|올라\s*타|태우|태워)/.test(a) || /^\s*(?:에서)?\s*(?:하차|내려|내리)/.test(a)) return '기갑조'; if (/^\s*(?:을|를|에|한테)?\s*(?:공격|쏴|쏘|사격|파괴|격파|부숴|부셔|부수|잡아|폭파|제거|처리|저격|판처|드론|로켓|C4|씨포|고폭|포격)/i.test(a) || new RegExp(UW + '[은는이가도]?\\s*[^,]*$').test(b)) return m; return '기갑조'; });
+  if (G.SUPON.includes('ap')) t = t.replace(/장\s*갑\s*차/g, (m, i, s) => { const b = s.slice(0, i), a = s.slice(i + m.length); if (/적(?:의|군)?\s*$|표적\s*$/.test(b)) return m; if (/^\s*(?:에|로)?\s*(?:타(?=\s|$|라|고|서)|탑승|올라\s*타|태우|태워)/.test(a) || /^\s*(?:에서)?\s*(?:하차|내려|내리)/.test(a)) return '기갑조'; if (/^\s*(?:을|를|에|한테)?\s*(?:공격|쏴|쏘|사격|파괴|격파|부숴|부셔|부수|잡아|폭파|제거|처리|저격|판처|드론|로켓|C4|씨포|고폭|포격)/i.test(a) || new RegExp(UW + '[은는이가도]?\\s*[^,]*$').test(b)) return m; return '기갑조'; });
   return t;
 };
-G.nick = t => nk0(t).replace(/중화기조|척탄조|기갑조/g, m => ({ 중화기조: 'K6', 척탄조: 'K4', 기갑조: '장갑차' })[m]);
+G.nick = t => nk0(t).replace(/중화기조|척탄조|기갑조/g, m => ({ 중화기조: G.UNIT.k6, 척탄조: G.UNIT.k4, 기갑조: G.UNIT.ap })[m]);
 })(typeof window === 'undefined' ? globalThis : window);
