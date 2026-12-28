@@ -9,13 +9,13 @@ S.pushIn = function (O) {
     const out = l.filter(m => D(m) > 26); if (!out.length) continue; if (d > 62 && !slow) continue;
     // 밖에서 쏘기만 하지 않는다. 절반은 쏘고 절반은 들어가며, 다음에는 서로 바꾼다
     s.piN = (s.piN || 0) + 1; if (s.tc) this.tacEnd(s, '', 14); s.tcN = Math.max(s.tcN || 0, t + 14); s.gar = null;
-    out.forEach((m, i) => { if (m.task || m.panic || m.cl || m.lock || m.sup > .72 || out.length > 1 && (i + s.piN) % 2) return; const e = D(m), k = e > 60 ? Math.min(34, e - 20) / e : 1, a = rnd(6.28), r = k < 1 ? 5 : rnd(4, 20), w = M.nearWalk(clamp(m.x + (O.x - m.x) * k + Math.sin(a) * r, 5, 395), clamp(m.z + (O.y - m.z) * k + Math.cos(a) * r, 5, 295)); m.hold = 0; m.goal = m.path = null; this.go(m, w[0], w[1], 2, '점령 구역으로 돌입'); });
+    out.forEach((m, i) => { if (m.task || m.panic || m.cl || m.lock || m.sup > .72 || out.length > 1 && (i + s.piN) % 2) return; const e = D(m), k = e > 60 ? Math.min(34, e - 20) / e : 1, a = rnd(6.28), r = k < 1 ? 5 : rnd(4, 20), w = M.nearWalk(clamp(m.x + (O.x - m.x) * k + Math.sin(a) * r, 5, (M.MW - 5)), clamp(m.z + (O.y - m.z) * k + Math.cos(a) * r, 5, (M.MD - 5))); m.hold = 0; m.goal = m.path = null; this.go(m, w[0], w[1], 2, '점령 구역으로 돌입'); });
   }
 };
 // ---------- 승리한 뒤: 멀리 있던 적은 물러난다 ----------
 S.runOff = function (m) {
   const F = this.men.filter(f => !f.side && f.state === 'ok'), t = this.t; if (!F.length) return false; const f = F.reduce((a, b) => near(b, m) < near(a, m) ? b : a), d = near(f, m); if (d < 45 || d < 80 && (t - (m.fireT ?? -99) < 8 || m.sup > .35)) return false;
-  const O = this.T.objective, a = Math.atan2(m.x - O.x, m.z - O.y), w = M.nearWalk(clamp(m.x + Math.sin(a) * 110, 4, 396), clamp(m.z + Math.cos(a) * 110, 4, 296)); m.off9 = 1; m.act = '후퇴';
+  const O = this.T.objective, a = Math.atan2(m.x - O.x, m.z - O.y), w = M.nearWalk(clamp(m.x + Math.sin(a) * 110, 4, (M.MW - 4)), clamp(m.z + Math.cos(a) * 110, 4, (M.MD - 4))); m.off9 = 1; m.act = '후퇴';
   this.later(rnd(.3, 1.6), () => { if (m.state !== 'ok') return; if (m.task) { if (m.task.v) m.task.v.drag = false; m.task = null; } m.panic = 0; m.sup = 0; m.hold = 0; m.lock = m.cl = m.anim = m.tgt = null; m.goal = m.path = null; m.st = 0; this.go(m, w[0], w[1], 2, '후퇴'); if (Math.random() < .25) this.shout(m, ['물러나라! 빨리!', '후퇴! 후퇴하라!'][Math.random() * 2 | 0], .8); });
   this.later(26, () => { if (m.state === 'ok') { m.state = 'off'; m.seen = m.known = false; m.goal = m.path = null; } }); return true;
 };
@@ -43,7 +43,7 @@ S.k9Safe = function (q, L) {
     const Z = this.zone; if (!Z || this.over || this.t > Z.end) return; Z.rs = R;
     for (const s of this.squads) { if (s.side || s.id === 'mt' && this.gun.st === 'set') continue; const I = this.ok(s).filter(m => hyp(m.x - q.x, m.z - q.y) < R); if (!I.length) continue;
       if (!said.has(s.id)) { said.add(s.id); const m = this.leader(s); if (m) this.shout(m, '포탄 온다! 물러나!', 1); if (!ok.has(s.id)) this.info(s, `${G.josa(s.name, '이', '가')} K9 탄착 지역에 있어 물러납니다.`); this.rec(s, '자체 판단', 'K9 탄착 지역에서 벗어남'); }
-      const hit = Z.hit - this.t; for (const m of I) { if (m.task || m.panic || m.lock || m.cl) continue; const d = hyp(m.x - q.x, m.z - q.y) || 1, cov = this.inb(m) >= 0 || M.trenchG[M.ci(m.x, m.z)]; if (cov && d > R * .6 || hit < 1 && d < R - 22) { m.st = 2; m.shock = this.t + 2; m.goal = m.path = null; continue; } const w = M.nearWalk(clamp(q.x + (m.x - q.x) / d * (R + 5), 4, 396), clamp(q.y + (m.z - q.y) / d * (R + 5), 4, 296)); m.hold = 0; this.go(m, w[0], w[1], 2, '후퇴: 포탄 회피'); } }
+      const hit = Z.hit - this.t; for (const m of I) { if (m.task || m.panic || m.lock || m.cl) continue; const d = hyp(m.x - q.x, m.z - q.y) || 1, cov = this.inb(m) >= 0 || M.trenchG[M.ci(m.x, m.z)]; if (cov && d > R * .6 || hit < 1 && d < R - 22) { m.st = 2; m.shock = this.t + 2; m.goal = m.path = null; continue; } const w = M.nearWalk(clamp(q.x + (m.x - q.x) / d * (R + 5), 4, (M.MW - 4)), clamp(q.y + (m.z - q.y) / d * (R + 5), 4, (M.MD - 4))); m.hold = 0; this.go(m, w[0], w[1], 2, '후퇴: 포탄 회피'); } }
     this.later(1.2, run); }; this.later(.2, run); this.later(11, () => this.duck(this.inDanger(q.x, q.y, R), 14));
 };
 // ---------- 레이저: 못 비추는 까닭 ----------
@@ -110,6 +110,6 @@ G.ragPose = (r, V, basis, m, RM, PM, CM, HM, sz, NECK) => {
   basis(PM, o.A.copy(o.u).multiplyScalar(.05), o.B.set(0, 0, 0).addScaledVector(o.u, -.05), o.f); basis(CM, o.A.copy(o.u).multiplyScalar(.15), o.B.set(0, 0, 0), o.fc); o.A.copy(o.u).multiplyScalar(.15 + NECK); o.w.subVectors(v[4], o.A); if (o.w.dot(o.u) < .02) o.w.addScaledVector(o.u, .1); o.B.copy(o.A).sub(o.w); basis(HM, o.A, o.B, o.fc); return o;
 };
 // 지붕 아래에 아군이 있으면 지붕을 성기게 그려 비쳐 보이게 한다
-const CV = { gas: [6.6, 3.8, 4.3], bus: [2.4, 1.6, 2.15], market: [6.8, 4.8, 2.3], toll: [10.6, 3.6, 4.8], tent: [3.3, 2.4, 1.5] };
+const CV = { ...G.M.N9?.CV, gas: [6.6, 3.8, 4.3], bus: [2.4, 1.6, 2.15], market: [6.8, 4.8, 2.3], toll: [10.6, 3.6, 4.8], tent: [3.3, 2.4, 1.5] };
 G.ghosts = sim => { const o = []; for (const l of M.LM) { const q = CV[l.k]; if (!q) continue; const c = Math.cos(l.r), s = Math.sin(l.r); if (sim.men.some(m => { if (m.side || m.state === 'dead' || m.state === 'off') return false; const x = m.x - l.x, z = m.z - l.z; return Math.abs(x * c - z * s) < q[0] + 1 && Math.abs(x * s + z * c) < q[1] + 1; })) o.push([l.x, l.z, q[0] + .2, q[1] + .2, c, s, M.h(l.x, l.z) + q[2]]); } return o; };
 })(window);

@@ -5,7 +5,7 @@ const M = G.M, { clamp, mix, sm } = M, PI = Math.PI, X2 = PI / 2;
 const TEX = { plas: 1.6, conc: 2.4, slab: 3, brick: 1.35, sheet: 1.15, slate: 2.2, pave: 1.6, grav: 1.5, rubb: 1.6, soil: 2, wood: 1.4, blk: 1.6 }; // 무늬 한 장이 덮는 길이(m)
 const cur = { y: 0, t: 1e3, w: 0 }; // 지금 그리는 벽의 바닥 높이, 윗변 높이, 낡은 정도
 const ho = (a, b) => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); };
-class CB extends G.Build { // 땅에서 잰 높이와 처마에서 잰 거리를 함께 담아 빗물 자국과 흙 튄 자국을 그 자리에 낸다
+class CB extends (G.LOD?.Build || G.Build) { // 땅에서 잰 높이와 처마에서 잰 거리를 함께 담아 빗물 자국과 흙 튄 자국을 그 자리에 낸다
   constructor() { super(); this.g = []; }
   fill() { for (let k = this.g.length / 3; k < this.p.length / 3; k++) { const y = this.p[k * 3 + 1]; this.g.push(1 + Math.max(0, y - cur.y), Math.max(0, cur.t - y), cur.w); } }
   quad(...a) { super.quad(...a); this.fill(); } tri(...a) { super.tri(...a); this.fill(); } geo(...a) { super.geo(...a); this.fill(); }
@@ -14,13 +14,18 @@ class CB extends G.Build { // 땅에서 잰 높이와 처마에서 잰 거리를
 const C = G.CAMP = { cur, CB, TEX, ho };
 // ---------- 재질 ----------
 C.mats = function (mats, T, N) {
-  const L = new T.TextureLoader(), t = (k, c) => { const x = L.load(`img/camp/${k}.jpg`); x.wrapS = x.wrapT = T.RepeatWrapping; x.anisotropy = 8; if (c) x.colorSpace = T.SRGBColorSpace; return x; };
+  const L = new T.TextureLoader(), t = (k, c) => { const x = G.LOD ? G.LOD.img(k, c) : L.load(`img/camp/${k}.jpg`); x.wrapS = x.wrapT = T.RepeatWrapping; x.anisotropy = 8; if (c) x.colorSpace = T.SRGBColorSpace; return x; };
   const weather = kind => s => {
     s.uniforms.tNz = { value: N };
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aG; varying vec3 vG,vNo,vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvG=aG; vNo=normal; vWp=position;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tNz; varying vec3 vG,vNo,vWp;').replace('#include <color_fragment>', `#include <color_fragment>
       { float up=smoothstep(.55,.85,abs(vNo.y)), wl=1.-up; vec2 cu=mix(vec2(vWp.x*-vNo.z+vWp.z*vNo.x,vWp.y),vWp.xz,step(.7,abs(vNo.y)));
-        vec4 k1=texture2D(tNz,cu*.045), k2=texture2D(tNz,cu*vec2(.9,.045)+.37), k3=texture2D(tNz,cu*.31+.11);
+        vec4 k1=texture2D(tNz,cu*.045);
+        #ifdef LOW
+        vec4 k2=k1.gbar, k3=k1.barg; // 가장 낮은 화질: 얼룩 무늬를 한 번만 읽는다
+        #else
+        vec4 k2=texture2D(tNz,cu*vec2(.9,.045)+.37), k3=texture2D(tNz,cu*.31+.11);
+        #endif
         float wr=vG.z, on=step(.5,vG.x), h=vG.x-1.;
         diffuseColor.rgb*=.8+.4*mix(k1.g,k3.b,.4);
         #ifdef CAMO
@@ -44,6 +49,7 @@ C.mats = function (mats, T, N) {
   add('cBlk', 'conc', { normalMap: null, map: G.ctex(G.cvs(512, 512, g => { const r = M.rng(15); g.fillStyle = '#8f8b82'; g.fillRect(0, 0, 512, 512); for (let y = 0, k = 0; y < 512; y += 64, k++) for (let x = -64; x < 512; x += 128) { const v = 158 + r() * 34; g.fillStyle = `rgb(${v},${v * .98},${v * .93})`; g.fillRect(x + (k % 2) * 64 + 2, y + 2, 124, 60); for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(${r() < .5 ? '60,56,50' : '215,210,200'},${r() * .22})`; g.fillRect(x + (k % 2) * 64 + r() * 122, y + r() * 58, 2 + r() * 3, 2 + r() * 3); } } })) });
   add('cCanv', '', { side: T.DoubleSide, roughness: .96, map: G.ctex(G.cvs(256, 256, g => { const r = M.rng(5); g.fillStyle = '#d8d8d0'; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 9000; i++) { const v = 150 + r() * 100; g.fillStyle = `rgba(${v},${v},${v * .95},.35)`; g.fillRect(r() * 256, r() * 256, r() < .5 ? 5 : 1.4, r() < .5 ? 1.4 : 5); } g.fillStyle = 'rgba(40,40,30,.35)'; g.fillRect(0, 0, 256, 3); g.fillRect(0, 0, 3, 256); })) });
   for (const [k, w, h, f] of [['cMesh', 64, 64, g => { g.lineWidth = 4; for (const s of [-1, 1]) for (let i = -1; i < 3; i++) { g.beginPath(); g.moveTo(i * 64, s < 0 ? 0 : 64); g.lineTo(i * 64 + 64, s < 0 ? 64 : 0); g.stroke(); } }], ['cCoil', 256, 256, g => { g.lineWidth = 5; for (let i = -1; i < 4; i++) { g.beginPath(); g.ellipse(i * 85 + 42, 128, 78, 120, 0, 0, 7); g.stroke(); } }]]) { const c = G.ctex(G.cvs(w, h, g => { g.strokeStyle = '#aeb2b0'; f(g); })); mats[k] = new T.MeshStandardMaterial({ map: c, alphaTest: .28, side: T.DoubleSide, vertexColors: true, roughness: .6, metalness: .2 }); mats[k].customProgramCacheKey = () => 'camp' + k; }  mats.cDeco = new T.MeshStandardMaterial({ map: C.deco(T), vertexColors: true, roughness: .9, alphaTest: .4, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); mats.cDeco.customProgramCacheKey = () => 'campdeco';
+  C.more?.(mats, T, add);
   const gl = mats.cGlass = new T.MeshStandardMaterial({ color: 0x0b1013, roughness: .12, metalness: .1, vertexColors: true }); gl.customProgramCacheKey = () => 'campgl'; gl.userData.pre = s => { // 유리: 하늘과 산 그림자가 비친 것처럼 보인다
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vNo,vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvNo=normal; vWp=position;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vNo,vWp;').replace('#include <opaque_fragment>', `{ vec3 v=normalize(vWp-cameraPosition), n=normalize(vNo+vec3(sin(vWp.x*3.1+vWp.y*2.),sin(vWp.z*2.7),cos(vWp.x*2.3+vWp.z*3.))*.012), r=reflect(v,n); float f=.1+.75*pow(1.-abs(dot(v,n)),3.); vec3 sky=mix(vec3(.5,.55,.56),vec3(.16,.27,.42),clamp(r.y*1.8,0.,1.)); sky=mix(vec3(.045,.055,.035),sky,smoothstep(.02,.09,r.y+sin(r.x*9.+r.z*7.)*.03)); outgoingLight=outgoingLight*.7+sky*f; }\n#include <opaque_fragment>`); };
@@ -57,12 +63,12 @@ C.bd = BD => { for (const k in BD) if (/^c[A-Z]/.test(k)) BD[k] = new CB(); };
 C.kit = function ({ BD, K, mat4, V, T, gy, scene }) {
   const u = {}, one = new T.Matrix4(), tr = (x, y, z) => new T.Matrix4().makeTranslation(x, y, z);
   Object.assign(u, { BD, K, mat4, V, T, gy, scene, tr });
-  const S = k => 1 / (TEX[({ cPlas: 'plas', cCamo: 'plas', cConc: 'conc', cSlab: 'slab', cBrick: 'brick', cSheet: 'sheet', cSlate: 'slate', cPave: 'pave', cGrav: 'grav', cRubb: 'rubb', cSoil: 'soil', cWood: 'wood', cBlk: 'blk' })[k]] || 1);
+  const S = k => 1 / (TEX[({ cPlas: 'plas', cCamo: 'plas', cConc: 'conc', cSlab: 'slab', cBrick: 'brick', cSheet: 'sheet', cSlate: 'slate', cPave: 'pave', cGrav: 'grav', cRubb: 'rubb', cSoil: 'soil', cWood: 'wood', cBlk: 'blk', cTile: 'tile', cGiwa: 'giwa' })[k]] || 1);
   u.box = (k, m, w, h, d, c, uo = 0, vo = 0) => BD[k].box(m, w, h, d, c, S(k), uo * S(k), vo * S(k));
   // 모서리가 깨진 덩어리
   u.chunk = (k, m, w, h, d, c, q) => { const J = i => .72 + ho(q, i + 30) * .5, v = [0, 1, 2, 3, 4, 5, 6, 7].map(i => V((i & 1 ? .5 : -.5) * w * J(i), (i & 2 ? .5 : -.5) * h * J(i + 8), (i & 4 ? .5 : -.5) * d * J(i + 16)).applyMatrix4(m)), s = S(k), o = ho(q, 9) * 5; for (const [a, b, e, f, x, y] of [[4, 5, 7, 6, w, h], [1, 0, 2, 3, w, h], [5, 1, 3, 7, d, h], [0, 4, 6, 2, d, h], [6, 7, 3, 2, w, d], [0, 1, 5, 4, w, d]]) BD[k].quad(v[a], v[b], v[e], v[f], c, [o, o, o + x * s, o, o + x * s, o + y * s, o, o + y * s]); };
   u.cyl = (k, m, a, b, h, n, c) => BD[k].geo(new T.CylinderGeometry(a, b, h, n), m, c);
-  u.tube = (k, a, b, r, c, n = 6) => { const d = V().subVectors(b, a), l = d.length(); BD[k].geo(new T.CylinderGeometry(r, r, l, n), new T.Matrix4().compose(V().addVectors(a, b).multiplyScalar(.5), new T.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize()), V(1, 1, 1)), c); };
+  u.tube = (k, a, b, r, c, n = 6) => { const d = V().subVectors(b, a), l = d.length(); BD[k].geo(new T.CylinderGeometry(r, r, l, n, 1, !!G.LOD && r < .035), new T.Matrix4().compose(V().addVectors(a, b).multiplyScalar(.5), new T.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize()), V(1, 1, 1)), c); };
   u.bar = (k, a, b, w, c, t = w) => { const d = V().subVectors(b, a), l = d.length(); u.box(k, new T.Matrix4().compose(V().addVectors(a, b).multiplyScalar(.5), new T.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize()), V(1, 1, 1)), w, l, t, c); };
   // 평면 조각: 무늬 크기를 미터로 맞춘다
   u.quad = (k, a, b, c, d, col, w, h, uo = 0, vo = 0) => { const s = S(k), x = uo * s, y = vo * s; BD[k].quad(a, b, c, d, col, [x, y, x + w * s, y, x + w * s, y + h * s, x, y + h * s]); };
@@ -76,7 +82,7 @@ C.kit = function ({ BD, K, mat4, V, T, gy, scene }) {
   return u;
 };
 // ---------- 받아 온 소품 ----------
-const B64 = (s, A) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new A(u.buffer); }, props = M.isC ? fetch('model/camp.json').then(r => r.json()).catch(() => null) : null;
-C.place = (id, scene, L, col = [1.25, 1.22, 1.15]) => L.length && props?.then(J => { const o = J?.[id]; if (!o) return; const T = THREE, p = B64(o.p, Int16Array), v = B64(o.v, Int8Array), g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(Float32Array.from(p, x => x / 32767 * o.s), 3)); g.setAttribute('normal', new T.BufferAttribute(Float32Array.from(v, x => x / 127), 3)); g.setAttribute('uv', new T.BufferAttribute(B64(o.u, Float32Array), 2)); g.setIndex(new T.BufferAttribute(B64(o.i, Uint16Array), 1)); const t = (k, c) => { const x = new T.TextureLoader().load(`img/camp/${id}_${k}.jpg`); x.flipY = false; x.wrapS = x.wrapT = T.RepeatWrapping; x.anisotropy = 4; if (c) x.colorSpace = T.SRGBColorSpace; return x; }, m = new T.InstancedMesh(g, new T.MeshStandardMaterial({ color: new T.Color(...col), map: t('d', 1), normalMap: t('n'), roughness: .75, metalness: .1 }), L.length); L.forEach((q, i) => m.setMatrixAt(i, q)); m.castShadow = m.receiveShadow = true; m.computeBoundingSphere(); scene.add(m); if (/aircon|exting|lamp|bench|box/.test(id)) hung.push({ m, L }); });
+const B64 = (s, A) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new A(u.buffer); }, props = M.isC || M.isT ? fetch('model/camp.json').then(r => r.json()).catch(() => null) : null;
+C.place = (id, scene, L, col = [1.25, 1.22, 1.15]) => L.length && props?.then(J => { const o = J?.[id]; if (!o) return; const T = THREE, p = B64(o.p, Int16Array), v = B64(o.v, Int8Array), g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(Float32Array.from(p, x => x / 32767 * o.s), 3)); g.setAttribute('normal', new T.BufferAttribute(Float32Array.from(v, x => x / 127), 3)); g.setAttribute('uv', new T.BufferAttribute(B64(o.u, Float32Array), 2)); g.setIndex(new T.BufferAttribute(B64(o.i, Uint16Array), 1)); const t = (k, c) => { const x = G.LOD ? G.LOD.img(id + "_" + k, c) : new T.TextureLoader().load(`img/camp/${id}_${k}.jpg`); x.flipY = false; x.wrapS = x.wrapT = T.RepeatWrapping; x.anisotropy = 4; if (c) x.colorSpace = T.SRGBColorSpace; return x; }, mt = new T.MeshStandardMaterial({ color: new T.Color(...col), map: t('d', 1), normalMap: t('n'), roughness: .75, metalness: .1 }); for (const Q of G.LOD ? G.LOD.split(L) : [L]) { const m = new T.InstancedMesh(g, mt, Q.length); Q.forEach((q, i) => m.setMatrixAt(i, q)); m.castShadow = m.receiveShadow = true; m.computeBoundingSphere(); scene.add(m); if (G.LOD) { const c = m.boundingSphere; G.LOD.add(m, /barrier/.test(id) ? 1 : 2, c.center.x, c.center.y, c.center.z, c.radius); } if (/aircon|exting|lamp|bench|box/.test(id)) hung.push({ m, L: Q }); } });
 const hung = []; C.drop = cols => { const z = new THREE.Matrix4().makeScale(0, 0, 0); for (const { m, L } of hung) L.forEach((q, i) => { const e = q.elements, x = e[12], w = e[14]; if (cols.some(c => { if (!c.w || !c.d) return Math.hypot(c.x - x, c.z - w) < 1.1; const a = Math.cos(c.rot), b = Math.sin(c.rot), u = x - c.x, v = w - c.z; return Math.abs(u * a - v * b) < c.w / 2 + 1.2 && Math.abs(u * b + v * a) < c.d / 2 + 1.2; })) { m.setMatrixAt(i, z); m.instanceMatrix.needsUpdate = true; } }); };
 })(window);

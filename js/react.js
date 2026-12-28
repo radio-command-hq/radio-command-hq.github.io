@@ -20,9 +20,9 @@ S.snSpot = function (s, q, g, c) {
   const E = this.snEyes(q), P = [q.x, M.h(q.x, q.z) + 1.3, q.z], RG = g.w.rg - 24, V = this.view.enemies.filter(e => !e.gone).map(e => [e.x, M.h(e.x, e.y) + 1.5, e.y]), see = (x, z, p, k = 1.7) => { const L = M.los(x, M.h(x, z) + 1.05, z, ...p); return L >= 0 && L < k ? Math.exp(-L * 1.3) * (1 - M.coverAt(p[0], p[2], x, z) * .5) : 0; }, Z = q.oldP || [];
   const look = (T, lo) => { let b = null, bs = -1e9; const val = (x, z, here) => {
     const d = hyp(x - q.x, z - q.z); if (d < lo || d > RG || Z.some(o => hyp(o[0] - x, o[1] - z) < 18)) return; const D = hyp(x - c.x, z - c.z); let v = M.coverAt(x, z, q.x, q.z) * 20 + M.soft[M.ci(x, z)] * 8 - D * .4 - Math.abs(d - 122) * .2 + (here ? 14 : 0); if (v + 95 < bs) return; let n = 0; for (const p of T) { n += see(x, z, p); if (n > 2.2) break; } if (n < .12) return; v += n * 38; for (const e of V) { const k = hyp(e[0] - x, e[2] - z); if (k < 70) v -= 60; else if (k < 115 && hyp(e[0] - q.x, e[2] - q.z) > 42 && see(x, z, e, 1.2)) v -= 14; } if (v > bs) { bs = v; b = [x, z]; } };
-    val(g.x, g.z, 1); for (let z = 5; z < 296; z += 6) for (let x = 5; x < 396; x += 6) { if (hyp(x - c.x, z - c.z) > 190) continue; const k = M.ci(x, z); if (M.walk[k] && M.bld[k] < 0 && !M.wet[k]) val(x, z); } return b; };
+    val(g.x, g.z, 1); for (let z = 5; z < (M.MD - 4); z += 6) for (let x = 5; x < (M.MW - 4); x += 6) { if (hyp(x - c.x, z - c.z) > 190) continue; const k = M.ci(x, z); if (M.walk[k] && M.bld[k] < 0 && !M.wet[k]) val(x, z); } return b; };
   // 확인된 적, 목표 지점, 목표 둘레의 순서로 볼 수 있는 자리를 찾는다
-  const ring = [18, 30].flatMap(r => [0, 1, 2, 3, 4, 5, 6, 7].map(i => { const x = clamp(q.x + Math.sin(i * .785) * r, 3, 397), z = clamp(q.z + Math.cos(i * .785) * r, 3, 297); return [x, M.h(x, z) + 1.3, z]; }));
+  const ring = [18, 30].flatMap(r => [0, 1, 2, 3, 4, 5, 6, 7].map(i => { const x = clamp(q.x + Math.sin(i * .785) * r, 3, (M.MW - 3)), z = clamp(q.z + Math.cos(i * .785) * r, 3, (M.MD - 3)); return [x, M.h(x, z) + 1.3, z]; }));
   return E.length && (look(E, 62) || look(E, 30)) || look([P], 62) || look(ring, 62) || look([P, ...ring], 26) || null;
 };
 // 적의 눈을 피해 저격 자리로 간다

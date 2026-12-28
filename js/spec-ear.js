@@ -1,0 +1,52 @@
+// 새 부대 이름과 새 명령 알아듣기. ear17.js 뒤에 불러온다. 새 말이 들어 있을 때만 끼어들고, 나머지는 기존 읽기에 그대로 넘긴다
+(function (G) {
+const SP = G.Spec, KN = { sf: SP.UN.sf.kn, kt: SP.UN.kt.kn }, HD = '(^|[^가-힣A-Za-z0-9])', JO = '(?=$|[\\s,.!?]|(?:은|는|이|가|을|를|도|만|와|과|랑|하고|한테|에게|의|로|야|아|에|보고|더러|뒤|옆)(?=$|[\\s,.!?가-힣]))', TL = '(?:\\s*(?:팀|조|대|분대|부대|대원))?';
+const R = [[new RegExp(HD + '(?:줄루|쥴루|줄로|줄류|주루|쥬루|줄\\s루|특전사|특점사|특정사|특전자|투전사|특전대|특전팀|특전조|공수부대)' + TL + JO, 'g'), 'sf'], [new RegExp(HD + '(?:오스카|오스까|오스커|오스가|오스칼|오쓰카|오쓰까|오스타|호스카|오\\s스카|전차조|전차\\s*부대|탱크\\s*부대|(?:아군|우리)\\s*(?:전차|탱크)|(?:K|케이)\\s*-?\\s*(?:2|이|투)\\s*(?:전차|탱크))' + TL + JO, 'gi'), 'kt']];
+const can0 = G.canon, nk0 = G.nick, pl9 = (t, W) => G.placesOf(can0(t), W).filter(p => !p.rel);
+const tok = t => { for (const [r, k] of R) t = t.replace(r, '$1' + KN[k]); return t; };
+G.canon = t => can0(tok(String(t))); G.nick = t => nk0(t).split(KN.sf).join(SP.UN.sf.name).split(KN.kt).join(SP.UN.kt.name);
+const base = G.parseOrder, words0 = G.words, UR = '(?:[1-4]\\s*분대|수색조|박격포반?|중화기조|척탄조|기갑조|특전조|전차조)', IDS = { 수색조: 'rc', 박격포: 'mt', 박격포반: 'mt', 중화기조: 'k6', 척탄조: 'k4', 기갑조: 'ap', 특전조: 'sf', 전차조: 'kt' }, idOf = w => { const x = w.replace(/\s/g, ''); return /^\d/.test(x) ? 'p' + x[0] : IDS[x]; }, idsOf = t => [...new Set([...t.matchAll(new RegExp(UR, 'g'))].map(m => idOf(m[0])))], ALLW = /전\s*(?:부대|병력|원)|모두|다들|총\s*(?:공격|돌격|공세)|다\s*같이|일제히/;
+const mk = (ids, steps, o = {}) => ({ ids: [].concat(ids), steps, spread: null, report: false, ...o }), no = why => [{ ids: [], steps: [], need: { w: '', why } }];
+// 새 말의 모양. 음성 인식이 비슷하게 잘못 적는 말도 함께 둔다
+const X = {
+  id: /(?:신원|신언|신운|시원|신분|소속|암구호|정체)(?:을|를|이|부터|좀|\s)*(?:확인|화긴|화인|물어|대라|대\s*봐|밝혀|파악|조회|알아)|(?:미확인|우리\s*군복|아군\s*복장|국군\s*복장)[^.]{0,12}(?:확인|물어|누구)|(?:저|그|다가오는)?\s*(?:사람|인원|병력|애)들?\s*(?:이|은|는)?\s*(?:누구(?:냐|인지|야|지)|누군지|누군가)|(?:누구(?:인지|냐)|누군지)\s*(?:확인|물어|알아)/,
+  rad: /(?:방금|아까|좀\s*전)[^.]{0,8}(?:무전|보고|교신|말|명령)[^.]{0,10}(?:확인|맞|누구|진짜|정말|사실|가짜|네가|너희|했)|(?:무전|보고|교신)[^.]{0,6}(?:진짜|가짜|사실|맞는지|맞나|맞아|맞냐)/,
+  jam: /(?:방해|방의|방애|교란)\s*(?:하는\s*)?(?:장비|기계|기(?=[\s를을는은에]|$)|전파|안테나)|전파\s*(?:방해|방애|교란)|재머/, tun: /(?:땅굴|땅꿀|당굴|땅\s굴)|굴\s*(?:입구|출구)/,
+  find: /찾|수색|정찰|탐색|뒤져|뒤지|확인|살펴|어디/, kill: /부숴|부셔|부수|파괴|공격|폭파|제거|박살|없애|날려|터뜨|터트|C4|씨포|폭약|판처|드론|포격|막아|막|봉쇄|무너|메워|메꿔|차단/i, fl: /섬광(?:탄)?|성광탄|섬강탄|선광탄|플래시(?:뱅)?/, smk: /연막/,
+  call: /투입|강하|불러|부르|호출|보내|출동|출격|내려|내리|착륙|지원\s*(?:요청|바란|와)|와\s*줘|와라|오라|낙하|침투|들여보내|데려와/, evac: /(?:부상자|부상병|중상자|다친|환자)[^.]{0,14}(?:후송|태워|태우|실어|싣|옮겨|옮기|데려|데리|빼|날라)|후송/
+};
+// 소총 분대의 빈자리를 잠시 빌려 기존 읽기를 그대로 쓴다
+const borrow = (t, W, last, I) => {
+  const free = ['p4', 'p3', 'p2', 'p1'].filter(i => !new RegExp(i[1] + '\\s*분대').test(t)), Z = I.map((id, i) => ({ id, p: free[i], k: KN[id] })), P0 = G.P3, l0 = W.last, keep = Z.map(z => [z.p, W.byId[z.p], z.p in W.byId]), ps = Z.map(z => z.p); let L; for (const z of Z) { W.byId[z.p] = W.byId[z.id]; t = t.split(z.k).join(z.p[1] + '분대'); } G.P3 = P0.filter(i => !ps.includes(i));
+  try { const mp = l => l && [...new Set([].concat(l).filter(i => !ps.includes(i)).map(i => Z.find(z => z.id === i)?.p || i))]; W.last = mp(l0); L = base(t, W, mp(last)); } finally { for (const [p, b, has] of keep) if (has) W.byId[p] = b; else delete W.byId[p]; G.P3 = P0; W.last = l0; }
+  const un = i => Z.find(z => z.p === i)?.id || i, bk = o => { for (const f in o) if (typeof o[f] === 'string') for (const z of Z) o[f] = o[f].split(z.p[1] + '분대').join(z.k).split(G.UNIT[z.p]).join(G.UNIT[z.id]); }; for (const g of L || []) { g.ids = g.ids.map(un); for (const q of g.steps || []) for (const f of ['unit', 'forU']) if (q[f]) q[f] = un(q[f]); if (g.need) { g.need = { ...g.need }; bk(g.need); } } return L;
+};
+// "전차"라고만 해도 우리 전차가 있으면 부르는 말, 장소로 보내는 말은 우리 전차로 읽는다. 적 전차를 치라는 말은 그대로 둔다
+const FOL = /(?:전차조?|탱크)\s*(?:의\s*)?(?:(?:바로\s*)?(?:뒤|옆)(?:에서|에|를|로|쪽)?\s*(?:딱\s*)?(?:붙|따라|숨|엄폐|가|이동|전진|같이|함께|서)|(?:를|을|랑|와|하고)?\s*(?:따라|같이|함께))/;
+const own = (t, W) => { if (!W?.byId?.kt) return t; t = t.replace(/(^|[\s,])(?:K|케이)\s*-?\s*(?:2|투|이)(?=$|[\s,.!?]|(?:는|은|가|를|을|도|야|랑|와|한테|에게|보고)(?=$|[\s,]))(?!\s*(?:소총|C1|씨))/gi, '$1' + KN.kt); if (/적\s*(?:전차|탱크)|전차조/.test(t)) return t; let x = t.replace(/(^|\s)(?:전차|탱크)(?:들)?(?=(?:를|을|도|\s*두\s*대)?\s*(?:불러|부르|호출|출동|보내|투입|지원|와\s*줘|오라))/, '$1' + KN.kt); if (x === t && /^\s*(?:전차|탱크)(?:은|는|야|들은|도)?[\s,]/.test(t) && !FOL.test(t)) { const y = t.replace(/^\s*(?:전차|탱크)(?:들)?/, KN.kt); if (pl9(y.replace(KN.kt, ' '), W).length || /정지|멈춰|물러|후퇴|전진|사격\s*중지/.test(y)) x = y; } return x; };
+const inner = (t, W, last) => { const I = idsOf(t).filter(i => KN[i]); return I.length ? borrow(t, W, last, I) : base(t, W, last); };
+G.parseOrder = (text, W, last) => {
+  let t = own(can0(tok(text)), W); const U = idsOf(t), sp = W?.spec, has = k => !!sp?.L?.some(o => o.k === k), near1 = () => { const a = [].concat(last || W.last || []).filter(i => W.byId[i] && i !== 'mt' && i !== 'kt' && W.ok(W.byId[i]).length); return a.length ? a.slice(0, 1) : ['p1']; };
+  const mine = U.filter(i => KN[i]), miss = mine.find(i => !W?.byId?.[i]); if (miss) return no(G.TX.xs.absent(G.UFULL[miss]));
+  if (X.id.test(t)) return [mk(U.length ? U[0] : W?.spec?.L?.find(o => o.k === 'fake' && o.s?.dis && !o.end)?.by9 || near1(), [{ act: 'idchk', place: null }])];
+  if (has('liar') && X.rad.test(t)) return [mk(U.length ? U[0] : near1(), [{ act: 'radchk', place: null }])];
+  for (const [k, r, a, nm] of [['jam', X.jam, 'jamfind', '방해 장비'], ['tunnel', X.tun, 'tunfind', '땅굴 출구']]) if (r.test(t) && (has(k) || X.find.test(t))) { const o = SP.get(W, k), foot = U.filter(i => i !== 'mt' && i !== 'kt'); if (o?.found && !o.dead && X.kill.test(t)) { t = t.replace(k === 'jam' ? /(?:전파\s*)?(?:방해|방의|방애|교란)\s*(?:하는\s*)?(?:장비|기계|전파|안테나|기(?=[\s를을는은에]|$))|전파\s*(?:방해|방애|교란)|재머/ : /(?:땅굴|땅꿀|당굴|땅\s굴)(?:\s*(?:입구|출구))?|굴\s*(?:입구|출구)/, nm); if (k === 'tunnel' && /막|봉쇄|무너|메워|메꿔|차단|폭파|터뜨|터트|부숴|부수/.test(t) && !/C4|씨포|K-?9|155|포격/i.test(t)) { const id = U.find(i => W.byId[i]?.c4 > 0) || (U.length ? U[0] : W.squads.filter(s => !s.side && s.c4 > 0 && W.ok(s).length && !s.wait9)[0]?.id || near1()[0]); return [mk(id, [{ act: 'c4', place: { ...o.pl } }])]; } return inner(t, W, last); } if (X.find.test(t) || X.kill.test(t) || !o?.found) return [mk(foot.length ? foot : near1(), [{ act: a, place: null }])]; }
+  if (X.evac.test(t) && W.byId.ap && (U.includes('ap') || /후송/.test(t))) { const u = U.find(i => i !== 'ap' && !KN[i]); return [mk('ap', [{ act: 'medevac', place: null, ...(u ? { unit: u } : {}) }])]; }
+  if (X.fl.test(t)) { if (W.byId.sf && (U.includes('sf') || !U.length)) { const g = mk('sf', [{ act: 'flash', place: pl9(t.replace(KN.sf, ''), W)[0] || null }]); return [g]; } if (U.length || !W.byId.sf) return no(G.TX.xs.onlySf); }
+  if (U.includes('sf') && U.length === 1 && X.smk.test(t) && !/빅터|박격/.test(t)) return [mk('sf', [{ act: 'hsmoke', place: pl9(t.replace(KN.sf, ''), W)[0] || null }])];
+  // "알파 전차 뒤에 붙어서 다리까지 전진"
+  if (W?.byId?.kt) { const m = FOL.exec(t), foot = U.filter(i => i !== 'kt' && i !== 'mt'); if (m && W.byId.kt.wait9 && !X.call.test(t)) return no(G.TX.xs.waiting.kt); if (m && !W.byId.kt.wait9 && (foot.length || !U.includes('kt') || ALLW.test(t))) { const ids = foot.length ? foot : ALLW.test(t) ? G.P3.filter(i => W.byId[i]) : near1(), p = pl9(t.replace(new RegExp(UR, 'g'), ' '), W).pop(), L = [mk(ids, [{ act: 'follow', unit: 'kt', place: null }])]; if (p) L.unshift(mk('kt', [{ act: /공격|쳐|밀어|돌격|점령/.test(t) ? 'attack' : 'move', place: p }])); return L; } }
+  if (!mine.length) { const L = base(text, W, last); if (L && ALLW.test(t) && !U.length) for (const id of ['sf', 'kt']) { const s = W?.byId?.[id]; if (!s || s.wait9 || !W.ok(s).length) continue; const g = L.find(g => !g.need && !g.why && g.ids.filter(i => G.P3.includes(i)).length > 1 && g.steps.length); if (g && !g.ids.includes(id) && (id === 'sf' || ['attack', 'move', 'defend', 'retreat', 'halt', 'holdfire', 'firefree'].includes(g.steps[0].act))) g.ids = [...g.ids, id]; } return L; }
+  // 아직 오지 않은 부대를 부르는 말
+  const w = mine.filter(i => W.byId[i].wait9); if (w.length && X.call.test(t)) { const m = /^(.*?(?:내려서|내린\s*(?:뒤|다음)(?:에)?|내리고|강하해서|강하하고|강하한\s*(?:뒤|다음)(?:에)?|강하시켜서|투입해서|투입하고|불러서|보내서|착륙해서))\s*,?\s*(\S.*)$/.exec(t), a = m ? m[1] : t, L = []; for (const id of w) { const p = pl9(a.split(KN[id]).join(' '), W).pop() || null; let st = [{ act: id + 'call', place: p }]; if (m) { const B = borrow(KN[id] + ' ' + m[2].split(KN[id]).join(' '), W, last, [id])?.find(g => g.ids[0] === id && !g.need && !g.why && g.steps?.length); if (B) { st = st.concat(B.steps); if (!p) st[0].place = B.steps.find(q => q.place)?.place || null; } } L.push(mk(id, st)); } return L; }
+  if (w.length && !/[가-힣A-Za-z]{2,}/.test(t.split(KN[w[0]]).join('').replace(/나와|들리/g, ''))) return [mk(w[0], [], { report: true })];
+  return borrow(t, W, last, mine);
+};
+// 음성: 새 이름은 빈 분대 자리로 바꿔 기존 고쳐 듣기를 거치고, 새 말은 그대로 넘긴다
+G.words = (r, sim) => {
+  const f = r.free || '', c = own(can0(tok(f)), sim), I = idsOf(c).filter(i => KN[i]), OK = t => ({ text: t, fz: 0, ok: true, none: false, off: 0, K: [{ c: 'U', id: '' }] }); if (!sim?.byId) return words0(r, sim);
+  const sp = X.id.test(c) || sim.spec?.L?.length && (X.rad.test(c) && SP.get(sim, 'liar') || X.jam.test(c) || X.tun.test(c)) || X.fl.test(c) || sim.byId.kt && FOL.test(c) || X.evac.test(c) && sim.byId.ap && (/후송/.test(c) || /기갑조/.test(c)); if (sp) { const L = G.parseOrder(c, sim, sim.last); if (L?.length) return OK(G.nick(c)); }
+  if (!I.length) return words0(r, sim); if (I.some(i => !sim.byId[i]) || I.some(i => sim.byId[i].wait9) && X.call.test(c) && c.trim().split(/\s+/).length < 3) return OK(G.nick(c)); const free = ['p4', 'p3', 'p2', 'p1'].filter(i => !new RegExp(i[1] + '\\s*분대').test(c)); let t = c; I.forEach((id, i) => { t = t.split(KN[id]).join(free[i][1] + '분대'); });
+  const keep = I.map((id, i) => [free[i], sim.byId[free[i]], free[i] in sim.byId]), P0 = G.P3; let w; try { I.forEach((id, i) => { sim.byId[free[i]] = sim.byId[id]; }); w = words0({ ...r, free: G.nick(t) }, sim); } finally { for (const [p, b, h] of keep) if (h) sim.byId[p] = b; else delete sim.byId[p]; G.P3 = P0; } if (!w || w.none) return OK(G.nick(c)); let x = can0(w.text || t); I.forEach((id, i) => { x = x.replace(new RegExp(free[i][1] + '\\s*분대', 'g'), KN[id]); }); if (!I.every(id => x.includes(KN[id]))) return OK(G.nick(c)); return { ...w, text: G.nick(x) };
+};
+})(window);

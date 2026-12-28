@@ -99,8 +99,8 @@ const move0 = S.move; S.move = function (m, dt) {
 // ---------- 적 숙련도: 수는 그대로 두고 솜씨만 낮춘다. 1 신병, 2 보통, 3 정예 ----------
 // md 신형 장비 비율, mix 신병과 보통의 비율(나머지 정예), k 조준과 눈썰미에 곱하는 값
 G.DF8 = {
-  normal: { town: { md: .1, mix: [.92, .08], k: .62 }, field: { md: .22, mix: [.7, .3], k: .91 }, mount: { md: .22, mix: [.64, .3], k: .655 }, junc: { md: .35, mix: [.5, .4], k: .82 } },
-  hard: { town: { md: .35, k: .72 }, field: { md: .74, k: 1 }, mount: { md: .6, k: .95 }, junc: { md: .7, k: .975 } }
+  normal: { town: { md: .1, mix: [.92, .08], k: .62 }, field: { md: .22, mix: [.7, .3], k: .91 }, mount: { md: .22, mix: [.64, .3], k: .655 }, junc: { md: .45, mix: [.25, .5], k: 1 }, dike: { md: .5, k: .92 } },
+  hard: { town: { md: .35, k: .72 }, field: { md: .74, k: 1 }, mount: { md: .6, k: .95 }, junc: { md: .75, k: 1.03 }, dike: { md: .6, k: .85 } }
 };
 S.tiers8 = function () {
   const D = this.df8 = G.DF8[this.diff]?.[M.op]; if (!D || this.learn) return; const L = this.squads.filter(s => s.side); for (const s of L) this.weak8(s, D);

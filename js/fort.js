@@ -1,18 +1,18 @@
 // 굳은 진지와 보존 시설: 12.7mm 기관총이 든 콘크리트 벙커, 자리를 옮겨 가며 쏘는 적 장갑차, 무너뜨리면 안 되는 물류창고
 (function (G) {
 const S = G.Sim.prototype, M = G.M, hyp = Math.hypot, rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), clamp = M.clamp, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), near = (a, b) => hyp(a.x - b.x, a.z - b.z);
-const BK = M.isJ ? [[221, 142, 188, 147], [287, 113, 256, 142]] : M.isM ? [[205, 79, 200, 150]] : [];
-const CARS = M.isJ ? [[[252, 150], [264, 154], [270, 146]], [[298, 110], [282, 97], [281, 87]]] : [];
+const BK = M.N9 ? M.N9.BK || [] : M.isJ ? [[221, 142, 188, 147], [287, 113, 256, 142]] : M.isM ? [[205, 79, 200, 150]] : [];
+const CARS = M.N9 ? [...M.N9.CARS || [], ...(M.N9.TANKS || []).map(q => Object.assign(q, { tk: 1 }))] : M.isJ ? [[[252, 150], [264, 154], [270, 146]], [[298, 110], [282, 97], [281, 87]]] : [];
 const cellsOf = (x, z, dir, hl, hw) => { const L = new Set(); for (let u = -hl; u <= hl; u += .5) for (let v = -hw; v <= hw; v += .5) L.add(M.ci(x + u * Math.sin(dir) + v * Math.cos(dir), z + u * Math.cos(dir) - v * Math.sin(dir))); return [...L]; };
 // 차체가 통째로 들어가는 가장 가까운 자리
-const fit = (x, z, dir, hl, hw) => { let b = null, bs = 1e9; for (let j = -14; j <= 14; j++) for (let i = -14; i <= 14; i++) { const d = hyp(i, j); if (d >= bs || d > 14) continue; const X = x + i, Z = z + j; if (X < 6 || Z < 6 || X > 394 || Z > 294) continue; if (cellsOf(X, Z, dir, hl + .5, hw + .5).every(k => M.walk[k] && M.bld[k] < 0 && !M.trenchG[k])) { b = [X, Z]; bs = d; } } return b; };
+const fit = (x, z, dir, hl, hw) => { let b = null, bs = 1e9; for (let j = -14; j <= 14; j++) for (let i = -14; i <= 14; i++) { const d = hyp(i, j); if (d >= bs || d > 14) continue; const X = x + i, Z = z + j; if (X < 6 || Z < 6 || X > (M.MW - 6) || Z > (M.MD - 6)) continue; if (cellsOf(X, Z, dir, hl + .5, hw + .5).every(k => M.walk[k] && M.bld[k] < 0 && !M.trenchG[k])) { b = [X, Z]; bs = d; } } return b; };
 const put = (a, on) => { if (on === !!a.on9) return; if (on) { a.cells = cellsOf(a.x, a.z, a.dir, a.hl, a.hw); a.old = a.cells.map(k => [M.walk[k], M.block[k], M.cov[k]]); for (const k of a.cells) { M.walk[k] = 0; M.block[k] = a.bk ? 2.2 : 1.4; M.cov[k] = .85; } } else for (let i = 0; i < a.cells.length; i++) [M.walk[a.cells[i]], M.block[a.cells[i]], M.cov[a.cells[i]]] = a.old[i]; a.on9 = on; };
 S.armorPut = put; S.carFit = (x, z, d) => fit(x, z, d, 3.6, 1.4);
 const away = (sim, x, z, r) => { for (const m of sim.men) if (m.state !== 'dead' && hyp(m.x - x, m.z - z) < r) { const a = Math.atan2(m.x - x, m.z - z), w = M.nearWalk(x + Math.sin(a) * (r + 1.5), z + Math.cos(a) * (r + 1.5)); m.x = w[0]; m.z = w[1]; m.path = null; } };
 const gear0 = S.gearUp; S.gearUp = function () {
   gear0.call(this);
   for (const [x, z, fx, fz] of BK) { const d = Math.atan2(fx - x, fz - z), p = fit(x, z, d, 2.3, 2.3); if (!p) continue; away(this, p[0], p[1], 4); this.addArmor(p[0], p[1], Math.atan2(fx - p[0], fz - p[1]), { bk: 1 }); }
-  for (const L of CARS) { const d = M.hdg + Math.PI, P = L.map(q => fit(q[0], q[1], d, 3.6, 1.4)).filter(Boolean); if (!P.length) continue; away(this, P[0][0], P[0][1], 5); const a = this.addArmor(P[0][0], P[0][1], d); a.P = P; a.pi = 0; a.dir0 = d; a.mvT = rnd(20, 45); }
+  for (const L of CARS) { const d = M.hdg + Math.PI, P = L.map(q => fit(q[0], q[1], d, L.tk ? 3.4 : 3.6, L.tk ? 1.7 : 1.4)).filter(Boolean); if (!P.length) continue; away(this, P[0][0], P[0][1], 5); const a = this.addArmor(P[0][0], P[0][1], d, { tank: L.tk }); a.P = P; a.pi = 0; a.dir0 = d; a.mvT = rnd(20, 45); }
 };
 // ---------- 적 장갑차: 정해 둔 두세 자리 사이만 오가고, 위협을 받으면 가려진 자리로 물러났다가 돌아온다 ----------
 const go = (a, i) => { a.pi = i; const p = a.P[i]; a.path = M.drive(a.x, a.z, p[0], p[1]); a.path.shift(); a.path.push([p[0], p[1]]); put(a, false); a.v = 0; a.stk = 0; };
