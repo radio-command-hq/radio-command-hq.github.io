@@ -10,7 +10,7 @@ const OUT = /수류탄 회피|폭약|후폭풍|후퇴|총 잡으러|사격 자�
 S.keepIn = function (m, x, z, why = '') {
   if (/크레모아/.test(why)) return false; // 크레모아는 건물 밖에 나가 설치한다
   const s = m.s; if (this.over || !this.holding(s) || s.rout > this.t || OUT.test(why)) return false; const i = this.inb(m), k = M.ci(x, z);
-  if (i >= 0 && s.gar === i && !M.buildings[i].down) { if (M.bld[k] === i) return false; return /구하러|끌어/.test(why) ? this.t - s.contactT < 9 : true; }
+  if (i >= 0 && s.gar === i && !M.buildings[i].down) { if (M.bld[k] === i) return false; return /구하러|끌어/.test(why) ? this.t - s.contactT < 9 && !m.task?.ord : true; }
   // 참호도 같다. 싸우는 동안에는 참호 안에서만 움직인다
   if (M.trenchG[M.ci(m.x, m.z)] && s.id !== 'mt' && !s.hv && this.t - s.contactT < 9 && !M.trenchG[k]) return !/참호|구하러|끌어/.test(why); return false;
 };
