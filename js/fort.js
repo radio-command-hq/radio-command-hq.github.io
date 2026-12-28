@@ -7,7 +7,7 @@ const cellsOf = (x, z, dir, hl, hw) => { const L = new Set(); for (let u = -hl; 
 // 차체가 통째로 들어가는 가장 가까운 자리
 const fit = (x, z, dir, hl, hw) => { let b = null, bs = 1e9; for (let j = -14; j <= 14; j++) for (let i = -14; i <= 14; i++) { const d = hyp(i, j); if (d >= bs || d > 14) continue; const X = x + i, Z = z + j; if (X < 6 || Z < 6 || X > 394 || Z > 294) continue; if (cellsOf(X, Z, dir, hl + .5, hw + .5).every(k => M.walk[k] && M.bld[k] < 0 && !M.trenchG[k])) { b = [X, Z]; bs = d; } } return b; };
 const put = (a, on) => { if (on === !!a.on9) return; if (on) { a.cells = cellsOf(a.x, a.z, a.dir, a.hl, a.hw); a.old = a.cells.map(k => [M.walk[k], M.block[k], M.cov[k]]); for (const k of a.cells) { M.walk[k] = 0; M.block[k] = a.bk ? 2.2 : 1.4; M.cov[k] = .85; } } else for (let i = 0; i < a.cells.length; i++) [M.walk[a.cells[i]], M.block[a.cells[i]], M.cov[a.cells[i]]] = a.old[i]; a.on9 = on; };
-S.armorPut = put;
+S.armorPut = put; S.carFit = (x, z, d) => fit(x, z, d, 3.6, 1.4);
 const away = (sim, x, z, r) => { for (const m of sim.men) if (m.state !== 'dead' && hyp(m.x - x, m.z - z) < r) { const a = Math.atan2(m.x - x, m.z - z), w = M.nearWalk(x + Math.sin(a) * (r + 1.5), z + Math.cos(a) * (r + 1.5)); m.x = w[0]; m.z = w[1]; m.path = null; } };
 const gear0 = S.gearUp; S.gearUp = function () {
   gear0.call(this);

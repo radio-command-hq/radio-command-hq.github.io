@@ -2,7 +2,7 @@
 (function (G) {
 const M = G.M, hyp = Math.hypot, WAIT = 14; // 명령을 보낸 부대는 잠시 다시 추천하지 않는다
 // 작전 단계: 앞 단계를 확보하면 다음 단계를 권한다
-const PLAN = { town: { go: ['주유소', '읍내'], scout: ['앞산', '주유소', '교회', '급수탑', '시장'] }, mount: { go: ['장군바위', '적 참호', '221고지'], scout: ['장군바위', '헬기장', '약수터', '적 참호', '감시초소'] }, field: { go: ['양곡 창고', '다리', '샛말'], scout: ['철길', '양곡 창고', '과수원', '다리', '뒷산'] }, junc: { go: ['나들목', '주유소', '물류단지'], scout: ['솔재 언덕', '나들목', '주유소', '요금소', '정비고'] }, camp: { go: ['다리', '적 참호', '모의 마을'], scout: ['관측탑', '다리', '적 참호', '솔숲', '뒷산'] } }[M.op];
+const PLAN = { town: { go: ['주유소', '읍내'], scout: ['앞산', '주유소', '교회', '급수탑', '시장'] }, mount: { go: ['장군바위', '적 참호', '221고지'], scout: ['장군바위', '헬기장', '약수터', '적 참호', '감시초소'] }, field: { go: ['양곡 창고', '다리', '샛말'], scout: ['철길', '양곡 창고', '과수원', '다리', '뒷산'] }, junc: { go: ['나들목', '주유소', '물류단지'], scout: ['솔재 언덕', '나들목', '주유소', '요금소', '정비고'] }, dike: { go: ['다리'], scout: ['서쪽 제방', '축사', '과수원', '비닐하우스'] }, camp: { go: ['다리', '적 참호', '모의 마을'], scout: ['관측탑', '다리', '적 참호', '솔숲', '뒷산'] } }[M.op];
 const place = n => M.places.find(p => p.name === n), ACT = { attack: '공격', move: '이동', recon: '정찰', retreat: '후퇴' };
 G.Advisor = class {
   constructor(sim) { this.sim = sim; this.stage = 0; this.scouted = new Set(); this.sent = new Map(); this.list = []; }
@@ -10,7 +10,8 @@ G.Advisor = class {
   note(text) { const s = this.sim; this.sent.set(text, s.t); const P = G.parseOrder(text, s, s.last); for (const g of P || []) if (!g.report) for (const id of g.ids) { const q = s.byId[id]; if (!q) continue; q.ordT = s.t; q.ordStep = q.step; const la = g.steps[g.steps.length - 1]; q.ordAct = la?.act; q.ordP = la?.place; if (la?.act === 'thermal') q.thT = s.t; for (const st of g.steps) if ((st.act === 'recon' || st.act === 'drecon') && st.place) this.scouted.add(st.place.name); } }
   build() {
     const s = this.sim, t = s.t, out = [], add = (p, text, why) => { const k = this.sent.get(text); if (k !== undefined && t - k < (/보고$/.test(text) ? 18 : 40)) return; if (!out.some(o => o.text === text)) out.push({ p, text, why }); };
-    if (s.over) return this.list = []; { const tu = G.tutor, q = tu?.on; if (tu && !tu.end && s.learn) return this.list = (q?.chip || (q?.cmd ? [q.cmd] : [])).map((text, i) => ({ p: 99 - i, text, why: '' })); }
+    if (s.over) return this.list = []; { const tu = G.tutor, q = tu?.on; if (tu && !tu.end && s.learn) return this.list = tu.done || tu.on?.mic9 || tu.wait9?.() ? [] : (q?.chip || (q?.cmd ? [q.cmd] : [])).map((text, i) => ({ p: 99 - i, text, why: '' })); }
+    if (s.df?.ph === 'dep') { s.dfTips(add); return this.list = out.sort((a, b) => b.p - a.p); }
     const inf = G.P3.map(id => s.byId[id]), AR = s.view.enemies.find(e => !e.gone && e.ar), foes = s.view.enemies.filter(e => !e.gone && !e.ar && t - e.t < 100), O = s.T.objective, mt = s.byId.mt, rc = s.byId.rc;
     const S = [...inf, rc].map(q => { const l = s.ok(q), c = s.mid(q); return { q, n: l.length, c, avg: s.avgSup(q), hot: t - q.contactT < 9, wait: q.ordT !== undefined && t - q.ordT < WAIT && (!q.step || q.step === q.ordStep), foe: foes.map(e => ({ e, d: hyp(e.x - c.x, e.y - c.z) })).sort((a, b) => a.d - b.d)[0], low: l.length <= q.n0 * .4, wk: l.length <= q.n0 * .5, dry: l.length && l.reduce((a, m) => a + m.mags, 0) / l.length < 2 }; }).filter(u => u.n);
     // 피해가 큰 분대는 멀쩡한 분대가 남아 있는 동안 공격에 내보내지 않는다
@@ -88,4 +89,7 @@ G.Advisor = class {
     const cnt = {}; let left = 3; return this.list = out.sort((a, b) => b.p - a.p).filter(o => { if (left < 1 || same(o)) return false; const k = /빅터/.test(o.text) ? 'mt' : o.text.split(' ')[0]; cnt[k] = (cnt[k] || 0) + 1; const y = cnt[k] <= 1 || o.p >= 130; if (y) left--; return y; }).slice(0, 3);
   }
 };
+// 보급 트럭이 그 부대로 가고 있으면 같은 추천을 다시 내지 않는다
+{ const b0 = G.Advisor.prototype.build; G.Advisor.prototype.build = function () { const L = b0.call(this) || this.list, s = this.sim; return this.list = L.filter(o => !/보급 트럭 불러/.test(o.text) || !(s.tq?.length || s.trucks.some(k => k.who && o.text.startsWith(k.who.name)))); }; }
+if (M.isR) { const b0 = G.Advisor.prototype.build; G.Advisor.prototype.build = function () { const L = b0.call(this); return !this.sim.df || this.sim.df.ph === 'dep' ? L : this.list = G.dfFilter(this.sim, L || this.list); }; }
 })(window);
