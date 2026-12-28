@@ -42,6 +42,8 @@ G.Mic = class {
     if (!V.v.down(tap)) this.end(this.T.err.other, true, { why: '듣기를 시작하지 못함' });
   }
   up(src = 'V') { if (this.src !== src) return; this.held = false; if (this.st === 'on') { V.v.up(); this.u.shutk?.(); } }
+  // V를 누르고 있다는 신호가 또 왔다: 떼었다고 잘못 알았으면 이어서 듣는다
+  held9() { if (this.st !== 'on' || this.src !== 'V') return false; this.held = true; V.v.hold?.(); return true; }
   // 마우스 단추: 한 번 눌러 켜고, 다시 눌러 끈다
   tap() { if (this.st === 'on') { if (this.src === 'M') this.up('M'); } else this.down('M'); }
   cancel(why = '취소') { if (!this.busy) return false; const s = this.st; this.skip = s === 'fin'; if (s === 'on') V.v.cancel(); this.end(this.T.cancel, false, { why }); return true; }

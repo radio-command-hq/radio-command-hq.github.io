@@ -35,7 +35,9 @@ G.moments = S => {
   for (const b of burst(en, e => { const k = e.m.kb; return k && (k.s?.name || k.name); }, 3).slice(0, 3)) L.push({ ...b, ty: 'hit', w: b.n * 1.3, u: b.k, p: pl(b) });
   for (const a of T.k || []) L.push({ ty: 'tank', t: a.t, t1: a.t, w: 6, x: a.x, z: a.z, p: pl(a), n: 1, b: a.b });
   if (S.ctr) L.push({ ty: 'ctr', t: S.ctr.t, t1: S.ctr.t, n: S.ctr.n, w: 3, p: '' }); if (T.en !== undefined) L.push({ ty: 'in', t: T.en, t1: T.en, w: 4, n: 0, p: M.OP.obj });
-  L.sort((a, b) => b.w - a.w); const out = []; for (const e of L) if (out.length < 3 && !out.some(o => o.ty === e.ty && Math.abs(o.t - e.t) < 25)) out.push(e);
+  { const e = T.f[0]; if (e) L.push({ ty: 'first', t: e.t, t1: e.t, w: 3.6, n: 1, x: e.x, z: e.z, p: pl(e) }); }
+  // 서로 떨어진 때에서 고른다. 한때에 몰린 일은 가장 큰 것 하나만 남긴다
+  L.sort((a, b) => b.w - a.w); const out = [], end = S.over?.t || S.t; for (const gap of [Math.max(60, end * .16), 45]) for (const e of L) if (out.length < 3 && !out.some(o => Math.abs(o.t - e.t) < gap)) out.push(e);
   out.sort((a, b) => a.t - b.t); for (const e of out) e.s = W[e.ty](e, Math.max(1, Math.round(e.t1 - e.t))); return S.mo9 = out;
 };
 // 시간에 따른 병력: 두 선은 남은 인원, 동그라미 번호는 아래 목록과 같다
@@ -56,7 +58,7 @@ G.review = (S, SR, ff) => {
   const A = acts(S), at = (...k) => A.filter(q => k.includes(q.a)), t1 = l => Math.min(1e9, ...l.map(q => q.t)), atk = at(...AT), sc = A.filter(scout).sort((a, b) => a.t - b.t), sm = at('smoke'), cv = at('cover', 'suppress'), who = sc[0], fk = S.fdc?.kills || 0, Q = M.isC ? [] : G.moments(S);
   const tone = M.isC ? o.win ? 'camp' : 'campx' : o.win ? SR.s >= 78 && dead <= f.length * .15 ? 'big' : dead > f.length * .42 || SR.s < 58 ? 'thin' : 'win' : o.abort ? 'stop' : foe > foe0 * .7 ? 'close' : 'rout';
   // 결정적인 순간 하나
-  const lo = Q.filter(e => e.ty === 'loss').sort((a, b) => b.w - a.w)[0], hi = Q.filter(e => e.ty === 'hit' || e.ty === 'tank').sort((a, b) => b.w - a.w)[0], key = o.win ? tone === 'thin' ? lo || hi : hi || lo : lo; const turn = key ? `${key.s} ${say9(T, key.ty === 'loss' ? o.win ? 'tLossW' : 'tLoss' : 'tHit')}` : '';
+  const lo = Q.filter(e => e.ty === 'loss').sort((a, b) => b.w - a.w)[0], hi = Q.filter(e => e.ty === 'hit' || e.ty === 'tank').sort((a, b) => b.w - a.w)[0], key = o.win ? tone === 'thin' ? lo || hi : hi || lo : lo; const turn = key ? say9(T, key.ty === 'loss' ? o.win ? 'tLossW' : 'tLoss' : key.ty === 'tank' ? 'tTank' : 'tHit', key) : '';
   // 지난번 같은 작전과 견주기
   const ops = G.Co?.S?.ops || [], pv = M.isC ? null : ops.slice(1).find(q => q.op === M.op && q.x), a = pv?.x, me = pv && G.sig(S); let cmp = '';
   if (pv) { const k = o.win && !pv.win ? 'cWin' : !o.win && pv.win ? 'cLost' : me.sm && !a.sm ? 'cSm' : me.mt >= 5 && a.mt < 3 ? 'cMt' : me.k9 && !a.k9 ? 'cK9' : me.rc && !a.rc ? 'cRc' : !me.k9 && a.k9 ? 'cK9x' : !me.sm && a.sm ? 'cSmx' : a.d - me.d >= 4 ? 'cLess' : me.d - a.d >= 4 ? 'cMore' : o.win && a.t - me.t >= 60 ? 'cFast' : o.win && me.t - a.t >= 90 ? 'cSlow' : 'cSame'; cmp = say9(T, k, me, a); }
@@ -68,7 +70,7 @@ G.review = (S, SR, ff) => {
   { const q = my.map(q => [q, q.men.filter(gone).length]).sort((a, b) => b[1] - a[1])[0]; if (q?.[1] > 2) P(bad, 7 + q[1] / 3, 'bLost', nm(q[0]), q[1], q[0].men.length); else if (dead > 5) P(bad, 8, 'bDead', dead); }
   if (atk.length && t1(sc) > t1(atk)) P(bad, 7, 'bRecon', when(t1(atk))); { const c = {}; for (const q of atk) if (q.p) for (const i of q.ids) { const k = i + '|' + q.p; c[k] = (c[k] || 0) + 1; } const b = Object.entries(c).sort((a, b) => b[1] - a[1])[0]; if (b?.[1] > 3) { const [i, p] = b[0].split('|'); P(bad, 6 + b[1] / 4, 'bSame', S.byId[i]?.name || '', p, b[1]); } }
   if (!M.isC) { if (S.arty1 && (!o.win || dead > 4)) P(bad, 6.5, 'bArty'); const mt = S.byId.mt, h0 = mt?.sp0?.he || 0; if (mt && h0 && mt.he >= h0 * .75 && (!o.win || dead > 3)) P(bad, 5.5, 'bMort', mt.he); if (!sm.length && dead > 5) P(bad, 6, 'bSmoke'); const id = my.filter(q => /^p/.test(q.id) && q.n0 && !A.some(k => k.ids.includes(q.id))); if (id.length) P(bad, 5, 'bIdle', id.map(nm).join(', ')); if (st.fail > 4) P(bad, 3, 'bFail', st.fail); }
-  if (S.kp9) P(bad, 8.5 + S.kp9, 'bKeep');
+  if (S.kp9) P(bad, 8.5 + S.kp9, 'bKeep'); else if (G.KEEP?.length && o.win) P(good, 5.2, 'gKeep');
   if (!bad.length) P(bad, 1, dead ? 'bKia' : 'bNil', dead);
   // 네 줄: 총평, 잘한 점, 미흡한 점, 다음 지시. 미흡한 점과 다음 지시는 같은 일을 가리킨다
   const top = l => l.sort((a, b) => b[0] - a[0])[0], g1 = top(good), b1 = ff.length ? [99, 'bFf', [ff.length]] : top(bad), nk = 'n' + b1[1].slice(1), next = M.isC ? '' : say9(T, T[nk] ? nk : 'nNil', ...b1[2]), all = `${say9(T, tone)} ${turn || cmp}`.trim(), row = (h, x, c = '') => x ? `<dt class="${c}">${h}</dt><dd>${x}</dd>` : '';

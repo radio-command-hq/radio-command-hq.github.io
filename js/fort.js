@@ -38,6 +38,6 @@ if (KEEP.length) {
   const blast0 = S.blast; S.blast = function (x, z, r, by, s, pz) {
     const own = !by?.side && (s > 3 || by?.s?.id === 'mt' && s > .7); if (!own) return blast0.call(this, x, z, r, by, s, pz); const up = KEEP.filter(b => !b.down), hit = up.filter(b => this.edge(b, x, z) < (s > 3 ? 4 : 1.8)), v = blast0.call(this, x, z, r, by, s, pz); let k = 0; if (up.some(b => b.down)) k = 3; else if (hit.length) { this.kpN = (this.kpN || 0) + (s > 3 ? 4 : 1); k = this.kpN >= 4 ? 2 : 1; } if (k > (this.kp9 || 0)) { this.kp9 = k; this.rec(null, '피해', ['', '아군 포탄에 물류창고 파손', '아군 포격으로 물류창고 크게 파손', '아군 포격으로 물류창고 붕괴'][k]); this.later(3, () => { if (!this.over && this.kp9 === k) this.hq(SC[k]); }); } return v;
   };
-  const score0 = S.score; S.score = function () { const R = score0.call(this); if (!this.kp9) return R; const p = LV[this.kp9]; R.L.push(['보존 시설 피해', -p, 0, ['', '물류창고 파손', '물류창고 크게 파손', '물류창고 붕괴'][this.kp9]]); const s = clamp(R.s - p, 0, 100); return { ...R, s, g: s >= 90 ? 'S' : s >= 80 ? 'A' : s >= 70 ? 'B' : s >= 60 ? 'C' : 'D' }; };
+  const score0 = S.score; S.score = function () { const R = score0.call(this); if (!this.kp9) { R.L.push(['보존 시설', '이상 없음', 0, '물류창고 피해 없음']); return R; } const p = LV[this.kp9]; R.L.push(['보존 시설 피해', -p, 0, ['', '물류창고 파손', '물류창고 크게 파손', '물류창고 붕괴'][this.kp9]]); const s = clamp(R.s - p, 0, 100); return { ...R, s, g: s >= 90 ? 'S' : s >= 80 ? 'A' : s >= 70 ? 'B' : s >= 60 ? 'C' : 'D' }; };
 }
 })(window);

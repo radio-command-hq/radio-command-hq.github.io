@@ -37,5 +37,6 @@ export class Voice {
   closeMic() { this.mic.close(); this.micOn = false; this.on.mic?.(false, 'closed'); }
   down(tap) { if (!this.ready || !this.micOn || this.busy) return false; this.mic.down(tap); return true; }
   up() { this.mic.release(); }
+  hold() { this.mic.hold(); }
   cancel() { this.mic.cancel(); }
 }

@@ -3,7 +3,7 @@
 const S = G.Sim.prototype, M = G.M, hyp = Math.hypot, Y = m => M.h(m.x, m.z) + (m.up || 0), near = (a, b) => hyp(a.x - b.x, a.z - b.z);
 const add0 = S.add; S.add = function (...a) {
   const s = add0.apply(this, a); if (a[1] || !a[6]) return s; const camp = !!M.isC;
-  s.sps = camp || !/^p/.test(s.id) ? [] : G.Co.spec(s.id); if (s.sps.includes('at')) s.pf += 1; s.sc = { cq: 0, as: 0, fs: 0, at: 0, df: 0 }; if (s.id === 'rc') s.aux = camp ? null : G.Co.S.aux || null; return s;
+  s.sps = camp || !/^p/.test(s.id) ? [] : G.Co.spec(s.id); if (s.sps.includes('at')) s.u9.ac = (s.u9.ac || 0) + 1; s.sc = { cq: 0, as: 0, fs: 0, at: 0, df: 0 }; if (s.id === 'rc') s.aux = camp ? null : G.Co.S.aux || null; return s;
 };
 // 정찰 드론은 트럭으로 다시 채우지 않는다
 const gear0 = S.gearUp; S.gearUp = function () { const r = gear0.call(this), s = this.byId.mt; if (s && !M.isC && !this.learn && G.Co.rdOn?.()) { s.dr = 2; s.rd0 = 2; } return r; };
