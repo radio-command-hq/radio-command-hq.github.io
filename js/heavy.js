@@ -9,7 +9,7 @@ const HW = G.HW = {
 };
 const H1 = [1.45, .95, .3];
 S.hvInit = function (s) {
-  s.pq = M.isC ? 0 : G.Co.lv(s.id) >> 1; const H = HW[s.hv], am = Math.round(H.am * (1 + s.pf * .2)), g = s.hw = { k: s.hv, s, x: s.ax, z: s.az, dir: s.hd, tur: s.hd, st: 'set', t0: -9, am, am0: am, can: H.box ? Math.min(H.box, am) : 0, cd: 1, burst: 0, bt: 0, fireT: -99, ck: rnd(.5), tgt: null, v: 0, hp: 1, load: [], n0: 0,
+  s.pq = M.isC ? 0 : G.Co.lv(s.id) >> 1; const H = HW[s.hv], am = Math.round(H.am * (1 + (M.isC ? 0 : G.Co.lv(s.id)) * .1)), g = s.hw = { k: s.hv, s, x: s.ax, z: s.az, dir: s.hd, tur: s.hd, st: 'set', t0: -9, am, am0: am, can: H.box ? Math.min(H.box, am) : 0, cd: 1, burst: 0, bt: 0, fireT: -99, ck: rnd(.5), tgt: null, v: 0, hp: 1, load: [], n0: 0,
     // 사격 효과가 쏜 사람처럼 다루는 껍데기
     side: 0, i: 9500, state: 'ok', up: 0, mg: true, seen: false, name: H.n, role: H.n, rank: 3, w: { g: 'mg', n: H.n, sup: .09 }, T: { hit: [], pin: [] }, vis: new Map() };
   g.st0 = 1; if (s.hv === 'ap') { for (const m of s.men) m.state = 'ride'; } else { const c = this.gunner(s); if (c) { g.x = c.x + Math.sin(s.hd) * .7; g.z = c.z + Math.cos(s.hd) * .7; } }

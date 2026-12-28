@@ -5,7 +5,7 @@ const SER = { name: '행정보급관', vo: 'ser' }, SUP = { id: 'hq', sup: 1, na
 const sum = (s, k) => s.men.reduce((a, m) => a + (m.state === 'ok' ? m[k] || 0 : 0), 0);
 S.ser = function (k, a) { if (!this.over) this.hq([].concat(typeof G.HQ[k] === 'function' ? G.HQ[k](a) : G.HQ[k]), SER); };
 S.gearUp = function () {
-  { const l = G.Co.lv?.('truck', !!M.isC) || 0; CAP = l > 1 ? 2.5 : 2; TSP = l ? 1.2 : 1; }
+  { const l = G.Co.lv?.('truck', !!M.isC) || 0; CAP = l > 1 ? 1.25 : 1; TSP = l ? 1.2 : 1; }
   const n = G.Co.trucks ? G.Co.trucks(!!M.isC) : 1; this.base0 = M.nearWalk(...M.hl(-13, 15)); this.tq = []; this.armor = [];
   this.trucks = Array.from({ length: n }, (_, i) => { const p = M.bay(i); return { i, x: p[0], z: p[1], hx: p[0], hz: p[1], hd: p[2], dir: p[2], v: 0, st: 'base', load: 1, box: 1, hp: 1, t0: 0, ck: 0, am: CAP, sp: [] }; }); this.tkLoad = (!M.isC && G.Co.S?.tload || G.TK.DEF).slice(); for (const k of this.trucks) this.tkFill(k);
   for (const s of this.squads) if (!s.side) s.sp0 = { pz: sum(s, 'pz'), c4: s.c4 || 0, dr: s.dr || 0, th: s.th || 0, he: s.he || 0, sm: s.sm || 0 };
@@ -23,15 +23,15 @@ S.fillAll = function (s) {
   const o = s.sp0, L = this.lackSp(s); if (s.hw) { s.hw.am = s.hw.am0; s.hw.dry = 0; this.k6Full(s.hw); } this.refill(s); if (!o) return L; const l = this.ok(s), d = o.pz - sum(s, 'pz'); if (d > 0) { const m = l.find(m => m.pz > 0) || l.find(m => m.role === '대전차 사수') || l.find(m => m.w.g === 'rifle' && !m.lead && !m.dop) || l[0]; if (m) { m.pz = (m.pz || 0) + d; if (m.w.g === 'rifle' && !m.lead) m.role = '대전차 사수'; } }
   s.c4 = Math.max(s.c4 || 0, o.c4); if (o.dr) s.dr = Math.max(s.dr || 0, o.dr - this.drones.filter(d => !d.foe && d.s === s && d.st !== 'dive').length); if (o.th) s.th = Math.max(s.th || 0, o.th); if (o.he) { s.he = Math.max(s.he, o.he); s.sm = Math.max(s.sm, o.sm); s.lowS = 0; } return L;
 };
-S.filledUp = function (s, L, k) { this.stats.sup = (this.stats.sup || 0) + 1; if (k) { k.who = null; k.t0 = this.t; k.wk = 1.5; k.st = 'wait'; if (k.load && !k.fol && !this.tq.length) this.ser('tkleft'); } this.fx.push({ k: 'filled', s, tk: !!k }); this.rec(s, '완료', k ? `트럭 보급: 총알, 수류탄${L.length ? ', ' + L.join(', ') : ''}. 트럭에 남은 총알 ${k.am.toFixed(1)}개 분대분, 특수무기 ${k.sp.length}개` : `전진기지 보급: ${G.josa(['총알', '수류탄', ...L].join(', '), '을', '를')} 처음 양까지 채움`); this.say(s, [L.length ? 'filled2' : 'filled'], 1); };
+S.filledUp = function (s, L, k) { this.stats.sup = (this.stats.sup || 0) + 1; if (k) { k.who = null; k.t0 = this.t; k.wk = 1.5; if (k.fol && k.load) k.st = 'wait'; else { k.st = 'back'; k.fol = null; k.stay = 0; } } this.fx.push({ k: 'filled', s, tk: !!k }); this.rec(s, '완료', k ? `트럭 보급: 총알, 수류탄${L.length ? ', ' + L.join(', ') : ''}. 트럭에 남은 총알 ${k.am.toFixed(1)}개 분대분, 특수무기 ${k.sp.length}개` : `전진기지 보급: ${G.josa(['총알', '수류탄', ...L].join(', '), '을', '를')} 처음 양까지 채움`); this.say(s, [L.length ? 'filled2' : 'filled'], 1); };
 S.goBase = function (s, keep) { if (s.id === 'mt') return this.gunBase(s); s.steps = [{ act: 'resup', x: this.base0[0], z: this.base0[1], fast: 1, name: '전진기지' }, ...(keep || [])]; s.step = null; s.path = null; s.gar = null; s.hold = 0; s.roe = s.roe === 'hold' || s.roe === 'avoid' ? s.roe : 'free'; };
 // 박격포반: 포를 옮겨 와서 받거나, 트럭이 포 옆까지 온다. 받는 동안 쏠 수 없다
 S.gunBase = function (s) { const g = this.gun, b = M.hl(-13, 4); if (g.st === 'set' && hyp(g.x - b[0], g.z - b[1]) < 30) return this.gunFill(s); this.shift(s, { act: 'move', ok1: 1, place: { x: b[0], y: b[1], name: '전진기지' } }); g.fill = 1; };
 S.gunFill = function (s, k) { if (s.fillT) return; const t = this.fillTime(s); s.fillT = this.t + t; s.fillK = k || null; s.fireT = s.fillT; this.gun.fill = 0; this.rec(s, '시작', `포탄 싣는 중. ${t}초 동안 사격 불가`); this.say(s, ['mfill'], 1); };
 // ---------- 보급 트럭 ----------
-// 총알은 두 개 분대 몫, 특수무기는 네 칸. 모자란 만큼만 주고, 준 만큼 줄어든다
-let CAP = 2, TSP = 1; const foeNear = (sim, x, z, r) => sim.view.enemies.some(e => !e.gone && hyp(e.x - x, e.y - z) < r), KEEP = 88, SLOT = 4, HEN = 5, SPN = { pz: '판처파우스트', c4: 'C4', dr: '드론', he: '고폭탄 5발', sm: '연막탄 5발' }, MOVING = k => k.st === 'go' || k.st === 'back';
-G.TK = { get CAP() { return CAP; }, SLOT, SPN, DEF: ['pz', 'pz', 'c4', 'c4'] };
+// 총알은 한 개 분대 몫, 특수무기는 두 칸. 모자란 만큼만 주고, 준 만큼 줄어든다
+let CAP = 1, TSP = 1; const foeNear = (sim, x, z, r) => sim.view.enemies.some(e => !e.gone && hyp(e.x - x, e.y - z) < r), KEEP = 88, SLOT = 2, HEN = 10, SPN = { pz: '판처파우스트', c4: 'C4', dr: '드론', he: '고폭탄 10발', sm: '연막탄 10발' }, MOVING = k => k.st === 'go' || k.st === 'back';
+G.TK = { get CAP() { return CAP; }, SLOT, SPN, DEF: ['pz', 'c4'] };
 S.tkBox = function (k) { k.box = clamp(k.am / CAP * .6 + k.sp.length / SLOT * .4, 0, 1); k.load = k.am > .05 || k.sp.length ? 1 : 0; return k.box; };
 S.tkFill = function (k, L) { k.am = CAP; k.sp = (L || this.tkLoad).slice(0, SLOT); k.hp = 1; this.tkBox(k); };
 S.tkSet = function (L) { this.tkLoad = L.slice(0, SLOT); if (!M.isC && G.Co.S) { G.Co.S.tload = this.tkLoad.slice(); G.Co.save(); } for (const k of this.trucks) if (k.st === 'base') this.tkFill(k); };
@@ -69,7 +69,7 @@ S.sendTruck = function (k, s, c, safe, quiet) {
 // 트럭에 직접 내리는 명령: 이동, 따라가기, 정차, 싣기, 복귀
 S.truckOrder = function (q, g) {
   const T = this.trucks.filter(k => k.st !== 'dead' && k.st !== 'burn'); if (q.act === 'tkback') return this.truckBack(); if (!T.length) { this.ser('tkdead'); return this.fail(SUP, '움직일 수 있는 보급 트럭이 없습니다', g); }
-  if (q.act === 'tkload') { const n = T.filter(k => k.st === 'base').length; this.tkSet(q.L); this.ser('tkload'); return this.rec(null, '적용', `트럭 특수무기 구성: ${q.L.map(x => SPN[x]).join(', ')}${n ? '' : '. 전진기지에 돌아오면 바꿔 실음'}`, g.R); }
+  if (q.act === 'tkload') return this.tkLoadNow(q, g, T);
   const out = T.filter(k => k.st !== 'base' && k.st !== 'load'); if (q.act === 'tkstop') { if (!out.length) return this.fail(SUP, '밖에 나가 있는 트럭이 없습니다', g); for (const k of out) this.tkHalt(k, 1); return this.ser('tkstop'); }
   const p = q.place, u = q.unit && this.byId[q.unit], c = u ? u.id === 'mt' ? this.gun : this.mid(u) : { x: p.x, z: p.y, name: p.name }, k = T.filter(k => k.st !== 'load').sort((a, b) => hyp(a.x - c.x, a.z - c.z) - hyp(b.x - c.x, b.z - c.z))[0]; if (!k) { this.ser('tkwait'); return this.fail(SUP, '트럭이 물자를 싣는 중입니다. 다 실으면 다시 불러 주십시오', g); }
   const go = ok => { if (k.who?.step?.k === k) { k.who.step = null; k.who.path = null; } k.stay = 1; k.fol = u ? u.id : null; this.sendTruck(k, null, c, !ok); if (u) this.ser('tkfol'); };
@@ -104,15 +104,15 @@ S.trucksTick = function (dt) {
       k.v += clamp(want - k.v, -6 * dt, 2.6 * dt); k.dir += clamp(q, -1.5 * dt, 1.5 * dt) * Math.min(1, k.v / 1.5); k.tn = q; const m = Math.min(D, k.v * dt) * Math.max(0, Math.cos(q)) + (Math.abs(q) > 1.4 ? k.v * dt * .4 : 0); k.x = clamp(k.x + Math.sin(Math.abs(q) > 1.4 ? k.dir : a) * m, 2, 398); k.z = clamp(k.z + Math.cos(Math.abs(q) > 1.4 ? k.dir : a) * m, 2, 298); k.roll = (k.roll || 0) + k.v * dt;
       if (end && (D < 1.4 || D < 5 && (k.cr = (k.cr || 0) + dt) > 5)) { k.cr = 0; k.path = null; k.v = 0; if (k.st === 'go') { k.st = k.who ? 'park' : 'wait'; k.t0 = t; if (k.who || !k.fol) this.rec(k.who, '보고', `트럭 도착 (${k.x | 0},${k.z | 0})`); this.fx.push({ k: 'thorn', t: k }); } else { k.st = 'load'; k.b0 = k.box; k.t0 = t; k.dir = k.hd; k.x = k.hx; k.z = k.hz; } }
     } else if (k.st === 'park') {
-      const s = k.who, l = s ? this.ok(s) : []; if (!l.length || t - k.t0 > 170) { this.tkHalt(k); continue; }
+      const s = k.who, l = s ? this.ok(s) : []; if (!l.length || t - k.t0 > 170) { this.tkHalt(k); k.st = 'back'; k.fol = null; k.stay = 0; continue; }
       if (s.id === 'mt') { if (this.gun.st === 'set' && !s.fillT && near(this.gun, k) < 60) this.gunFill(s, k); }
       else if (s.step?.k !== k && !(s.supp && t < s.supp.end) && !(s.step?.act === 'cover' && t - s.contactT < 25) && (this.learn || t - s.contactT > 7 || near(this.mid(s), k) < 30 && this.avgSup(s) < .2)) { const st = [s.step, ...s.steps].filter(q => q && !q.sub && q.act !== 'resup'), c = this.mid(s), w = M.nearWalk(k.x - Math.sin(k.dir) * 5.4, k.z - Math.cos(k.dir) * 5.4); if (!st.length) st.push({ act: 'defend', x: c.x, z: c.z, r: 12, name: '있던 자리' }); s.gar0 = s.gar; s.steps = st.map(q => ({ ...q, set: 0, done: 0 })); s.step = { act: 'resup', x: w[0], z: w[1], fast: 1, k, name: '보급 트럭' }; s.path = null; s.gar = null; s.hold = 0; this.rec(s, '시작', `트럭에서 보급. ${this.gap(s, s.step)}`); }
       else if (s.step?.k !== k && !s.said.tk) { s.said.tk = 1; this.ser('tkhere'); }
     } else if (k.st === 'wait') { // 물자가 남은 트럭은 다음 부름을 기다리고, 따라가는 트럭은 부대 뒤를 쫓는다
       if ((k.wk = (k.wk || 0) - dt) > 0) continue; k.wk = 2; if (!k.load) { k.st = 'back'; k.fol = null; k.stay = 0; this.ser('tkempty'); continue; } const u = k.fol && this.byId[k.fol];
       if (u && this.ok(u).length) { const c = u.id === 'mt' ? this.gun.st === 'set' ? this.gun : this.mid(u) : this.mid(u); if (hyp(c.x - k.x, c.z - k.z) > 30) this.sendTruck(k, null, c, true, 1); else if (t - u.contactT > 10 && !u.step?.k && (this.ammo(u) < .7 && k.am > .05 || this.lackT(u).some(q => k.sp.includes(q)) && (!u.step || u.step.act === 'defend')) && (u.id !== 'mt' || this.gun.st === 'set')) { k.who = u; k.st = 'park'; k.t0 = t; u.said.tk = 1; } }
-      else if (this.tq.length) { const i = this.tq.findIndex(q => this.ok(q.s).length && this.tkUse(k, q.s)); if (i >= 0) { const q = this.tq.splice(i, 1)[0]; this.callTruck(q.s, q.o); } } else if (!k.stay && t - k.t0 > 80) k.st = 'back';
-    } else if (k.st === 'load') { k.box = Math.max(k.b0 || 0, clamp((t - k.t0) / LOAD, 0, 1)); if (t - k.t0 > LOAD) { this.tkFill(k); k.st = 'base'; if (!this.tq.length) this.ser('tkready'); } }
+      else if (this.tq.length) { const i = this.tq.findIndex(q => this.ok(q.s).length && this.tkUse(k, q.s)); if (i >= 0) { const q = this.tq.splice(i, 1)[0]; this.callTruck(q.s, q.o); } } else if (!k.stay && t - k.t0 > 25) k.st = 'back';
+    } else if (k.st === 'load') { k.box = Math.max(k.b0 || 0, clamp((t - k.t0) / LOAD, 0, 1)); if (t - k.t0 > LOAD) { this.tkFill(k, k.nl); k.nl = null; k.st = 'base'; if (!this.tq.length) this.ser('tkready'); } }
     else if (k.st === 'base' && this.tq.length && !this.over) { const q = this.tq.shift(); if (this.ok(q.s).length) this.callTruck(q.s, q.o); }
     // 소총에는 한참 버티고 기관총과 기관포에 약하다. 강제로 보낸 트럭이 아니면 사격을 받는 즉시 돌아선다
     if ((k.ck -= dt) > 0 || this.over || k.st === 'base' || k.st === 'load') continue; k.ck = .5; if (this.learn) continue; const y = M.h(k.x, k.z) + 2, E = this.men.filter(e => e.side && e.state === 'ok' && !e.panic && e.sup < .7 && near(e, k) < e.w.rg * .9 && M.los(e.x, Y(e) + 1.5, e.z, k.x, y, k.z) >= 0); let hit = 0;
@@ -163,7 +163,7 @@ S.armorSpot = function (a, s, why) { // 발견 보고. 표적 번호를 받는�
   a.known = true; let v = this.view.enemies.find(e => e.ar === a); if (!v) { v = { n: this.num9(a.x, a.z, 1), x: a.x, y: a.z, cnt: 1, t: this.t, lt: this.t, kl: 0, said: this.t, by: s?.name, k: 1, mg: true, ar: a }; this.view.enemies.push(v); if (s) { if (a.bk) this.info(s, `적 벙커 발견. 표적 ${v.n}. 안에 중기관총이 있습니다.`); else this.say(s, ['tank', ['tgt', v.n]], 1); this.rec(s, '보고', `${a.nm} 발견. 표적 ${v.n}`); } } v.lt = v.t = this.t; v.x = a.x; v.y = a.z; };
 S.armorDead = function (a, by, how) {
   if (a.state !== 'ok') return; a.state = 'dead'; a.act = '격파'; const v = this.view.enemies.find(e => e.ar === a); if (v) { v.gone = true; v.goneT = this.t; } a.dT = this.t; if (!a.on9 && a.P) this.armorPut(a, true); a.bk ? this.stats.bunk = (this.stats.bunk || 0) + 1 : this.stats.tank = (this.stats.tank || 0) + 1; if (a.n9) this.g9.push({ n: a.n9, kd: a.role, x: a.x, y: a.z, gone: true, goneT: this.t, ar: a }); this.fx.push({ k: 'armdead', a }); if (by && !by.side) { by.xp += a.bk ? 6 : 8; a.bk ? by.bunk = (by.bunk || 0) + 1 : by.tank = (by.tank || 0) + 1; this.note?.(by, `${a.nm}를 부쉈다`); if (by.rank !== undefined && by.log) this.promo(by); } for (const m of this.men) if (m.side && m.state === 'ok' && near(m, a) < 45) { m.sup = Math.min(1, m.sup + .35); if (Math.random() < .3 - m.nerve * .2) m.panic = this.t + rnd(4, 9); }
-  const s = by?.s && !by.s.side && this.byId[by.s.id] ? by.s : this.squads.find(s => !s.side && this.ok(s).some(m => near(m, a) < 200)); this.later(1.6, () => { if (!this.over && s) a.bk ? this.info(s, '적 벙커를 부쉈습니다.') : this.say(s, ['tankok'], 1); }); this.rec(s && this.byId[s.id] ? s : null, '결과', `${a.nm} ${a.bk ? '파괴' : '격파'} (${how})`);
+  const s = by?.s && !by.s.side && this.byId[by.s.id] ? by.s : this.squads.find(s => !s.side && this.ok(s).some(m => near(m, a) < 200)); this.later(1.6, () => { if (!this.over && s) a.bk ? this.info(s, '적 벙커를 부쉈습니다.') : this.say(s, [/대물저격/.test(how) ? 'armok' : 'tankok'], 1); }); this.rec(s && this.byId[s.id] ? s : null, '결과', `${a.nm} ${a.bk ? '파괴' : '격파'} (${how})`);
 };
 S.armorTick = function (dt) {
   const t = this.t; for (const a of this.armor) {

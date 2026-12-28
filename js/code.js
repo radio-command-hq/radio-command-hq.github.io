@@ -2,8 +2,10 @@
 // 글만 이 컴퓨터에 남긴다. 녹음은 남기지 않는다. 부분을 익히는 일은 near.js의 G.Learn이 맡는다
 (function (G) {
 const KEY = 'talk9', OLD = 'radioCode', MAX = 80, X = () => G.TX.code, A = () => X().act, nm = s => String(s || '').replace(/[^가-힣a-z0-9]/gi, '').toLowerCase(), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), act = id => A().find(a => a[0] === id);
-const UN = ['알파', '브라보', '찰리', '델타', '시에라', '빅터', '마이크', '골프', '로미오', '전 부대', '전 분대', '나머지 부대'], unit = t => UN.find(u => String(t).trim().startsWith(u)) || '', bare = t => String(t).trim().slice(unit(t).length).trim();
-const PL = /파출소|축사|창고|교회|학교|참호|기와집|샛말|읍내|주유소|정류장|시장|앞산|뒷산|느티나무|철길|다리|묘지|급수탑|비닐|물류|요금소|고지|마을|표적/;
+const UN = ['알파', '브라보', '찰리', '델타', '시에라', '빅터', '마이크', '골프', '로미오', '전 부대', '전 분대', '나머지 부대', '전원', '모두', '전부', '다 같이', '전 병력', '중대'], unit = t => UN.find(u => String(t).trim().startsWith(u)) || '', bare = t => String(t).trim().slice(unit(t).length).trim();
+const PL = /초소|벙커|파출소|축사|창고|교회|학교|참호|기와집|샛말|읍내|주유소|정류장|시장|앞산|뒷산|느티나무|철길|다리|묘지|급수탑|비닐|물류|요금소|고지|마을|표적/;
+// 행동만 남긴다: 부대, 장소, 표적, 좌표는 뗀다
+const core = t => { const W = String(t).trim().split(/\s+/), U9 = /^(?:알파|브라보|찰리|델타|시에라|빅터|마이크|골프|로미오|전원|모두|전부|전부대|전분대|중대)(?:야|아|는|은|도|가|이|를|을|와|과|랑|만|한테|에게)?[,]?$/, N9 = /^(?:전|나머지|부대|분대|다|같이|병력|저기|여기|거기|저쪽|이쪽|그쪽|\d+번|\d+|[A-H][1-8])(?:로|으로|에|를|을|은|는|도)?[,]?$/i, P9 = new RegExp(`^\\S*(?:${PL.source}|초소|헬기장|약수터|바위|정류장|벙커|사격장|연병장|본부|건물)\\S*$`); let i = 0; while (i < W.length && (U9.test(W[i]) || N9.test(W[i]) || P9.test(W[i]))) i++; return W.slice(i).filter((w, k, L) => L.length < 2 || !P9.test(w)).join(' '); };
 // L: { h 들린 말, t 알아들은 명령, k 함께 익힌 부분 } 또는 직접 넣은 { h, a 행동 }
 const C = G.Code = {
   L: [], v: 0,
@@ -37,20 +39,21 @@ C.view = (el, st) => {
   const T = X(), S = st.cd ||= { h: '', a: '', vs: '', vt: '' };
   const row = (e, i) => `<li><q>${esc(e.h)}</q><i>→</i><b>${esc(e.a ? act(e.a)[1] : e.t)}</b>${S.dx === i ? `<small>${T.delQ}</small><button data-cz="${i}" class="rd">${T.del}</button><button data-cw>${T.no9}</button>` : `<small></small><button data-cx="${i}">${T.del}</button>`}</li>`;
   const pick = () => { const w = nm(S.h); return A().map(a => [a, w.length > 1 ? (a[3].test(S.h) ? 0 : Math.min(...[a[1], ...a[4].split(', ')].map(q => G.soundLike(w, nm(q))))) : 1]).sort((p, q) => p[1] - q[1]).map(q => q[0]); };
+  const put = t => { S.h = core(t).slice(0, 30); S.bad = S.h || !String(t).trim() ? 0 : 1; S.vt = S.bad ? T.e.sh : ''; };
   const draw = () => {
     el.className = 'cdb tk9'; el.innerHTML = `<header><h3>${T.h}</h3><p>${T.d}</p></header>
 <section class="cmy"><h4>${T.mine}<small>${C.L.length ? T.mineN(C.L.length) : ''}</small></h4>${C.L.length ? `<ul>${C.L.map(row).join('')}</ul>` : `<p class="nt">${T.none}</p>`}</section>
 <section class="cad"><h4>${T.addH}</h4><p class="nt">${T.addD}</p><form class="cfm one"><button type="button" data-cm class="go" aria-pressed="${S.vs === 'on'}" ${S.vs === 'think' ? 'disabled' : ''}>${S.vs === 'on' ? T.stop : S.vs === 'think' ? T.voT : T.voB}</button><input name="h" maxlength="30" autocomplete="off" aria-label="${T.pH}" placeholder="${T.pH}" value="${esc(S.h)}"></form>${S.vs === 'on' ? `<p class="lvp">${G.LVL}<span data-quiet hidden>${T.quiet}</span></p>` : ''}${S.vt ? `<p class="${S.bad ? 'bad' : 'nt'}" role="status">${S.vt}</p>` : ''}
-<div class="pk9">${S.h.length > 1 && S.vs !== 'on' ? `<p><b>${T.pick(esc(S.h))}</b></p><p class="cpk">${(S.all ? pick() : pick().slice(0, 8)).map(a => `<button data-cp="${a[0]}">${a[1]}</button>`).join('')}${S.all ? '' : `<button data-cl class="mo">${T.all}</button>`}</p>` : ''}</div></section>`;
-    const f = el.querySelector('form'); f.onsubmit = e => { e.preventDefault(); S.h = f.h.value.trim(); S.vt = ''; draw(); }; f.h.onchange = () => { S.h = f.h.value.trim(); S.vt = ''; S.all = 0; setTimeout(draw, 0); };
+<div class="pk9">${S.h.length > 1 && S.vs !== 'on' ? `<p><b>${T.pick(esc(S.h))}</b></p><p class="cpk top">${pick().slice(0, 5).map(a => `<button data-cp="${a[0]}">${a[1]}</button>`).join('')}</p>${T.grp.map(([g, ids]) => `<h5>${g}</h5><p class="cpk">${ids.map(act).filter(Boolean).map(a => `<button data-cp="${a[0]}">${a[1]}</button>`).join('')}</p>`).join('')}` : ''}</div></section>`;
+    const f = el.querySelector('form'); f.onsubmit = e => { e.preventDefault(); put(f.h.value); draw(); }; f.h.onchange = () => { if (f.h.value === S.h) return; put(f.h.value); S.all = 0; setTimeout(draw, 0); };
   };
-  const hear = (k, t) => { if (!el.isConnected) return drop(); S.vs = k === 'on' || k === 'think' ? k : ''; S.bad = 0; if (k === 'on') S.vt = T.voOn; else if (k === 'none') { S.vt = T.voX; S.bad = 1; } else if (k === 'fail') { S.vt = t; S.bad = 1; } else if (k === 'ok') { const u = unit(t); S.h = (u ? bare(t) : t).slice(0, 30); S.vt = ''; S.all = 0; } else S.vt = ''; draw(); };
+  const hear = (k, t) => { if (!el.isConnected) return drop(); S.vs = k === 'on' || k === 'think' ? k : ''; S.bad = 0; if (k === 'on') S.vt = T.voOn; else if (k === 'none') { S.vt = T.voX; S.bad = 1; } else if (k === 'fail') { S.vt = t; S.bad = 1; } else if (k === 'ok') { put(t); S.all = 0; } else S.vt = ''; draw(); };
   let pk = 0, t0 = 0; const lv = (r, on) => { if (!on) return; el.style.setProperty('--lv', Math.min(1, r * 14).toFixed(2)); pk = Math.max(pk, r); const q = el.querySelector('[data-quiet]'); if (q) q.hidden = !(pk < .006 && performance.now() - t0 > 2500); };
   el.onclick = e => {
     const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); if (b.disabled) return; const d = b.dataset; if (!Object.keys(d).length) return;
     if (d.cm !== undefined) { if (S.vs === 'on') return V().v.up(); pk = 0; t0 = performance.now(); return grab(hear, lv); }
     if (d.cl !== undefined) S.all = 1; else if (d.cx !== undefined) S.dx = +d.cx; else if (d.cw !== undefined) S.dx = null; else if (d.cz !== undefined) { const [q] = C.L.splice(+d.cz, 1); if (q) C.un(q); S.dx = null; C.save(); }
-    else if (d.cp) { const u = unit(S.h), h = u ? bare(S.h) : S.h; S.bad = 1; if (nm(h).length < 2) S.vt = T.e.sh; else if (PL.test(h)) S.vt = T.e.pl; else { S.bad = 0; C.L = C.L.filter(e => nm(e.h) !== nm(h)); C.L.unshift({ h, a: d.cp }); C.L.splice(MAX); C.save(); S.vt = T.ok(esc(h), act(d.cp)[1]); S.h = ''; S.all = 0; } }
+    else if (d.cp) { const h = core(S.h); S.bad = 1; if (nm(h).length < 2 || PL.test(h)) S.vt = T.e.sh; else { S.bad = 0; C.L = C.L.filter(e => nm(e.h) !== nm(h)); C.L.unshift({ h, a: d.cp }); C.L.splice(MAX); C.save(); S.vt = T.ok(esc(h), act(d.cp)[1]); S.h = ''; S.all = 0; } }
     draw();
   };
   draw();

@@ -56,7 +56,7 @@ const say9 = (T, k, ...a) => { const l = [].concat(T[k]), i = l.map((_, i) => [u
 G.review = (S, SR, ff) => {
   if (S.rev9) return S.rev9; const T = G.TX.rev, o = S.over, f = S.men.filter(m => !m.side), st = S.stats, my = S.squads.filter(q => !q.side), nm = q => q.name, sum = (q, k) => q.men.reduce((a, m) => a + (m[k] || 0), 0), gone = m => m.state === 'dead' || m.lost9, dead = f.filter(gone).length, foe = S.men.filter(m => m.side && m.state !== 'ok').length, foe0 = S.men.filter(m => m.side).length;
   const A = acts(S), at = (...k) => A.filter(q => k.includes(q.a)), t1 = l => Math.min(1e9, ...l.map(q => q.t)), atk = at(...AT), sc = A.filter(scout).sort((a, b) => a.t - b.t), sm = at('smoke'), cv = at('cover', 'suppress'), who = sc[0], fk = S.fdc?.kills || 0, Q = M.isC ? [] : G.moments(S);
-  const tone = M.isC ? o.win ? 'camp' : 'campx' : o.win ? SR.s >= 78 && dead <= f.length * .15 ? 'big' : dead > f.length * .42 || SR.s < 58 ? 'thin' : 'win' : o.abort ? 'stop' : foe > foe0 * .7 ? 'close' : 'rout';
+  const tone = M.isC ? o.win ? S.skp?.size ? S.skp.size > 11 ? 'campo' : 'camps' : 'camp' : 'campx' : o.win ? SR.s >= 78 && dead <= f.length * .15 ? 'big' : dead > f.length * .42 || SR.s < 58 ? 'thin' : 'win' : o.abort ? 'stop' : foe > foe0 * .7 ? 'close' : 'rout';
   // 결정적인 순간 하나
   const lo = Q.filter(e => e.ty === 'loss').sort((a, b) => b.w - a.w)[0], hi = Q.filter(e => e.ty === 'hit' || e.ty === 'tank').sort((a, b) => b.w - a.w)[0], key = o.win ? tone === 'thin' ? lo || hi : hi || lo : lo; const turn = key ? say9(T, key.ty === 'loss' ? o.win ? 'tLossW' : 'tLoss' : key.ty === 'tank' ? 'tTank' : 'tHit', key) : '';
   // 지난번 같은 작전과 견주기

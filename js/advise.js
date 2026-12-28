@@ -36,9 +36,11 @@ G.Advisor = class {
     }
     for (const u of S) if (!u.wait && !u.hot && u.q !== mt && u.q.step?.act !== 'refit' && !u.low && u.n <= u.q.n0 * .67 && !(t - (u.q.refT ?? -99) < 90) && (s.canBack(u.q).length || u.q.men.filter(m => m.state === 'ok' && m.hurt).length > 1) && !holding.includes(u)) add(68, `${u.q.name} 물러나서 재정비해`, '');
     for (const u of S) if (!u.wait && u.q !== rc && u.foe && u.foe.d < 60 && u.foe.e.cnt <= 2 && !u.foe.e.mg && u.avg < .25 && !u.q.yl && foes.reduce((a, e) => a + (hyp(e.x - u.foe.e.x, e.y - u.foe.e.y) < 45 ? e.cnt : 0), 0) <= 3 && u.n >= 6) add(57, `${u.q.name} 투항 권고`, '');
+    // 엄호는 목표로 가는 아군을 지정한다. 앞장선 분대가 없으면 직접 공격한다
+    const cv9 = (q, P) => { const L = S.filter(v => v.q !== q && /^p\d/.test(v.q.id) && v.n > 2), w = L.find(v => ['attack', 'clear'].includes(v.q.step?.act)) || L.find(v => v.q.step?.act === 'move'); return w ? `${q.name} ${w.q.name} 엄호` : `${q.name} ${P.name} ${q.id === 'rc' ? '정찰' : q.hv ? '방어' : '공격'}`; };
     for (const u of pinned) {
       const e = u.foe?.e; if (!e) continue; if (mt.sm > 0 && s.gun.st === 'set' && hyp(e.x - s.gun.x, e.y - s.gun.z) < G.MTR && s.ok(mt).length && !(t - mt.ordT < 22) && u.foe.d > 25) add(88, `빅터 표적 ${e.n}에 연막`, `${u.q.name}가 사격에 묶였다`);
-      const h = S.find(v => v !== u && v.q !== rc && free(v) && !pinned.includes(v) && hyp(v.c.x - e.x, v.c.z - e.y) < 150); if (h) add(u.q === rc ? 66 : 86, `${h.q.name} 표적 ${e.n} 엄호`, `묶인 ${u.q.name}를 돕는다`);
+      const h = S.find(v => v !== u && v.q !== rc && free(v) && !pinned.includes(v) && hyp(v.c.x - e.x, v.c.z - e.y) < 150); if (h) add(u.q === rc ? 66 : 86, `${h.q.name} ${u.q.name} 엄호`, `묶인 ${u.q.name}를 돕는다`);
     }
     // 연막: 묶인 분대뿐 아니라 다친 병사를 옮기거나 물러나는 분대도 가려 준다
     const smk = (x, z) => mt.sm > 0 && s.ok(mt).length && s.gun.st === 'set' && hyp(x - s.gun.x, z - s.gun.z) < G.MTR && !(t - mt.ordT < 22) && !M.smokes.some(m => hyp(m.x - x, m.z - z) < 24); for (const u of S) if (u.hot && u.foe && u.foe.d > 25 && smk(u.foe.e.x, u.foe.e.y) && (u.q.step?.act === 'retreat' || u.q.men.some(m => m.state === 'down' && !m.stable))) add(87, `빅터 표적 ${u.foe.e.n}에 연막`, '');
@@ -71,17 +73,17 @@ G.Advisor = class {
     }
     if (idle.length > 1 && idle.length + busy >= S.filter(u => u.q !== rc).length - 1 && !holding.length) 0; if (idle.length > 1 && !idle.some(weak) && last && !clear(O) && !on(O.x, O.y)) add(52, `전 분대 ${O.name} 공격`, '남은 적을 몰아낸다');
     let given = 0; const alts = new Set(); idle.forEach((u, i) => {
-      const N = u.q.name, far = u.foe && u.foe.d < 95 ? u.foe.e : null; if (weak(u)) { add(64, `${N} ${P.name} 엄호`, ''); return; }
+      const N = u.q.name, far = u.foe && u.foe.d < 95 ? u.foe.e : null; if (weak(u)) { add(64, cv9(u.q, P), ''); return; }
       const n = on(P.x, P.y) + given, alt = PLAN.scout.map(place).find(p => p && p !== P && hyp(p.x - P.x, p.y - P.y) < 110 && clear(p) && !on(p.x, p.y) && !alts.has(p.name) && !S.some(v => v !== u && hyp(v.c.x - p.x, v.c.z - p.y) < 25));
-      if (n === 0) add(74, `${N} ${P.name} 공격`, ''); else if (n === 1) add(71, `${N} ${P.name} 엄호`, ''); else if (alt) { alts.add(alt.name); add(65, `${N} ${alt.name} 방어`, ''); } else add(60, `${N} ${(u.c.z - P.y) * Math.sin(M.hdg) - (u.c.x - P.x) * Math.cos(M.hdg) > 0 ? '오른쪽' : '왼쪽'}으로 우회해서 ${P.name} 공격`, ''); given++;
+      if (n === 0) add(74, `${N} ${P.name} 공격`, ''); else if (n === 1) add(71, cv9(u.q, P), ''); else if (alt) { alts.add(alt.name); add(65, `${N} ${alt.name} 방어`, ''); } else add(60, `${N} ${(u.c.z - P.y) * Math.sin(M.hdg) - (u.c.x - P.x) * Math.cos(M.hdg) > 0 ? '오른쪽' : '왼쪽'}으로 우회해서 ${P.name} 공격`, ''); given++;
       if (far && far.cnt <= 4 && !on(far.x, far.y)) add(55 - i, `${N} 표적 ${far.n} 공격`, '');
     });
     // 진행 중인 분대에게 내릴 수 있는 다음 명령
     for (const u of S) if (!u.wait && u.q.step && u.q.step.act !== 'defend') { const N = u.q.name; if (u.q !== rc && !weak(u) && u.hot && u.foe && u.foe.d < 45 && u.avg < .35 && u.q.step.act === 'attack' && u.q.skill > .5) add(50, `${N} 표적 ${u.foe.e.n} 돌격`, '적의 사격이 약하다'); else if (u.hot && u.avg > .3) add(48, `${N} 방어`, `${ACT[u.q.step.act] || '이동'}을 멈추고 버틴다`); }
     if (busy && !holding.length && !blind && smk(P.x, P.y)) add(safe(P.x, P.y) ? 58 : 79, `빅터 ${P.name}에 연막`, '다가가는 분대를 가려 준다');
     for (const u of S) if (u.q !== rc && free(u) && !u.hot && t - (u.q.ordT ?? -99) > 30 && u.q.gar == null && !holding.length && !on(P.x, P.y) && s.freeB(u.q, u.c.x, u.c.z, 32) >= 0) add(34, `${u.q.name} 건물 점령`, '');
-    if (S.some(u => u.q === rc && free(u))) add(40, `시에라 ${P.name} 엄호`, '떨어져서 사격으로 돕는다'); for (const u of holding) if (!u.wait && u.q.step?.act === 'defend' && foes.length) add(36, `${u.q.name} 표적 ${foes[foes.length - 1].n} 엄호`, '다가오는 적에게 사격을 모은다');
-    { const h = s.squads.find(q => q.hv), l = h ? s.ok(h) : []; if (l.length && h.hw.st !== 'dead' && !h.step && t - (h.ordT ?? -99) > 40 && t - h.hw.fireT > 25 && h.hw.am > 0) { const c = s.mid(h), e = foes.map(e => [e, hyp(e.x - c.x, e.y - c.z)]).sort((a, b) => a[1] - b[1])[0]; if (h.hv === 'ap' ? e : e || P) add(77, h.hv === 'ap' ? `${h.name} ${P.name} 엄호` : e ? `${h.name} 표적 ${e[0].n} 엄호` : `${h.name} ${P.name} 엄호`, h.hv === 'k4' ? '유탄으로 진지를 두드린다' : '멀리서 기관총으로 제압한다'); } }
+    if (S.some(u => u.q === rc && free(u))) add(40, cv9(rc, P), '떨어져서 사격으로 돕는다'); for (const u of holding) if (!u.wait && u.q.step?.act === 'defend' && foes.length) add(36, `${u.q.name} 표적 ${foes[foes.length - 1].n} 제압 사격`, '다가오는 적에게 사격을 모은다');
+    { const h = s.squads.find(q => q.hv), l = h ? s.ok(h) : []; if (l.length && h.hw.st !== 'dead' && !h.step && t - (h.ordT ?? -99) > 40 && t - h.hw.fireT > 25 && h.hw.am > 0) { const c = s.mid(h), e = foes.map(e => [e, hyp(e.x - c.x, e.y - c.z)]).sort((a, b) => a[1] - b[1])[0]; if (h.hv === 'ap' ? e : e || P) add(77, h.hv === 'ap' ? cv9(h, P) : e ? `${h.name} 표적 ${e[0].n} 제압 사격` : cv9(h, P), h.hv === 'k4' ? '유탄으로 진지를 두드린다' : '멀리서 기관총으로 제압한다'); } }
     const w = S.filter(u => !u.wait && u.q !== rc).sort((a, b) => a.q.skill - b.q.skill)[0]; if (w && t > 20) add(30, `${w.q.name} 상황 보고`, w.q.skill < .4 ? '서툰 분대라 확인이 필요하다' : '위치와 피해를 묻는다'); for (const u of S) if (!u.wait && t > 20) add(12, `${u.q.name} 상황 보고`, '위치와 피해를 묻는다'); add(20, '전 분대 상황 보고', '전체 상태를 묻는다');
     // 한 부대가 추천을 독차지하지 않게 두 개까지만
     // 지금 하고 있는 일은 다시 권하지 않는다
