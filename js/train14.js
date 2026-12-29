@@ -70,7 +70,7 @@ G.Tutor = class extends T0 {
   }
   fold(v) { this.min = v; document.body.classList.toggle('tm14', v && !this.end); const b = $('tm14b'); if (b) b.textContent = v ? '펼치기' : '접기'; this.xy = null; this.place(true); }
   tick(now) {
-    super.tick(now); if (this.end) { document.body.classList.remove('tm14'); return; } if (this.g13) this.sup8(); const q = this.on, T = $('tut'), h = T.querySelector('h3'), e = $('tst'); if (!q || !h) return;
+    super.tick(now); if (this.end) { document.body.classList.remove('tm14'); return; } document.body.classList.toggle('tm14', this.min); if (this.g13) this.sup8(); const q = this.on, T = $('tut'), h = T.querySelector('h3'), e = $('tst'); if (!q || !h) return;
     if (!$('tm14b')) { const b = document.createElement('button'); b.id = 'tm14b'; b.type = 'button'; b.textContent = this.min ? '펼치기' : '접기'; T.append(b); if (!this.min) h.before(b); this.place(true); } const n = `${q.S + 1}/9 ${STG[q.S]}`; if (h.dataset.n !== n) h.dataset.n = n;
     if (e) { const x = q.k === 'units' ? `왼쪽 분대를 하나씩 누르십시오. ${this.seen.size}/5` : q.cmd ? `“${q.cmd}”` : String(typeof q.t === 'function' ? q.t() : q.t || '').split('<span class="ks')[0].replace(/<[^>]+>/g, ''); if (e.dataset.h !== x) e.dataset.h = x; }
   }
