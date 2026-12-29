@@ -19,9 +19,10 @@ const fires = () => SP?.shown('kt') ? ['k9', 'kt'] : [], arrows = `<u></u><butto
 const slots = x => { const S = Co.S, tag = (u, c = '') => `<b class="f ${c}">${em(u)}<span>${nm(u)}</span></b>`; return `<div class="hqs"><strong>${H.slot}</strong>${[0, 1].map(i => S.sup[i] ? tag(S.sup[i]) : `<b>${H.empty}</b>`).join('')}${fires().length ? tag(SP.fire(), 'fr') : ''}${x}${arrows}</div>`; };
 const units = () => {
   const S = Co.S, own = u => u === 'k9' || S.men[u] || SP?.own(u), f = fires(), L = [...Object.keys(Co.SUPS), ...(SP?.supL(1) || [])];
-  const one = (u, on, a, b) => { const e = u === 'k9' ? H.k9 : TX.ext[u]; return own(u) ? card(u, e, on ? 'on' : 'own', `<button data-sup="${u}" aria-pressed="${on}">${on ? CK + b : a}</button>`) : Co.supOpen(u) ? card(u, e, 'can', buy(u, Co.SUPS[u]?.[1] ?? SP.cost[u])) : card(u, e, 'lock', `<em>${LK}${e[1]}</em>`); };
+  const one = (u, on, a, b) => { const e = u === 'k9' ? H.k9 : TX.ext[u]; return own(u) ? card(u, e, on ? 'on' : 'own', `<button data-sup="${u}" aria-pressed="${on}">${on ? CK + b : a}</button>`) : Co.supOpen(u) ? card(u, e, 'can', buy(u, Co.SUPS[u]?.[1] ?? SP.cost[u])) : card(u, e, 'lock', `<em>${LK}<span>${e[1].replace(/(창설 가능)$/, '<i>$1</i>')}</span></em>`); };
   const grp = (h, d, C) => `<section><h3>${h}<small>${d}</small></h3><ul>${C.join('')}</ul></section>`;
-  return `${slots('')}<div class="hqr">${grp(H.sup, H.supD, L.map(u => one(u, S.sup.includes(u), H.pick, H.on)))}${f.length ? grp(H.fire, H.fireD, f.map(u => one(u, SP.fire() === u, H.use, H.used))) : ''}${S.men.p4 ? '' : grp(H.rifle, H.rifleD, [card('p4', TX.ext.p4, 'can', buy('p4', Co.NEW))])}</div>`;
+  // 델타는 가장 먼저 열 수 있어 맨 왼쪽에 둔다. 창설하면 늘 출동하므로 더는 보이지 않는다
+  return `${slots('')}<div class="hqr">${S.men.p4 ? '' : grp(H.rifle, H.rifleD, [card('p4', TX.ext.p4, 'can', buy('p4', Co.NEW))])}${grp(H.sup, H.supD, L.map(u => one(u, S.sup.includes(u), H.pick, H.on)))}${f.length ? grp(H.fire, H.fireD, f.map(u => one(u, SP.fire() === u, H.use, H.used))) : ''}</div>`;
 };
 // ---------- 장비 강화 ----------
 // 창설과 보급 화면은 큰 그림 big, 카드는 카드 크기로 줄인 card, 무기 칸은 배경 없는 cut을 쓴다

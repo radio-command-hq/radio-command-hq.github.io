@@ -107,3 +107,6 @@
 .ld9{opacity:0!important}.hqr img{transition:opacity .25s,transform .4s}
 
 #cobox.tu .hqt.hi .nds{opacity:1}@media(max-height:839px){.hqx:not(.spc)>img,.hqx:not(.spc) .gb9 img:only-child,.hqx:not(.spc) .sli>img,.hqx:not(.spc) .gb9 img:nth-child(n):not(:only-child){height:calc(100% - 42px)}}
+
+/* 11.14.1 잠긴 카드의 조건 글이 칸을 넘지 않고 두 줄로 접힌다 */
+.hqc.lock .ft em{white-space:normal;word-break:keep-all;line-height:1.2;padding:1px 10px;text-align:center}.hqc.lock .ft em .lk{flex:none}.hqc.lock .ft em i{font-style:normal;white-space:nowrap;display:inline-block}

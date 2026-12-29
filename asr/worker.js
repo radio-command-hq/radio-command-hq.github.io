@@ -16,6 +16,6 @@ onmessage = async ({ data: d }) => {
       const [wasm, tok, cm, [m, kept]] = await Promise.all([fetch(at('ort-wasm-simd-threaded.wasm')).then(r => r.arrayBuffer()), fetch(at('tokens.txt')).then(r => r.text()), fetch(at('cmvn.json')).then(r => r.json()), model()]);
       const t1 = performance.now(); postMessage({ k: 'build' }); ort.env.wasm.wasmBinary = wasm; eng = (await Engine.create(ort, m, tok, cm)).setLexicon(lex); await eng.hear(new Float32Array(16000));
       postMessage({ k: 'ready', down: t1 - t0, build: performance.now() - t1, kept, threads: ort.env.wasm.numThreads });
-    } else if (d.k === 'lex') { lex = d.lex; if (eng) busy = busy.then(() => { eng.setLexicon(lex); }); } else if (d.k === 'hear') busy = busy.then(async () => { try { postMessage({ k: 'heard', id: d.id, r: await eng.hear(d.x) }); } catch (e) { postMessage({ k: 'heard', id: d.id, err: String(e?.message || e) }); } });
+    } else if (d.k === 'lex') { lex = d.lex; if (eng) busy = busy.then(() => { eng.setLexicon(lex); }).catch(e => console.warn('lex', e?.message)); } else if (d.k === 'hear') busy = busy.then(async () => { try { postMessage({ k: 'heard', id: d.id, r: await eng.hear(d.x) }); } catch (e) { postMessage({ k: 'heard', id: d.id, err: String(e?.message || e) }); } });
   } catch (e) { postMessage({ k: 'fail', msg: String(e?.message || e) }); }
 };
