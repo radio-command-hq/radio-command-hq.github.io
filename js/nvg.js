@@ -2,7 +2,7 @@
 (function (G) {
 const T = THREE, M = G.M, V = (x, y, z) => new T.Vector3(x, y, z), RAY = 13, RG = [0, .3, .68, 1], AL = [.55, 1, .72, 0], HF = 33 * Math.PI / 180, LEN = 96, MAXM = 70, NV = RAY * RG.length;
 const X = G.NVG = {
-  on: sim => !!(M.N9?.night && sim?.squads.some(s => s.nv)),
+  on: sim => !!(M.night && sim?.squads.some(s => s.nv)),
   init() { const g = X.g = new T.BufferGeometry(), I = []; X.a = new T.BufferAttribute(new Float32Array(MAXM * NV * 3), 3); X.a.setUsage(T.DynamicDrawUsage); g.setAttribute('position', X.a); for (let m = 0; m < MAXM; m++) for (let r = 0; r < RG.length - 1; r++) for (let i = 0; i < RAY - 1; i++) { const a = m * NV + r * RAY + i; I.push(a, a + 1, a + RAY, a + 1, a + RAY + 1, a + RAY); } g.setIndex(I);
     const q = new T.Mesh(g, new T.ShaderMaterial({ side: T.DoubleSide, depthTest: false, depthWrite: false, transparent: true, blending: T.CustomBlending, blendEquation: T.MaxEquation, blendSrc: T.OneFactor, blendDst: T.OneFactor, uniforms: { ms: { value: new T.Vector2(M.MW, M.MD) } }, vertexShader: 'uniform vec2 ms; varying float a; void main(){ a=position.z; gl_Position=vec4(position.xy/ms*2.-1.,0.,1.); }', fragmentShader: 'varying float a; void main(){ gl_FragColor=vec4(a,0.,0.,1.); }' })); q.frustumCulled = false; X.s = new T.Scene(); X.s.add(q); X.c = new T.Camera(); X.rt = new T.WebGLRenderTarget(640, Math.round(640 * M.MD / M.MW), { depthBuffer: false }); X.n = 0; X.w = new WeakMap(); },
   tick(ren, cam, pm) {

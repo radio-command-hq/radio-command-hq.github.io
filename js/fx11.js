@@ -2,7 +2,7 @@
 // 연기와 불덩이는 절반 크기의 다른 화면에 그려 합친다(가볍고, 땅과 만나는 곳이 줄로 잘리지 않는다). 예광탄은 색 보정이 끝난 화면 위에 바로 그려 색이 바래지 않는다
 (function (G) {
 const T = THREE, M = G.M, F0 = G.FX, V = (x, y, z) => new T.Vector3(x, y, z), rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), TAU = 6.2832, MAX = 2600, FINE = 1400, TRN = 300;
-const NT = () => !!M.N9?.night;
+const NT = () => !!M.dark;
 // 연기 무늬 네 가지: r 짙기, g와 b 기울기(빛 받는 쪽), a 잔무늬
 const puffs = () => { const n = 192, c = new Uint8Array(n * n * 16), W = n * 2; for (let q = 0; q < 4; q++) { const H = new Float32Array(n * n), N = new Float32Array(n * n), o = 40 + q * 31; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const u = x / n * 2 - 1, v = y / n * 2 - 1, r = Math.hypot(u, v), a = 1 - Math.abs(M.fbm(x / 34 + o, y / 34 + q * 7, 3) * 2 - 1), b = M.fbm(x / 13 + o * 2, y / 13, 3), k = y * n + x; N[k] = b; H[k] = Math.max(0, (1 - r * r * 1.12) * .95 + (a - .62) * .8 + (b - .5) * .28) * M.clamp((1 - r) * 5, 0, 1); }
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const k = y * n + x, h = (i, j) => H[M.clamp(j, 0, n - 1) * n + M.clamp(i, 0, n - 1)], gx = (h(x - 8, y) - h(x + 8, y)) * 1.15, gy = (h(x, y - 8) - h(x, y + 8)) * 1.15, p = ((y + (q >> 1) * n) * W + x + (q & 1) * n) * 4; c[p] = M.clamp(H[k], 0, 1) * 255; c[p + 1] = M.clamp(gx * .5 + .5, 0, 1) * 255; c[p + 2] = M.clamp(gy * .5 + .5, 0, 1) * 255; c[p + 3] = N[k] * 255; } }

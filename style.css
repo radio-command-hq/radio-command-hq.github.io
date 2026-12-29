@@ -404,3 +404,8 @@ body.sup8 #sup{z-index:70;outline:3px solid var(--gold);outline-offset:4px;box-s
 .cmy .nt{padding-left:12px}
 /* 11.11 주의 알림: 가운데 시야를 가리지 않게 무전 기록 왼쪽에 작게 */
 #logw{position:relative}#tips{position:absolute;right:calc(100% + 8px);top:0;width:min(calc(250px*var(--fs)),calc(26*var(--vw)));display:grid;gap:5px;pointer-events:none}#tips .info{background:rgba(24,25,18,.86);border-left:3px solid #d9a521;color:var(--ink);padding:6px 10px;word-break:keep-all;overflow-wrap:break-word}#tips b{display:none}#tips p{margin:0;font-size:calc(13px*var(--fs));line-height:1.4}#tips strong{color:#ffd873;margin-right:4px}
+/* >>> 훈련 무전 원칙 (11.12) */
+#tut .ord12{display:flex;gap:8px;align-items:center;margin-top:8px}#tut .ord12 b{padding:2px 12px;border:1px solid rgba(230,185,76,.55);color:#ffe3a0;font-size:14px}#tut .ord12 i{font-style:normal;color:var(--dim)}
+#tut .bad12,#tut #fix12{margin:10px 0 0;font-size:14px;line-height:1.45;color:#ded8c6}#tut .bad12+code{margin-top:6px}#tut #fix12{margin-top:8px;color:#ffb48a}
+#tut .bad12 s,#tut #fix12 s{margin-right:10px;color:#d98f7c;text-decoration-thickness:1px}
+/* <<< 훈련 무전 원칙 */

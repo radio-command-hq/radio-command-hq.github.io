@@ -6,7 +6,7 @@ Co.nvg ||= camp => Co.S?.up?.nvg ? 1 : 0; Co.rg ||= (k, camp) => k === 'th' ? tr
 const NV = { rc: 200, rf: 150, eye: 112, ef: 86, flash: 138 }, HALF = 35 * Math.PI / 180; // 투시경은 바라보는 쪽 35도 안에서만 멀리 본다. 시에라의 열상보다는 짧다
 const a0 = S.add; S.add = function (...a) {
   const s = a0.apply(this, a); if (a[1] || !s) return s; const camp = !!M.isC;
-  if (a[6]) { s.nv = M.N9?.night && Co.nvg(camp) ? 1 : 0; if (s.nv && s.id !== 'rc') for (const m of s.men) { m.aim = Math.min(.98, m.aim * 1.35); m.qu = (m.qu || 1) * .8; } /* 어둠 속에서 표적이 또렷해 더 잘 맞히고, 발밑이 보여 조용히 움직인다 */ if (Co.nade && s.id !== 'kt') s.men.forEach((m, i) => { const q = Co.nade(s.id, i, camp); if (!q) return; m.n2 = m.nade = q[0]; m.s2 = m.smk = q[1] || 0; }); }
+  if (a[6]) { s.nv = M.night && Co.nvg(camp) ? 1 : 0; if (s.nv && s.id !== 'rc') for (const m of s.men) { m.aim = Math.min(.98, m.aim * 1.35); m.qu = (m.qu || 1) * .8; } /* 어둠 속에서 표적이 또렷해 더 잘 맞히고, 발밑이 보여 조용히 움직인다 */ if (Co.nade && s.id !== 'kt') s.men.forEach((m, i) => { const q = Co.nade(s.id, i, camp); if (!q) return; m.n2 = m.nade = q[0]; m.s2 = m.smk = q[1] || 0; }); }
   if (s.id === 'rc') { s.rg = {}; for (const k of ['th', 'las', 'ghi', 'mdr']) s.rg[k] = !!Co.rg(k, camp); s.rg.sup = !!Co.rg('sup', camp) && !s.men.some(m => m.w.am); if (s.rg.ghi) for (const m of s.men) { m.ghi = 1; m.qu = (m.qu || 1) * .4; } } return s;
 };
 // 특전사: 원래 갖고 있던 연막(sg)과 고른 연막탄을 하나로 센다. 어느 쪽 이름으로 쓰든 같은 수가 준다
