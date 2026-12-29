@@ -21,6 +21,7 @@
 #sty .ln.on{opacity:1}
 #sty .ln b,#st9 .sub b{display:block;font-size:.66em;font-weight:600;color:#e6b94c;margin-bottom:.2em}
 #sty .ln.mono{color:#d3dbe2}
+#st9 .sub b.sq{display:flex;align-items:center;justify-content:center;gap:.45em;color:color-mix(in srgb,var(--c) 62%,#fff)}#st9 .sub b.sq svg{width:1.9em;height:1.9em;flex:none}
 #styx{position:absolute;right:22px;top:18px;z-index:3;zoom:var(--uz,1);font-size:calc(15px*var(--fs,1));padding:10px 20px;color:#e9e2cd;background:rgba(10,10,8,.66);border:1px solid rgba(226,214,178,.3)}
 #styx:hover,#styx:focus-visible{border-color:#e6b94c;color:#fff}
 body.st9>*:not(#view):not(#st9):not(#tn9){display:none!important}

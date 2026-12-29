@@ -58,7 +58,7 @@ G.still9 = (m, t, dt) => {
   v.aim = t - v.aT < 1; v.mv = t - v.mT < (v.aim && !m.goal ? .15 : .7) && m.state === 'ok' && !m.anim;
   // 엎드리고 일어서는 것은 한 번 바뀌면 잠시 그대로 둔다. 제압당했을 때는 바로 엎드린다
   if (m.st !== v.st) { if (t - v.sT > .9 || m.st === 2 && m.sup > .6 && t - v.sT > .4) { v.st = m.st; v.sT = t; } }
-  if (m.state !== 'ok' || m.rag || m.fl || m.cl || m.cl2 || m.lock || m.anim === 'throw' || m.anim === 'pz' || m.par || m.cmd || dt > .5) { v.d = v.l = m.dir; v.F.length = 0; return v; }
+  if (m.state !== 'ok' || m.rag || m.fl || m.cl || m.cl2 || m.lock || m.anim === 'throw' || m.anim === 'pz' || m.pzH || m.par || m.cmd || dt > .5) { v.d = v.l = m.dir; v.F.length = 0; return v; }
   // 2초 안에 좌우로 두 번 넘게 돌면 가운데 방향으로 천천히 돌게 한다
   const q = wrap(m.dir - v.l), g = Math.sign(q); if (v.g && g === v.g) v.l = m.dir; else if (Math.abs(q) > .12) { if (v.g) v.F.push(t); v.g = g; v.l = m.dir; } while (v.F.length && t - v.F[0] > 2.5) v.F.shift();
   const e = wrap(m.dir - v.d); if (Math.abs(e) > .03 || v.mv) v.d += e * (1 - Math.exp(-(v.F.length > 1 ? .8 : v.F.length ? 3 : 12) * dt)); return v;

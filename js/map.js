@@ -225,10 +225,10 @@ const addSoft = (x, z, rad, v) => { for (let j = Math.floor(z - rad); j <= z + r
 if (isC) { // 훈련소: 연병장은 비우고, 마을은 냇가 숲 너머에 숨는다
   const Y = (o, m = 0) => Math.abs(o.x - 162) < 20 + m && Math.abs(o.z - 113.5) < 12 + m || Math.abs(o.x - 75) < 19 + m && o.z > 114 && o.z < 172; for (const l of [bushes, rocks]) for (let i = l.length; i--;) if (Y(l[i])) l.splice(i, 1);
   for (let i = trees.length; i--;) if (Y(trees[i], 1)) { const t = trees[i], g = tg[Math.floor(t.x / 4) + ',' + Math.floor(t.z / 4)]; trees.splice(i, 1); g?.splice(g.indexOf(t), 1); }
-  for (const [x, z] of [[135, 133], [138, 129], [139, 124], [132, 136.5], [137.5, 119], [126, 158], [129, 155], [97, 121], [94.5, 106]]) if (free(x, z, 1)) { const t = { x, z, pine: tr() < .5, s: .9 + tr() * .4, r: tr() * 6.28, v: tr() * 3 | 0, c: tr() }, g = Math.floor(x / 4) + ',' + Math.floor(z / 4); trees.push(t); (tg[g] ||= []).push(t); mark(x, z, 0, .48, 0); }
+  for (const [x, z] of [[135, 133], [138, 129], [139, 124], [132, 136.5], [137.5, 119], [126, 158], [129, 155], [97, 121], [94.5, 106]]) if (free(x, z, 1)) { const t = { x, z, pine: tr() < .5, s: .9 + tr() * .4, r: tr() * 6.28, v: tr() * 3 | 0, c: tr() }; if (z > 150) continue; /* 표적 3 벙커를 가리던 나무 */ const g = Math.floor(x / 4) + ',' + Math.floor(z / 4); trees.push(t); (tg[g] ||= []).push(t); mark(x, z, 0, .48, 0); }
   for (let i = 0; i < 1500; i++) { const x = 158 + tr() * 84, z = 153 + tr() * 21, near = Math.min(...trenches.map(l => nd(x, z, l))); if (nearT(x, z, 2.9) || roads.some(l => nd(x, z, l) < 3.6) || cdist(x, z) < 5 || near < 6 || buildings.some(b => inB(b, x, z, 4)) || nests.some(n => Math.hypot(n.x - x, n.z - z) < 5) || !free(x, z, 1.5)) continue; const t = { x, z, pine: tr() < .55, s: .85 + tr() * .5, r: tr() * 6.28, v: tr() * 3 | 0, c: tr() }, g = Math.floor(x / 4) + ',' + Math.floor(z / 4); trees.push(t); (tg[g] ||= []).push(t); mark(x, z, 0, .48, 0); cost[ci(x, z)] += 1; }
 }
-trees.forEach(t => addSoft(t.x, t.z, 1.9, .035)); bushes.forEach(b => addSoft(b.x, b.z, 1.3, .08));
+if (isC) for (const p of places) if (p.kd === '벙커') for (let i = trees.length; i--;) { const t = trees[i]; if (Math.hypot(t.x - p.x, t.z - p.y) > 13) continue; trees.splice(i, 1); const g = tg[Math.floor(t.x / 4) + ',' + Math.floor(t.z / 4)]; if (g) g.splice(g.indexOf(t), 1); } trees.forEach(t => addSoft(t.x, t.z, 1.9, .035)); bushes.forEach(b => addSoft(b.x, b.z, 1.3, .08));
 
 // 엄폐 자리 목록 (8m 칸)
 const spots = new Map();

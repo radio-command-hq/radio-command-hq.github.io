@@ -59,7 +59,7 @@ NAT.ground = (s, N) => { U.tN.value = N;
       vec3 can=mix(cB,cP,smoothstep(.40,.60,n2.b*.5+n1.a*.5))*(.5+.55*texture2D(tN,p*.11).a+.5*texture2D(tN,p*.034).b);
       #ifndef LOW
       { float z=max(length(dFdx(p)),length(dFdy(p))), a=fo*max(nb,far)*smoothstep(3.2,.7,z); if(a>.01){ vec2 u=(p+(n2.rg-.5)*3.)/3.9, b=floor(u), D=vec2(0.); float m=9., h=0.; for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec2 i=b+vec2(x,y); float r=fract(sin(dot(i,vec2(12.9898,78.233)))*43758.5453), r2=fract(r*57.31); vec2 v=u-i-.5-(vec2(r,r2)-.5)*.75; float d=length(v)/(.62+.3*r2); if(d<m){ m=d; h=r; D=v; } }
-        vec3 t=mix(cB,cP,step(.5,n2.b*.35+n1.a*.35+h*.3))*(.72+.5*fract(h*31.7)); t*=(.16+1.05*clamp(1.-m*m,0.,1.))*(1.+1.1*dot(D,vec2(-.90,.42)))*(.55+.9*texture2D(tN,p*.31).g); can=mix(can,t*1.15,a); } can*=mix(vec3(1.),vec3(.50,.56,.44),nb*.9); } // 멀리 보이는 산은 나무 우듬지가 다닥다닥 붙은 모습
+        vec3 t=mix(cB,cP,step(.5,n2.b*.35+n1.a*.35+h*.3))*(.72+.5*fract(h*31.7)); t*=(.45+.7*clamp(1.-m*m,0.,1.))*(1.+.4*dot(D,vec2(-.90,.42)))*(.7+.6*n1.b)*(.55+.9*texture2D(tN,p*.31).g); can=mix(can,t*1.15,a); } can*=mix(vec3(1.),vec3(.30,.50,.24),nb*.95); } // 멀리 보이는 산은 나무 우듬지가 다닥다닥 붙은 모습
       #endif
       vec3 gold=mix(vec3(.115,.165,.040),vec3(.40,.275,.085),smoothstep(.3,.7,dg))*(.78+.34*n2.a)*(.86+.28*n1.g);
       #ifdef LOW
