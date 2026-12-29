@@ -35,8 +35,9 @@ export class Voice {
   // 사용자가 단추를 눌렀을 때 부른다. 실패하면 이유(NotAllowedError, NotFoundError 등)를 돌려준다
   async openMic() { if (this.micOn) return ''; try { await this.mic.open(); this.micOn = true; this.on.mic?.(true); return ''; } catch (e) { this.on.mic?.(false, e.name); return e.name; } }
   closeMic() { this.mic.close(); this.micOn = false; this.on.mic?.(false, 'closed'); }
-  down(tap) { if (!this.ready || !this.micOn || this.busy) return false; this.mic.down(tap); return true; }
-  up() { this.mic.release(); }
+  down(tap, ms, up) { if (!this.ready || !this.micOn || this.busy) return false; this.mic.down(tap, ms, up); return true; }
+  up(ms) { this.mic.release(ms); }
+  hoard(ms) { this.mic.hoard(ms); }
   hold() { this.mic.hold(); }
   cancel() { this.mic.cancel(); }
 }

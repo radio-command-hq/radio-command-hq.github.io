@@ -64,8 +64,8 @@ Co.load = () => { let S = null; try { S = Co.fix(JSON.parse(localStorage.getItem
 Co.reset = () => { Co.S = Co.make(); try { localStorage.removeItem('campDone'); } catch { } return Co.save(); };
 Co.text = () => JSON.stringify({ game: '무전 지휘소', ...Co.S });
 Co.read = t => { let S = null; try { S = Co.fix(JSON.parse(t)); } catch { } if (!S) return false; Co.S = S; Co.save(); return true; };
-Co.open = id => { const S = Co.S, i = OPS.findIndex(o => o.id === id); return i === 0 || i > 0 && !!S.camp && (i === 1 || S.won.includes(OPS[i - 1].id) || S.won.includes(id) || !!S.opn?.includes(id)); };
-Co.done = id => id === 'camp' ? !!Co.S.camp : Co.S.won.includes(id);
+Co.open = id => { const S = Co.S || Co.load(), i = OPS.findIndex(o => o.id === id); return i === 0 || i > 0 && !!S.camp && (i === 1 || S.won.includes(OPS[i - 1].id) || S.won.includes(id) || !!S.opn?.includes(id)); };
+Co.done = id => { const S = Co.S || Co.load(); return id === 'camp' ? !!S.camp : S.won.includes(id); };
 Co.next = () => (OPS.find(o => Co.open(o.id) && !Co.done(o.id)) || OPS[OPS.length - 1]).id;
 Co.role = (u, i) => u === 'rc' ? ['조장', '지정사수', '유탄수', '소총수'][i] : u === 'mt' ? ['포반장', '포수', '포수'][i] : SUPS[u] ? { k6: ['반장', '중기관총 사수', '부사수', '탄약수'], k4: ['반장', '유탄기관포 사수', '부사수', '탄약수'], ap: ['차장', '사수', '조종수'] }[u][i] : (Co.S.kit[u] === 'dr' ? SD : Co.S.kit[u] === 'c4' ? S4 : SQ)[i];
 const NV = { calm: .25, brave: .22, timid: -.28, careful: .05, reckless: .15, devoted: .08, cynic: .1, clumsy: -.08 };
