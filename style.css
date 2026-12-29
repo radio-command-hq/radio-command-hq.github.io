@@ -402,3 +402,5 @@ body.sup8 #sup{z-index:70;outline:3px solid var(--gold);outline-offset:4px;box-s
 .ups.hs{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;padding-bottom:0}.kt .rfp{height:auto!important;min-height:0!important;bottom:auto!important}@media(max-width:1000px){.ups.hs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #squads #arty{flex-wrap:wrap;row-gap:2px}#squads #arty>b{white-space:nowrap}#squads #arty>em{margin-left:auto;white-space:nowrap}#arty .n9{flex:1 0 100%;margin:0;text-align:left}
 .cmy .nt{padding-left:12px}
+/* 11.11 주의 알림: 가운데 시야를 가리지 않게 무전 기록 왼쪽에 작게 */
+#logw{position:relative}#tips{position:absolute;right:calc(100% + 8px);top:0;width:min(calc(250px*var(--fs)),calc(26*var(--vw)));display:grid;gap:5px;pointer-events:none}#tips .info{background:rgba(24,25,18,.86);border-left:3px solid #d9a521;color:var(--ink);padding:6px 10px;word-break:keep-all;overflow-wrap:break-word}#tips b{display:none}#tips p{margin:0;font-size:calc(13px*var(--fs));line-height:1.4}#tips strong{color:#ffd873;margin-right:4px}

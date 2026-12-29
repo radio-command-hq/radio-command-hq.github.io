@@ -110,7 +110,7 @@ S.weak8 = function (s, D) { for (const m of s.men) { m.aim *= D.k; m.eye *= (1 +
 const add0 = S.add; S.add = function (id, side, sk, n, x, z, co) { const s = add0.call(this, id, side, sk, n, x, z, co); if (side && this.df8 && n) { this.weak8(s, this.df8); if (this.df8.mix) s.t8 = s.md ? 2 : 1; } return s; };
 const tier0 = S.tier; S.tier = function (s) { if (!s.side || !(s.t8 ?? s.par8?.t8) || !s.men?.length) return tier0.call(this, s); return Math.max(1, (s.t8 ?? s.par8.t8) - (s.men[0].state === 'ok' ? 0 : 1)); };
 // ---------- 이미 쓰러진 아군이 아군 포탄에 맞아도 아군 피해로 적는다 ----------
-const hurt0 = S.hurt; S.hurt = function (e, by, blast, sure) { if (!e.side && by && !by.side && blast && e.state === 'down' && !this.safe && !M.isC && !this.over) { e.ffT = this.t; e.ffW = by.name === 'K9 포대' ? 'K9 포탄' : (by.s?.name ? by.s.name + ' ' : '') + (this.bw || '폭발'); } return hurt0.call(this, e, by, blast, sure); };
+const hurt0 = S.hurt; S.hurt = function (e, by, blast, sure) { if (!e.side && by && !by.side && blast && e.state === 'down' && !this.safe && !M.isC && !this.over) { e.ffT = this.t; e.ffW = by.name === '킬로' ? 'K9 포탄' : (by.s?.name ? by.s.name + ' ' : '') + (this.bw || '폭발'); } return hurt0.call(this, e, by, blast, sure); };
 // ---------- 명령 실행: 싸울 사람이 없는 부대는 전 부대 명령에서 조용히 뺀다 ----------
 const run0 = S.run; S.run = function (P, text) {
   const live = i => i === 'hq' || !this.byId[i] || !!this.leader(this.byId[i]), g0 = P[0]; for (const g of P) if (g.ids?.length > 1) { const L = g.ids.filter(live); if (L.length) g.ids = L; }

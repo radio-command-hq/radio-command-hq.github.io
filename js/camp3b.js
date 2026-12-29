@@ -122,7 +122,7 @@ C.build = function (u, { rec, white }) {
 };
 // ---------- 땅: 건물 둘레 자갈, 연병장 다짐 자국과 석회선 ----------
 function ground(u) {
-  const { V, T, K, scene, gy } = u, tl = new T.TextureLoader(), t = (k, c) => { const x = G.LOD ? G.LOD.img(k, c) : tl.load(`img/camp/${k}.jpg`); x.wrapS = x.wrapT = T.RepeatWrapping; x.anisotropy = 8; if (c) x.colorSpace = T.SRGBColorSpace; return x; }, g = u.pts(), nz = (x, z) => M.fbm(x * .9, z * .9, 2);
+  const { V, T, K, scene, gy } = u, tl = new T.TextureLoader(), t = (k, c) => { const x = G.LOD ? G.LOD.img(k, c) : tl.load(`img/camp/${k}.webp`); x.wrapS = x.wrapT = T.RepeatWrapping; x.anisotropy = 8; if (c) x.colorSpace = T.SRGBColorSpace; return x; }, g = u.pts(), nz = (x, z) => M.fbm(x * .9, z * .9, 2);
   for (const b of M.buildings) u.patch(g, b.x, b.z, b.w + 4.6, b.d + 4.6, b.rot, .5, K(.58, .52, .43), (a, c, x, z) => { const q = Math.max(Math.abs(a) - b.w / 2, Math.abs(c) - b.d / 2); return q < .2 ? 0 : 1 - sm(.7, 1.9, q + (nz(x, z) - .5) * 1.5); }, (a, c) => [a / 1.5, c / 1.5]);
   u.decal('grav', t('grav_d', 1), g);
   // 연병장 흙: 밟혀 다져진 밝은 마사토, 바퀴 자국, 군화 자국, 물 고였던 자리

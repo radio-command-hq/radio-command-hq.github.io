@@ -42,12 +42,12 @@ S.k9Safe = function (q, L) {
   const R = [78, 52, 44][this.obsAt(q.x, q.y, 1)], ok = new Set(L.map(o => o.s.id)), said = new Set(); const run = () => {
     const Z = this.zone; if (!Z || this.over || this.t > Z.end) return; Z.rs = R;
     for (const s of this.squads) { if (s.side || s.id === 'mt' && this.gun.st === 'set') continue; const I = this.ok(s).filter(m => hyp(m.x - q.x, m.z - q.y) < R); if (!I.length) continue;
-      if (!said.has(s.id)) { said.add(s.id); const m = this.leader(s); if (m) this.shout(m, '포탄 온다! 물러나!', 1); if (!ok.has(s.id)) this.info(s, `${G.josa(s.name, '이', '가')} K9 탄착 지역에 있어 물러납니다.`); this.rec(s, '자체 판단', 'K9 탄착 지역에서 벗어남'); }
+      if (!said.has(s.id)) { said.add(s.id); const m = this.leader(s); if (m) this.shout(m, '포탄 온다! 물러나!', 1); if (!ok.has(s.id)) this.info(s, `${G.josa(s.name, '이', '가')} 킬로 탄착 지역에 있어 물러납니다.`); this.rec(s, '자체 판단', '킬로 탄착 지역에서 벗어남'); }
       const hit = Z.hit - this.t; for (const m of I) { if (m.task || m.panic || m.lock || m.cl) continue; const d = hyp(m.x - q.x, m.z - q.y) || 1, cov = this.inb(m) >= 0 || M.trenchG[M.ci(m.x, m.z)]; if (cov && d > R * .6 || hit < 1 && d < R - 22) { m.st = 2; m.shock = this.t + 2; m.goal = m.path = null; continue; } const w = M.nearWalk(clamp(q.x + (m.x - q.x) / d * (R + 5), 4, (M.MW - 4)), clamp(q.y + (m.z - q.y) / d * (R + 5), 4, (M.MD - 4))); m.hold = 0; this.go(m, w[0], w[1], 2, '후퇴: 포탄 회피'); } }
     this.later(1.2, run); }; this.later(.2, run); this.later(11, () => this.duck(this.inDanger(q.x, q.y, R), 14));
 };
 // ---------- 레이저: 못 비추는 까닭 ----------
-S.noLase = function (x, z) { const s = this.byId.rc; if (s?.aux !== 'las') return ''; const l = this.ok(s); return !l.length ? '시에라가 전투 불능입니다' : l.every(m => m.mv || m.goal) ? '시에라가 이동하고 있습니다' : l.every(m => m.sup >= .7 || m.panic) ? '시에라가 적 사격에 눌려 있습니다' : l.every(m => hyp(m.x - x, m.z - z) >= 260) ? '시에라에게서 너무 멉니다' : '시에라 자리에서 그곳이 보이지 않습니다'; };
+S.noLase = function (x, z) { const s = this.byId.rc; if (!s?.rg?.las) return ''; const l = this.ok(s); return !l.length ? '시에라가 전투 불능입니다' : l.every(m => m.mv || m.goal) ? '시에라가 이동하고 있습니다' : l.every(m => m.sup >= .7 || m.panic) ? '시에라가 적 사격에 눌려 있습니다' : l.every(m => hyp(m.x - x, m.z - z) >= 260) ? '시에라에게서 너무 멉니다' : '시에라 자리에서 그곳이 보이지 않습니다'; };
 S.laseS = function () { const L = this.lase; return L?.on && !this.over && this.t < L.end ? L : null; };
 const b0 = S.brain; S.brain = function (s) {
   if (!s.side && !this.over) { this.fallWait(s);

@@ -19,16 +19,16 @@ const cr0 = S.credit; S.credit = function (by, e, bay) {
 };
 // ---------- 레이저 표적지시기: 시에라가 멈춰서 볼 수 있는 곳만 비춘다 ----------
 S.canLase = function (x, z) {
-  const s = this.byId.rc; if (s?.aux !== 'las' || this.over) return null; const y = M.h(x, z) + 1.5, L = this.ok(s).filter(m => !m.goal && !m.mv && !m.panic && !m.task && m.sup < .7 && hyp(m.x - x, m.z - z) < 260 && M.los(m.x, Y(m) + 1.4, m.z, x, y, z) >= 0); return L.find(m => m.w.g !== 'sr') || L[0] || null;
+  const s = this.byId.rc; if (!s?.rg?.las || this.over) return null; const y = M.h(x, z) + 1.5, L = this.ok(s).filter(m => !m.goal && !m.mv && !m.panic && !m.task && m.sup < .7 && hyp(m.x - x, m.z - z) < 260 && M.los(m.x, Y(m) + 1.4, m.z, x, y, z) >= 0); return L.find(m => m.w.g !== 'sr') || L[0] || null;
 };
 const foeAt = (o, x, z, r) => o.men.filter(e => e.side && e.state === 'ok' && e.seen && hyp(e.x - x, e.z - z) < r).sort((a, b) => hyp(a.x - x, a.z - z) - hyp(b.x - x, b.z - z))[0] || o.armor.filter(a => a.state === 'ok' && a.known && hyp(a.x - x, a.z - z) < r)[0] || null;
 S.laseOn = function (x, z, sec, say) {
   const m = this.canLase(x, z); if (!m) return false; const s = m.s, was = this.lase?.on && hyp(this.lase.x - x, this.lase.z - z) < 22; this.lase = { x, z, on: 1, m, e: foeAt(this, x, z, 14), end: Math.max(was ? this.lase.end : 0, this.t + sec), ck: 0 };
-  if (!was) { this.rec(s, '시작', `${m.name}, 레이저로 표적을 비춤 (${x | 0},${z | 0})`); this.info(s, say ? '레이저로 비추고 있습니다. 박격포와 K9를 바로 유도하겠습니다.' : '레이저로 포탄을 유도합니다.'); } return true;
+  if (!was) { this.rec(s, '시작', `${m.name}, 레이저로 표적을 비춤 (${x | 0},${z | 0})`); this.info(s, say ? '레이저로 비추고 있습니다. 빅터와 킬로를 바로 유도하겠습니다.' : '레이저로 포탄을 유도합니다.'); } return true;
 };
-const obs0 = S.obsAt; S.obsAt = function (x, z, dry) { if (!this.learn && !M.isC && this.byId.rc?.aux === 'las') { if (dry) { if (this.canLase(x, z)) return 2; } else { const ok = this.laseOn(x, z, 26); this.cR?.log.push({ t: this.t, u: '시에라', kind: '유도', text: ok ? '레이저 유도 사격' : `레이저 유도 없음. ${this.noLase(x, z)}` }); if (ok) return 2; if (this.ok(this.byId.rc).length && !(this.t - (this.nlT ?? -99) < 40)) { this.nlT = this.t; this.info(this.byId.rc, `레이저로 유도할 수 없습니다. ${this.noLase(x, z)}.`); } } } return obs0.call(this, x, z); };
+const obs0 = S.obsAt; S.obsAt = function (x, z, dry) { if (!this.learn && !M.isC && this.byId.rc?.rg?.las) { if (dry) { if (this.canLase(x, z)) return 2; } else { const ok = this.laseOn(x, z, 26); this.cR?.log.push({ t: this.t, u: '시에라', kind: '유도', text: ok ? '레이저 유도 사격' : `레이저 유도 없음. ${this.noLase(x, z)}` }); if (ok) return 2; if (this.ok(this.byId.rc).length && !(this.t - (this.nlT ?? -99) < 40)) { this.nlT = this.t; this.info(this.byId.rc, `레이저로 유도할 수 없습니다. ${this.noLase(x, z)}.`); } } } return obs0.call(this, x, z); };
 S.laseCmd = function (s, q) {
-  if (s.aux !== 'las') return this.fail(s, '이번 작전에는 레이저 표적지시기를 가져오지 않았습니다'); let p = q.place; if (p && /^표적/.test(p.name || '')) p = this.fixOn(p.name) || p; if (!p) { const e = this.view.enemies.filter(e => !e.gone).sort((a, b) => b.lt - a.lt)[0]; if (!e) return this.fail(s, '비출 표적이 없습니다. 장소나 표적을 불러 주십시오'); p = { x: e.x, y: e.y }; }
+  if (!s.rg?.las) return this.fail(s, '이번 작전에는 레이저 표적지시기를 가져오지 않았습니다'); let p = q.place; if (p && /^표적/.test(p.name || '')) p = this.fixOn(p.name) || p; if (!p) { const e = this.view.enemies.filter(e => !e.gone).sort((a, b) => b.lt - a.lt)[0]; if (!e) return this.fail(s, '비출 표적이 없습니다. 장소나 표적을 불러 주십시오'); p = { x: e.x, y: e.y }; }
   if (!this.laseOn(p.x, p.y, 90, 1)) this.fail(s, `레이저로 비출 수 없습니다. ${this.noLase(p.x, p.y)}`);
 };
 const heat0 = S.heat; S.heat = function (dt) {

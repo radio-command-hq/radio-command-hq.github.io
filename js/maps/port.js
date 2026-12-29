@@ -1,5 +1,6 @@
 // 9단계 갈매포: 남쪽은 바다. 방파제 두 줄이 안은 항구, 어시장과 위판장, 산비탈 마을. 아군은 동쪽 조선소에서 부두까지 지킨다
 (function (G) {
+const M9 = () => G.M;
 G.MAPS.port = { MW: 400, MD: 300, n: '갈매포 철수', kind: '항구', obj: '어시장', hq: [350, 172], data(T) {
   const { pl, B, noise, fbm, ridged, clamp, mix, sm, lineDist } = T, SEA = .35, QY = 2.5;
   const coast = x => { const q = sm(88, 104, x) * sm(346, 330, x), n = (x < 200 ? 224 + 9 * Math.sin(x / 19 + 1) + 5 * Math.sin(x / 7.3) : 226 + 8 * Math.sin(x / 23) + 4 * Math.sin(x / 8.1)); return mix(n, 208, q); };
@@ -32,7 +33,7 @@ G.MAPS.port = { MW: 400, MD: 300, n: '갈매포 철수', kind: '항구', obj: '�
     nests: [[190, 178, -.2], [190, 128, .6], [112, 128, .5], [226, 67.5, 1.2], [66, 131.5, .4], [160, 88, .8]], hogs: [[178, 134], [179.6, 131.4], [276, 134], [168, 187], [302, 188.6]], crates: [[222, 176], [223.6, 176.6], [190, 174], [248, 196], [282, 206], [140, 172], [304, 203], [126, 204], [212, 198]],
     conts: [[318, 195.5, 0, 2], [318, 199, 0, 1], [312, 203, .06, 1], [270, 206, 0, 1]],
     yards: [[206, 170, 34, 20], [146, 84, 34, 22], [264, 158, 36, 18]], walls: ({ dam }) => { dam([72, 170], [88, 168]); dam([244, 150], [252, 150]); dam([128, 170], [148, 170]); },
-    noTree: (x, z) => z > 128 && x > 86 && x < 336 || Math.hypot(x - 262, z - 104) < 14 || z > coast(x) - 5, we: (x, z, e) => e - 2.5, splat(x, z, o) { const d = far(x) - z, w = sm(86, 100, x) * sm(350, 334, x); if (w > 0 && d < 72) { const n = noise(x * .1, z * .1 + 4), k = w * Math.max(sm(17, 14, d), sm(72, 64, d) * sm(.3, .42, n) * .9); o[2] = Math.max(o[2], k); o[0] *= 1 - k; o[3] *= 1 - w; } else if (d < 1) { o[0] = 1; o[2] = 0; o[3] = 0; } if (z > 200) { const p = pierD(x, z); if (p[0] < 3.4 && d < 2) { o[2] = 1; o[0] = 0; o[3] = 0; } } }, nTree: 2300, OS: [12, 59], OW: [1, 1], rpg: 3, NS: 9, edN: [1, 2, 3], eK: [-.05, -.05, -.11],
+    noTree: (x, z) => z > 128 && x > 86 && x < 336 || Math.hypot(x - 262, z - 104) < 14 || z > coast(x) - 5, we: (x, z, e) => e - 2.5, splat(x, z, o) { const d = far(x) - z, w = sm(86, 100, x) * sm(350, 334, x); if (w > 0 && d < 72) { const n = noise(x * .1, z * .1 + 4), k = w * Math.max(sm(17, 14, d), sm(72, 64, d) * sm(.13, .2, n)); o[2] = Math.max(o[2], k); o[0] *= 1 - k; o[3] *= 1 - w; } else if (d < 1) { o[0] = 1; o[2] = 0; o[3] = 0; } if (z > 200) { const p = pierD(x, z); if (p[0] < 3.4 && d < 2) { o[2] = 1; o[0] = 0; o[3] = 0; } } }, con: (x, z) => sm(3.1, 4.2, M9().pavD(x, z)), nTree: 2300, OS: [12, 59], OW: [1, 1], rpg: 3, NS: 9, edN: [1, 2, 3], eK: [-.05, -.05, -.11],
     draw(g, dark) { g.fillStyle = dark ? '#2f5666' : '#7fb4c8'; g.beginPath(); g.moveTo(0, 300); for (let x = 0; x <= 400; x += 2) g.lineTo(x, coast(x)); g.lineTo(400, 300); g.fill(); g.lineCap = g.lineJoin = 'round'; g.strokeStyle = dark ? '#b9b3a2' : '#8d8578'; for (const [l, w] of PIER) { g.lineWidth = w * 2; g.beginPath(); l.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.stroke(); } },
     drawOut(g, dark) { g.fillStyle = dark ? '#2f5666' : '#7fb4c8'; g.beginPath(); g.moveTo(-600, 900); for (let x = -600; x <= 1000; x += 8) g.lineTo(x, far(x)); g.lineTo(1000, 900); g.fill(); },
     // 적: 처음에는 산길과 서쪽 길 너머에 모여 있고, 항구에는 정찰조만 내려와 있다

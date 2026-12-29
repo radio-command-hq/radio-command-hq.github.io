@@ -21,5 +21,10 @@ G.canon = t => {
   if (G.SUPON.includes('ap')) t = t.replace(/장\s*갑\s*차/g, (m, i, s) => { const b = s.slice(0, i), a = s.slice(i + m.length); if (/적(?:의|군)?\s*$|표적\s*(?:\d+|[일이삼사오육칠팔구십]+)?\s*(?:번)?\s*(?:에|의)?\s*$/.test(b)) return m; if (/^\s*(?:에|로)?\s*(?:타(?=\s|$|라|고|서)|탑승|올라\s*타|태우|태워)/.test(a) || /^\s*(?:에서)?\s*(?:하차|내려|내리)/.test(a)) return '기갑조'; if (/^\s*(?:을|를|에|한테)?\s*(?:공격|쏴|쏘|사격|파괴|격파|부숴|부셔|부수|잡아|폭파|제거|처리|저격|판처|드론|로켓|C4|씨포|고폭|포격)/i.test(a) || new RegExp(UW + '[은는이가도]?\\s*[^,]*$').test(b)) return m; return '기갑조'; });
   return t;
 };
-G.nick = t => nk0(t).replace(/중화기조|척탄조|기갑조/g, m => ({ 중화기조: G.UNIT.k6, 척탄조: G.UNIT.k4, 기갑조: G.UNIT.ap })[m]);
+// 자주포 포대의 무전 이름은 킬로다. 글을 읽을 때는 K9로 바꾸고, 보여 줄 때는 킬로로 바꾼다. "3킬로", "이 킬로미터" 같은 거리는 건드리지 않는다
+const KL = new RegExp(HD + '(?:킬로|킬로우|낄로|킬러|키로)(?:\\s*(?:포대|자주포|포반|포병|부대))?(?!\\s*(?:미터|그램|메타|밖|떨어))(?=$|[\\s,.!?]|(?:은|는|이|가|을|를|도|만|와|한테|에게|의|로|야|아|에)(?:$|[\\s,.!?]))', 'g');
+G.k9in = t => String(t).replace(/^(\s*)길로(?=\s.*(?:포격|사격|쏴|때려))/, '$1킬로').replace(KL, (m, a, i, s) => /(?:\d|[일이삼사오육칠팔구십백]|한|두|세|네|몇|반|수)\s*$/.test(s.slice(0, i) + a) ? m : a + 'K9'); G.k9out = t => t.replace(/K9(?:\s*(?:포대|자주포)(?!\s*진지))?(?!\s*포탄)/g, '킬로');
+{ const c = G.canon; G.canon = t => c(G.k9in(t)); }
+G.UFULL.k9 = '킬로(K9 자주포)'; G.ULIST.k9 = '킬로 (자주포)';
+G.nick = t => G.k9out(nk0(t)).replace(/중화기조|척탄조|기갑조/g, m => ({ 중화기조: G.UNIT.k6, 척탄조: G.UNIT.k4, 기갑조: G.UNIT.ap })[m]);
 })(typeof window === 'undefined' ? globalThis : window);

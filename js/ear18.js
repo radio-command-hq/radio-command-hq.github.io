@@ -52,7 +52,7 @@ const solve = (t, W, last) => {
 };
 const DO = /늘어|공격|사격|포격|저격|때려|제압|쏘|쏴|엄호|엄폐|숨|방어|수비|사수|점령|이동|정찰|탐지|정지|대기|후퇴|철수|치료|투척|던져|보급|폭파|드론|판처|C4|수류탄|연막|고폭|열상|가$|가라$|가서|들어가|진입|옮|방열|매복|감시|지켜|막아|합류|따라|집결|돌격|버텨|올라|산개|퍼져|벌려|배치|붙|위치|자동|알아서|취소|중지|멈|건의|발\s*$/, BACK = /후퇴|철수|퇴각|물러|빠져|빠지|복귀|돌아|뒤로|도망|피해|피하|재정비|본부|이탈|기지|빼|귀환|탈출|내려/;
 G.parseOrder = (text, W, last) => {
-  if (/\?[1-6]/.test(text) || !W?.byId) return base(text, W, last); const T0 = G.nick(String(text)), t0 = G.fix18(T0, W); let t = t0, m; const U = t.match(new RegExp(UR, 'g')) || [];
+  if (/\?[1-6]/.test(text) || !W?.byId) return base(text, W, last); const T0 = G.k9in(G.nick(String(text))), t0 = G.fix18(T0, W); let t = t0, m; const U = t.match(new RegExp(UR, 'g')) || [];
   // 여러 분대가 나누어 늘어서기
   if ((ALL.test(t) || U.length > 1) && !/점령|공격|이동해서/.test(t)) { let ax = null; if ((m = /(북|남|동|서)쪽?\s*(?:부터|에서)\s*(?:부터\s*)?(북|남|동|서)쪽?\s*(?:까지|으로|로)/.exec(t))) ax = /북|남/.test(m[1]) ? '남북으로' : '동서로'; else if ((m = /위\s*아래로|아래\s*위로|상하로/.exec(t))) ax = '남북으로'; else if ((m = /늘어(?:져|서|선|지)\S*/.exec(t)) && !/까지/.test(t)) ax = '넓게'; if (ax) { t = t.replace(m[0], ' ').replace(/늘어(?:져|서|선|지)\S*|쭉|길게|나란히|한\s*줄로/g, ' ').replace(/\s(?:엄폐|방어|대기|서|배치)\S*\s*$/, ' ').replace(/\s+/g, ' ').trim(); t = `${t} ${ax} 퍼져 방어`.replace(/(철길)\s+(?=남북|동서|넓게)/, '$1에 '); } }
   // "샛말 주황 지붕 집": 그 집 하나만 가리킨다

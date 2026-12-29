@@ -58,7 +58,7 @@ const kind = (t, W, last) => {
 G.heading = (W, p, not) => { const R = (p.r || 12) + 30; return W.squads.filter(s => !s.side && s.id !== 'mt' && !not.includes(s.id) && W.ok(s).length).map(s => { const k = [s.step, ...s.steps].find(k => k && !['cover', 'follow', 'resup', 'retreat'].includes(k.act) && k.x !== undefined && hyp(k.x - p.x, k.z - p.y) < R), c = W.mid(s), d = hyp(c.x - p.x, c.z - p.y); return [s.id, k ? d : d < R ? d + 200 : 1e9]; }).filter(q => q[1] < 1e9).sort((a, b) => a[1] - b[1])[0]?.[0]; };
 const HIT = /공격|사격|쏴|쏘|포격|저격|때려|제압|잡아|부숴|파괴/;
 G.parseOrder = (text, W, last) => {
-  if (/\?[1-6]/.test(text)) return base(text, W, last); let t = G.fix17(G.nick(String(text)), W), L = truck(t, W, last) || nade(t, W, last); if (L) return L;
+  if (/\?[1-6]/.test(text)) return base(text, W, last); let t = G.fix17(G.k9in(G.nick(String(text))), W), L = truck(t, W, last) || nade(t, W, last); if (L) return L;
   if (!inT(t).length && !/K9|155|자주포/i.test(t) && /(?:포격|포병|화력)\s*지원/.test(t)) t = 'K9 ' + t.replace(/(?:포병|화력)?\s*(?:포격\s*)?지원(?:\s*요청\S*)?/, ' 포격');
   // 방향 없이 거리만 고쳐 말하면 앞의 이동을 그 거리로 다시 한다
   { const m = /^(?:\S+\s+)?(\d+)\s*(?:미터|m)\s*(?:이동|전진|가)\S*$/i.exec(t), q = m && W.lastP?.length === 1 && W.lastP[0].steps?.[0], r = q?.act === 'move' && q.place?.rel, u = m && inT(t)[0]; if (r && (!u || W.lastP[0].ids[0] === u)) { const d = hyp(...r) || 1, n = +m[1]; return [{ ...W.lastP[0], R: null, steps: [{ ...q, place: { ...q.place, name: String(q.place.name).replace(/\d+\s*m?$/, n + 'm'), rel: [r[0] / d * n, r[1] / d * n] } }] }]; } }
