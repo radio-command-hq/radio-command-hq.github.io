@@ -3,7 +3,11 @@
 const N = 7;
 G.Voice = class {
   constructor(c, out) { this.c = c; this.out = out; this.P = {}; this.B = new Map(); this.sh = 0; this.on = true; this.id = 0; }
-  static cast(sim) { sim.squads.forEach((s, k) => s.men.forEach((m, i) => m.vo = (k + i) % N)); } // 같은 분대 안에서는 서로 다른 목소리, 분대장끼리도 다르게
+  static cast(sim) { // 목소리는 사람에게 붙는다. 부대가 늘어도 바뀌지 않고, 분대장이 전사해 다른 사람이 이어받을 때만 달라진다. 세이브에 남는다
+    const U = { p1: 0, p2: 1, p3: 2, rc: 3, mt: 4, k6: 5, p4: 6, k4: 0, ap: 1, sf: 2, kt: 3 }; let sv = 0;
+    sim.squads.forEach((s, k) => { const b = s.side ? k : U[s.id] ?? k, has = new Set(); for (const m of s.men) if (m.co && Number.isInteger(m.co.vo) && m.co.vo >= 0 && m.co.vo < N) has.add(m.vo = m.co.vo); s.men.forEach((m, i) => { if (m.co && has.has(m.co.vo)) return; let v = (b + i) % N; for (let j = 0; j < N && has.has(v); j++) v = (v + 1) % N; m.vo = v; if (has.size < N - 1) has.add(v); if (m.co) { m.co.vo = v; sv = 1; } }); });
+    if (sv) G.Co?.save?.();
+  }
   // voice/index.json: 문장마다 [시작, 길이]. voice/r0.webm 같은 파일 하나에 그 목소리의 모든 문장이 이어져 있다
   pack(k) { return this.P[k] ??= Promise.all([this.X ??= fetch('voice/index.json').then(r => r.json()), fetch(`voice/${k}.webm`).then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); })]).then(([X, b]) => ({ X: X[k], b })).catch(e => { console.warn('voice', k, e.message); return { X: {} }; }); }
   async clip(k, t) { const id = k + t; if (this.B.has(id)) return this.B.get(id); const j = await this.pack(k), q = j.X[t]; if (!q) { console.warn('voice missing', k, t); return null; } const b = this.space(await this.c.decodeAudioData(j.b.slice(q[0], q[0] + q[1])).catch(() => null), t, k.length > 2); if (this.B.size > 400) this.B.delete(this.B.keys().next().value); this.B.set(id, b); return b; }

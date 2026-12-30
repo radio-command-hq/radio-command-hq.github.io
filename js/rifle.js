@@ -1,7 +1,7 @@
 ﻿// 12.7mm 대물저격총: 장갑차의 옆과 위를 뚫고 모래주머니와 얇은 벽도 뚫는다. 대신 느리고, 탄이 적고, 소리가 커서 자리가 드러난다
 (function (G) {
 const S = G.Sim.prototype, M = G.M, hyp = Math.hypot, rnd = (a, b) => a + Math.random() * (b - a), Y = m => M.h(m.x, m.z) + (m.up || 0), near = (a, b) => hyp(a.x - b.x, a.z - b.z), AM = '12.7mm 대물저격총';
-const W = G.WEAPONS.am = { n: AM, t: '대물저격총', cal: '12.7mm', g: 'sr', gm: 'am', am: 1, r: 850, rg: 200, rpm: 11, mag: 5, mags: 4, ac: 4.6, k: 290, sup: .3, b: [1, 1], cd: 3.6, rel: 5, mz: 1.13 };
+const W = G.WEAPONS.am = { n: AM, t: '대물저격총', cal: '12.7mm', g: 'sr', gm: 'am', am: 1, r: 850, rg: 170, rpm: 11, mag: 5, mags: 4, ac: 4.6, k: 290, sup: .3, b: [1, 1], cd: 3.6, rel: 5, mz: 1.13 };
 const add0 = S.add; S.add = function (...a) {
   const s = add0.apply(this, a); if (s.id !== 'rc' || !a[6] || M.isC || G.Co.S.gun !== 'am') return s;
   const m = s.men.find(m => m.w.g === 'sr'); if (m) { m.w = W; m.mag = W.mag; m.mags = G.MX(m); } if (s.aux === 'sup') s.aux = null; if (s.rg) s.rg.sup = false; return s;

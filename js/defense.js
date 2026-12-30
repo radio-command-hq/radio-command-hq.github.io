@@ -71,7 +71,7 @@ S.atLeft = function () { return this.squads.some(s => !s.side && (s.dr > 0 || s.
 S.atTick = function () { if (M.isC || this.over) return; const c = this.armor.some(a => a.state === 'ok' && a.known && !a.bk && !a.dummy); if (!c || this.atLeft()) { if (this.atLeft()) this.noAT = 0; return; } if (this.noAT) return; this.noAT = 1; if (this.trucks.some(k => k.st !== 'dead')) this.later(2.5, () => { if (!this.atLeft()) this.ser('tknoat'); }); };
 const arm0 = S.armorTick; S.armorTick = function (dt) { arm0.call(this, dt); if (this.t >= (this.cl9 || 0)) { this.cl9 = this.t + .3; this.clayTick(); } if (this.t >= (this.at9 || 0)) { this.at9 = this.t + 1; this.atTick(); } };
 // ---------- 다리 작전: 진행은 bridge.js에 있다 ----------
-if (M.isR) { const cmd0 = S.command; S.command = function () { return this.df ? this.dfCommand() : cmd0.call(this); }; }
+if (M.isR) { const cmd0 = S.command; S.command = function () { return this.won17 ? this.hold17() : this.df ? this.dfCommand() : cmd0.call(this); }; }
 // ---------- 땅에 꽂힌 크레모아 그림 ----------
 let set9 = null;
 G.clayDraw = (sim, scene) => {

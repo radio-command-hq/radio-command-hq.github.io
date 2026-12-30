@@ -27,12 +27,13 @@ const settle0 = Co.settle; Co.settle = (sim, op, SR) => {
 Y.count = (sim, at) => { const Q = {}; for (const m of sim.men) { const c = m.co, u = c && at.get(c.id); if (!u || !X.lead[u]) continue; const q = Q[u] ||= { u, t: 0, d: 0, w: 0, r: -1, x: -1, n: '' }; q.t++; if (!Co.S.men[u].some(o => o?.id === c.id)) { q.d++; continue; } if (m.state === 'down' || m.back9) { q.w++; continue; } if (c.r > q.r || c.r === q.r && c.x > q.x) Object.assign(q, { r: c.r, x: c.x, n: c.n }); } return Object.keys(X.lead).map(u => Q[u]).filter(Boolean); };
 Y.now = () => Object.keys(X.lead).map(u => { const L = (Co.S.men[u] || []).filter(Boolean); return L.length ? { u, t: L.length, d: 0, w: 0, r: L[0].r, n: L[0].n } : null; }).filter(Boolean);
 // ---------- 짧은 보고: 실제 기록에 맞는 것만, 한 장면에 하나 ----------
-Y.short = lost => {
+// 유품 보고는 명단을 올린 바로 그날이 아니라 다음 작전들에서, 급하지 않은 장면에만 나온다
+const EFF = Y.EFF = ['mount', 'junc', 'valley', 'city'];
+Y.short = (lost, id) => {
   const S = Co.S, T = st(), W = X.n, n = u => G.UNIT[u], U = Object.keys(X.lead).filter(u => S.men[u]), big = f => U.map(u => [u, S.men[u].filter(f).length]).filter(q => q[1]).sort((a, b) => b[1] - a[1])[0], C = [];
-  if (S.dead.length && !T.eff) return ['eff', [X.eff]]; if (lost >= X.many) return null;
-  const ld = (T.ld || []).find(u => S.men[u]?.[0]), nw = big(m => m && !m.o && m.jd), gp = big(m => !m), vt = Co.units().flatMap(u => S.men[u]).filter(m => m && m.jd && m.o === 1 && m.k > 0).length;
+  if (S.dead.length && !T.eff && EFF.includes(id)) return ['eff', [X.eff]]; if (lost >= X.many) return null;
+  const ld = (T.ld || []).find(u => S.men[u]?.[0]), gp = big(m => !m), vt = Co.units().flatMap(u => S.men[u]).filter(m => m && m.jd && m.o === 1 && m.k > 0).length;
   if (ld) C.push(['ld', [`${n(ld)} ${X.lead[ld]}이 교체됐습니다.`, `새 ${X.lead[ld]}이 인사드리겠답니다.`]]);
-  if (nw && nw[1] < S.men[nw[0]].length) C.push(['nw', nw[1] < 4 && /^p/.test(nw[0]) && S.men[nw[0]][1]?.o && Math.random() < .5 ? [`${n(nw[0])} 보충병 ${W[nw[1]]} 명은 부분대장 옆에 배치했습니다.`] : [`${n(nw[0])}에 보충병 ${W[nw[1]]} 명이 왔습니다.`, nw[1] > 1 ? '기초 훈련은 마친 인원들입니다.' : '기초 훈련은 마친 인원입니다.']]);
   if (gp && gp[1] < S.men[gp[0]].length) C.push(['gp', [`${n(gp[0])}에 아직 ${W[gp[1]]} 자리가 비어 있습니다.`, '출발하기 전에 채우시는 게 좋겠습니다.']]);
   if (vt > 1) C.push(['vt', ['지난번에 온 보충병들이 이번 작전에서 제 몫을 했습니다.']]);
   return C.find(q => q[0] !== T.sr) || C[0] || null;
@@ -40,33 +41,40 @@ Y.short = lost => {
 // 이번에 나올 대사: 앞 작전의 피해와 기록에 따라 고른다
 Y.lines = id => {
   const S = Co.S, T = st(), p = OPS[base(id) - 1]?.id, q = S.ops.find(o => o.op === p && o.win), lost = q ? q.lost || 0 : -1, first = Co.units().some(u => S.men[u].some(m => m && m.jd === 0)), hurt = lost < 0 ? '' : lost >= X.many ? 'many' : lost <= (id === 'mount' ? 2 : 0) ? 'few' : 'some';
-  const ok = c => !c || c === hurt || c === 'pilot' + T.pv || c === (first ? 'first' : 'nofirst'), L = X.sc[id].filter(e => ok(e[2])).map(e => [e[0], e[1]]), s = Y.short(lost); if (s) { T.sr = s[0]; if (s[0] === 'eff') T.eff = 1; let i = L.findIndex(e => e[0] === 'ser'); if (i < 0) i = L.length - 2; else while (L[i + 1]?.[0] === 'ser') i++; L.splice(i + 1, 0, ['ser', s[1]]); } return L;
+  const ok = c => !c || c === hurt || c === 'pilot' + T.pv || c === (first ? 'first' : 'nofirst'), L = X.sc[id].filter(e => ok(e[2])).map(e => [e[0], e[1]]), s = Y.short(lost, id); if (s) { T.sr = s[0]; if (s[0] === 'eff') T.eff = 1; let i = L.findIndex(e => e[0] === 'ser'); if (i < 0) i = L.length - 2; else if (s[0] === 'eff') i--; else while (L[i + 1]?.[0] === 'ser') i++; L.splice(i + 1, 0, ['ser', s[1]]); } return L;
 };
 // ---------- 작전 사이 장면 ----------
-const P = X.map, svg = id => {
-  const i = X.path.indexOf(id), at = X.path[i - 1], pt = k => P.at[k], line = X.path.slice(0, i).map(pt), d = L => 'M' + L.map(q => q.join(' ')).join('L'), t = (k, c) => `<g class="pl ${c}" transform="translate(${pt(k)})"><circle r="6"/><text x="${P.left.includes(k) ? -14 : 14}" y="6" text-anchor="${P.left.includes(k) ? 'end' : 'start'}">${P.nm[k]}</text></g>`;
-  const [ax, ay] = pt(at), [bx, by] = pt(id), w = Math.max(560, Math.abs(ax - bx) * 1.7, Math.abs(ay - by) * 3.6), hh = w * 9 / 16; /* 지금 자리와 다음 목표가 화면 위쪽에 오게 잡는다. 아래쪽은 글자 자리다 */ const vx = Math.max(0, Math.min(1000 - w, (ax + bx) / 2 - w / 2)), vy = Math.max(0, (ay + by) / 2 - hh * .4); return `<svg viewBox="${vx} ${vy} ${w} ${hh}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="img/stmap.webp" width="1000" height="640"/><path class="fr" d="${P.front[id]}"/><path class="fr2" d="${P.front[id]}"/>${line.length > 1 ? `<path class="wy" pathLength="1" d="${d(line)}"/>` : ''}<path class="nx" d="${d([pt(at), pt(id)])}"/>${X.path.slice(0, i).map(k => t(k, k === at ? 'me' : 'ol')).join('')}${t(id, 'go')}</svg>`;
-};
+// 화면은 js/brief.js가 그린다. 문장마다 그 말의 내용이 나온다
+let jsB = null; const loadB = () => jsB ??= new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'js/brief.js'; e.onload = ok; e.onerror = () => { jsB = null; no(Error('brief.js')); }; document.head.append(e); });
 Y.two = x => { const Q = x.split(/(?<=[.!?])\s+/); if (x.length < 28 || Q.length < 2) return esc(x); let b = 1, d = 1e9; for (let i = 1; i < Q.length; i++) { const e = Math.abs(Q.slice(0, i).join(' ').length - Q.slice(i).join(' ').length); if (e < d) { d = e; b = i; } } return esc(Q.slice(0, b).join(' ')) + '<br>' + esc(Q.slice(b).join(' ')); };
 const away = () => document.hidden || document.body.classList.contains('away'); let onX = null;
 addEventListener('keydown', e => { if (!onX || e.key === 'Tab' || e.key === 'F11') return; e.stopImmediatePropagation(); if (e.key === 'Escape') { e.preventDefault(); onX('skip'); } else if (e.key === 'Enter' || e.code === 'Space') { e.preventDefault(); if (!e.repeat) onX(document.activeElement?.id === 'styx' ? 'skip' : 'next'); } }, true);
 Y.keys = f => onX = f;
 Y.scene = async id => {
-  if (Y.on) return; Y.on = true; const L = Y.lines(id), B = document.createElement('div'); B.id = 'sty'; B.setAttribute('role', 'dialog'); B.setAttribute('aria-label', X.day[id]);
-  B.innerHTML = `${svg(id)}<div class="dy"><b>${X.day[id]}</b><span>${X.pre[id]}</span></div><p class="ln"></p><button id="styx">${X.skip}</button>`; document.body.append(B); const T = B.querySelector('.ln'); let all = false, nx = false, now = []; const t0 = performance.now();
+  if (Y.on) return; Y.on = true; const L = Y.lines(id).flatMap(([w, x]) => x.map(s => ({ w, s }))), B = document.createElement('div'); B.id = 'sty'; B.setAttribute('role', 'dialog'); B.setAttribute('aria-label', X.day[id]);
+  B.innerHTML = `<canvas aria-hidden="true"></canvas><div class="dy"><b>${X.day[id]}</b><span>${X.pre[id]}</span></div><p class="ln"></p><button id="styx">${X.skip}</button>`; document.body.append(B); const T = B.querySelector('.ln'), cv = B.querySelector('canvas'); let all = false, nx = false, now = [], R = null; const t0 = performance.now();
   const cut = () => { for (const s of now) try { s.stop(); } catch { } now = []; }; onX = k => { if (k === 'skip') all = true; nx = true; cut(); }; $('styx').onclick = e => { e.stopPropagation(); onX('skip'); }; B.onclick = () => onX('next'); $('styx').focus({ preventScroll: true });
-  const zz = async ms => { let d = 0, p = performance.now(); while (d < ms && !nx) { await new Promise(r => setTimeout(r, 30)); const t = performance.now(); if (!away()) d += Math.min(t - p, 200); p = t; } };
-  requestAnimationFrame(() => requestAnimationFrame(() => B.classList.add('on')));
+  requestAnimationFrame(() => requestAnimationFrame(() => B.classList.add('on'))); const nap = ms => new Promise(r => setTimeout(r, ms)), quit = new Promise(r => { const n = setInterval(() => { if (all) { clearInterval(n); r(); } else if (!Y.on) clearInterval(n); }, 50); });
   try {
-    const A = await Promise.race([Promise.all(L.map(e => Promise.all(e[1].map(t => Y.clip(X.pk[e[0]], t))))), new Promise(r => setTimeout(() => r([]), 6000))]); await zz(Math.max(300, 1500 - performance.now() + t0));
-    for (let i = 0; i < L.length && !all; i++) { nx = false; const [w, x] = L[i], s = x.join(' '); T.innerHTML = `<b>${X.who[w]}</b>${Y.two(s)}`; T.className = 'ln on ' + w; let at = .1, D = 0; for (const b of A[i] || []) if (b) { now.push(Y.play(b, at)); at += b.duration + .28; D = at; } await zz(D ? D * 1000 + 350 : 1300 + s.length * 75); cut(); if (all) break; T.classList.remove('on'); nx = false; await zz(260); }
+    // 소리와 화면을 함께 받는다. 화면이 늦으면 12초까지만 기다리고, 못 받은 화면은 비워 둔 채 이야기를 잇는다
+    const A = []; await Promise.race([quit, nap(12000), Promise.all([Promise.race([nap(6000), Promise.all(L.map(async (q, i) => { A[i] = await Y.clip(X.pk[q.w], q.s); }))]), loadB().then(() => G.Brief.load(id, L)), nap(500)])]);
+    // 시간표: a 문장의 자리, t 말이 시작하는 때, z 끝나는 때, e 다음 문장으로 넘어가는 때
+    let q = 0; const K = L.map((l, i) => { const f = i && L[i - 1].w === l.w ? .16 : .45, d = A[i]?.duration || 1 + l.s.length * .075, a = q, t = a + (i ? f : .7), z = t + d; q = z + (i === L.length - 1 ? 1.3 : L[i + 1].w === l.w ? .22 : .5); return { a, t, z, e: q }; });
+    if (!all && L.length) {
+      try { R = G.Brief; R.open(id, X.path[X.path.indexOf(id) - 1], cv, L); } catch (e) { console.warn('brief', e); R = null; } nx = false;
+      await new Promise(done => { let t = 0, p = performance.now(), i = -1, aw = false, sp = -1; const step = n => {
+        if (all || t >= q) return done(); const w = away(); if (w !== aw) { aw = w; R?.hold(w); } if (!w) t += Math.min(n - p, 200) / 1000; p = n;
+        if (nx) { nx = false; const k = K.findIndex(k => k.a > t); if (k < 0) return done(); t = K[k].a; if (R) R.jump = 1; T.classList.remove('on'); }
+        let k = K.length - 1; while (k > 0 && t < K[k].a) k--; if (k !== i) i = k; if (t >= K[i].t && sp !== i) { sp = i; cut(); if (A[i]) now.push(Y.play(A[i], 0)); T.innerHTML = `<b>${X.who[L[i].w]}</b>${Y.two(L[i].s)}`; T.className = 'ln on ' + L[i].w; } else if (sp === i && t > K[i].e - .12 && L[i + 1]?.w !== L[i].w) T.classList.remove('on');
+        if (R && !w) try { R.draw(t, K); R.jump = 0; } catch (e) { console.warn('brief', e); R = null; } requestAnimationFrame(step); }; requestAnimationFrame(step); });
+    }
   } catch (e) { console.warn('story', e); }
-  cut(); onX = null; st().seen[id] = 1; Co.save(); B.classList.remove('on'); await new Promise(r => setTimeout(r, 420)); B.remove(); Y.on = false;
+  cut(); onX = null; st().seen[id] = 1; Co.save(); B.classList.remove('on'); await nap(420); B.remove(); G.Brief?.close(); Y.on = false;
 };
 // 작전 준비 창을 열기 전에 부른다. 한 번 본 장면과 이미 깬 작전에서는 나오지 않는다
 Y.before = async id => { const p = OPS[base(id) - 1]?.id; if (!X.sc[id] || won(id) || !won(p) || st().seen[id]) return; await Y.scene(id); };
 // 다음 장면이 남아 있으면 시작 화면에서 목소리를 미리 받아 둔다
-setTimeout(() => { const id = Co.next(); if ($('menu') && X.sc[id] && won(OPS[base(id) - 1]?.id) && !st().seen[id]) { index(); for (const k of ['hq', 'ser', 'nar']) pack(k); } }, 2500);
+setTimeout(() => { const id = Co.next(); if ($('menu') && X.sc[id] && won(OPS[base(id) - 1]?.id) && !st().seen[id]) { index(); for (const k of ['hq', 'ser', 'nar']) pack(k); loadB().then(() => G.Brief.warm(id)).catch(() => 0); } }, 2500);
 // ---------- 첫 인원 보고와 엔딩 (3차원 장면은 필요할 때만 불러온다) ----------
 let js3 = null; const load3 = () => js3 ??= new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'js/story3.js'; e.onload = ok; e.onerror = no; document.body.append(e); });
 Y.show = async k => { if (Y.on) return; Y.on = true; Y.due = ''; try { await load3(); await Y.run(k); } catch (e) { console.error(e); } st()[k] = 1; Co.save(); Y.on = false; onX = null; };

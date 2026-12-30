@@ -21,7 +21,9 @@ const cmd0 = S.command; S.command = function () {
 };
 // 3. 시에라가 표적을 볼 수 있으면 레이저가 없어도 박격포 탄착이 좁아진다
 const see = (sim, x, z) => { const s = sim.byId.rc; if (!s || !sim.ok(s).length) return false; const y = M.h(x, z) + 1.5; return sim.ok(s).some(m => !m.panic && near(m, { x, z }) < 240 && M.los(m.x, M.h(m.x, m.z) + (m.up || 0) + 1.5, m.z, x, y, z) >= 0); };
-const ob0 = S.obsAt; S.obsAt = function (x, z, dry) { const r = ob0.call(this, x, z, dry); if (r !== 1 || !this.mt16 || this.learn || !see(this, x, z)) return r; this.ob16 = { t: this.t, x, z }; return 2; };
+const ob0 = S.obsAt; S.obsAt = function (x, z, dry) { const r = ob0.call(this, x, z, dry); if (r !== 1 || !this.mt16 || this.learn || !see(this, x, z)) return r; this.ob16 = { t: this.t, x, z }; return 3; };
+// 이 거리 안에 아군이 있으면 쏘기 전에 묻는다. 탄착이 넓게 흩어질 때는 더 멀리까지 본다
+S.mortR = function (x, z) { return this.learn || M.isC || ob0.call(this, x, z) === 2 || see(this, x, z) ? 21 : 28; };
 const mo0 = S.mortar; S.mortar = function (s, q) { const o = this.ob16; this.mt16 = q?.act === 'fire'; try { return mo0.call(this, s, q); } finally { this.mt16 = false; const n = this.ob16; if (n && n !== o) { this.stats.obs16 = (this.stats.obs16 || 0) + 1; const rc = this.byId.rc; this.later(6, () => !this.over && this.ok(rc).length && line(this, rc, 'x6obs')); } } };
 const ef0 = S.effect; S.effect = function (v) { ef0.call(this, v); const o = this.ob16; if (o && v.k > 1 && this.t - o.t < 60 && hyp(o.x - v.x, o.z - v.z) < 25 && !this.over) { this.ob16 = null; this.later(5, () => !this.over && line(this, v.s, 'x6hit')); } };
 })(window);

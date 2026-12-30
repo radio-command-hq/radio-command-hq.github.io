@@ -74,7 +74,7 @@ G.review = (S, SR, ff) => {
   if (!bad.length) P(bad, 1, dead ? 'bKia' : 'bNil', dead);
   // 네 줄: 총평, 잘한 점, 미흡한 점, 다음 지시. 미흡한 점과 다음 지시는 같은 일을 가리킨다
   const top = l => l.sort((a, b) => b[0] - a[0])[0], g1 = top(good), b1 = ff.length ? [99, 'bFf', [ff.length]] : top(bad), nk = 'n' + b1[1].slice(1), next = M.isC ? '' : say9(T, T[nk] ? nk : 'nNil', ...b1[2]), all = `${say9(T, tone)} ${turn || cmp}`.trim(), row = (h, x, c = '') => x ? `<dt class="${c}">${h}</dt><dd>${x}</dd>` : '';
-  return S.rev9 = `<div class="rev"><h3>${T.h}</h3><p>${T.by}</p><dl>${row(T.all, all)}${row(T.good, say9(T, g1[1], ...g1[2]), 'ok')}${row(T.bad, say9(T, b1[1], ...b1[2]) + (ff.length ? ` <small>${ff.map(nmOf).join(', ')}</small>` : ''), 'no')}${row(T.next, next, 'nx')}</dl></div>`;
+  return S.rev9 = `<div class="rev"><h3>${T.h}</h3><p>${T.by}</p><dl>${row(T.all, all)}${row(T.good, say9(T, g1[1], ...g1[2]), 'ok')}${row(T.bad, (t => t + (ff.length && !t.includes(`${ff.length}명`) ? ` <small>아군 오사 전사 ${ff.length}명</small>` : ''))(say9(T, b1[1], ...b1[2])), 'no')}${row(T.next, next, 'nx')}</dl></div>`;
 };
 G.cnt9 = cnt; G.when9 = when;
 })(window);
