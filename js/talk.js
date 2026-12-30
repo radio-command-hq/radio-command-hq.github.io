@@ -15,7 +15,7 @@ S.utter = function (m, text, p, k) { const K = m.s.tk; K.t = this.t; K.p = p; K.
 S.talk = function (m, k, o = {}) {
   const D = TK[k]; if (!m || !D || !m.s.men) return false; const c = cls(m), L = D[c] || (c === 'e' ? null : D.n || D.v || D.r); if (!L || !this.mayTalk(m, D.p, k)) return false;
   this.utter(m, fresh(L, k + c), D.p, k); const A = c === 'e' ? D.ae : D.a, n = m.s.tk.n; if (!A || Math.random() > (o.a ?? .45)) return true;
-  this.later(1.5 + rnd(.7), () => { if (m.s.tk.n !== n || this.over) return; const b = (o.by || m.s.men).filter(q => q !== m && q.state === 'ok' && !q.panic && hyp(q.x - m.x, q.z - m.z) < (o.by ? 60 : 14)).sort((a, b) => hyp(a.x - m.x, a.z - m.z) - hyp(b.x - m.x, b.z - m.z))[0]; if (b) this.utter(b, fresh(A, k + 'a' + c), D.p, k + 'a'); }); return true;
+  this.later(1.5 + rnd(.7), () => { if (m.s.tk?.n !== n || this.over) return; const b = (o.by || m.s.men).filter(q => q !== m && q.state === 'ok' && !q.panic && hyp(q.x - m.x, q.z - m.z) < (o.by ? 60 : 14)).sort((a, b) => hyp(a.x - m.x, a.z - m.z) - hyp(b.x - m.x, b.z - m.z))[0]; if (b) this.utter(b, fresh(A, k + 'a' + c), D.p, k + 'a'); }); return true;
 };
 // 예전부터 있던 외침도 같은 차례를 지킨다
 const URG = /수류탄|드론|폭약|C4|폭파|포탄|트럭|판처|유탄|항복|투항|총 버|나가겠소|까 넣|너나|착검|찔러|총창|육박|끌고|저 뒤로|내가 갈게|지금 간다/;
