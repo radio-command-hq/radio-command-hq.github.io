@@ -11,7 +11,7 @@ const M4 = (x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const T = G.THREE;
 const mark = g => { if (g) g.gear = 1; return g; };
 // 총 하나를 한 도형으로. fold 면 양각대를 총열 밑으로 접는다
 const gun = (k, fold) => { const M = Gear.m[k]; if (!M) return null; const key = 'fit' + (fold ? 1 : 0); if (M.g[key]) return M.g[key]; const L = Object.keys(M.p).map(p => { const g = Gear.geo(k, p); if (p !== 'bip' || !fold) return g; const v = M.p[p][3], T = G.THREE; return g.clone().applyMatrix4(M4(v[0], v[1], v[2]).multiply(new T.Matrix4().makeScale(.34, 1, 1)).multiply(M4(0, 0, 0, H)).multiply(M4(-v[0], -v[1], -v[2]))); }); return M.g[key] = mark(Gear.merge(L)); };
-F.gun = gun;
+F.gun = gun; F.has = (kit, k) => !!(KEY[kit]?.[k] && Gear.m[KEY[kit][k] + '@1']);
 const gp0 = G.gunParts; G.gunParts = kit => { const P = gp0(kit), K = KEY[kit]; for (const k in K) { const n = K[k], far = gun(n + '@1', 1); if (!far) continue; P[k] = far; if (!G.lite) { P[k + '+'] = gun(n, 1); if (Gear.m[n].p.bip) P[k + '+b'] = gun(n, 0); } }
   P.sr ||= P.rifle; // 적이 저격총을 들거나 주워도 그릴 모형이 있게
   if (kit === 0 && Gear.m.mor) { const m = mortar(); if (G.mortar) Object.assign(G.mortar, m); Object.assign(P, { mtT: m.tube, mtL: m.legs, mtB: m.base }); }

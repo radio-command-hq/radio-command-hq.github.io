@@ -1,7 +1,7 @@
 // 11.11 폭발 소리: 실제 녹음(sfx/x*.wav, 모두 CC0)을 무기와 거리에 맞춰 겹친다. fx11.js 뒤, spec-view.js 앞에 읽는다
 (function (G) {
 const P = G.Sound.prototype, SET = { xg: 3, xm: 3, xp: 2, xk: 2, xf: 1, xd: 2 }, a0 = P.air, e0 = P.event, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-P.load11 = function () { if (this.x11 || !this.c) return; this.x11 = 1; for (const k in SET) for (let i = 0; i < SET[k]; i++) fetch(`sfx/${k}${i}.wav`).then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).then(b => this.c.decodeAudioData(b)).then(b => { (this.S[k] ||= []).push(b); }).catch(e => console.warn('sfx', k, e.message)); };
+P.load11 = function () { if (this.x11 || !this.c) return; this.x11 = 1; for (const k in SET) for (let i = 0; i < SET[k]; i++) (G.cool15?.() || Promise.resolve()).then(() => fetch(`sfx/${k}${i}.wav`)).then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).then(b => this.c.decodeAudioData(b)).then(b => { (this.S[k] ||= []).push(b); }).catch(e => console.warn('sfx', k, e.message)); };
 P.air = function (v) { this.load11(); return a0.call(this, v); };
 P.event = function (e, cam, right) {
   if (e.k !== 'boom' || !this.c || !this.S?.xg?.length || !this.S.xk?.length) return e0.call(this, e, cam, right);

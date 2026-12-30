@@ -19,7 +19,7 @@ L.init = ({ ren, scene, sim }) => {
   L.ren = ren; const W = G.W13;
   // 이 전장의 차량이 부서졌을 때의 모형을 하나씩 미리 만든다
   const kinds = new Set(); if (W?.make) { for (const a of sim.armor || []) if (!a.dummy && !a.bk) kinds.add(a.mdl || 'm2010'); if (sim.trucks?.length) kinds.add('trk'); }
-  for (const k of kinds) L.q.push(() => { const n = W.L.length, g = W.make(k, 1); if (!g) return; if (W.L.length > n) W.L.pop(); return ren.compileAsync(g, G.cam, scene).catch(() => { }); });
+  for (const k of kinds) L.q.push(() => { const n = W.L.length, g = W.make(k, 1); if (!g) return; if (W.L.length > n) W.L.pop(); return ren.compileAsync(g, G.cam, scene).then(() => { const c = G.cam, d = c.getWorldDirection(new T.Vector3()); g.position.copy(c.position).addScaledVector(d, 30); g.scale.setScalar(1e-4); scene.add(g); return new Promise(r => setTimeout(() => { scene.remove(g); r(); }, 120)); }).catch(() => { }); });
   const S = new Set(); scene.traverse(o => { for (const m of [].concat(o.material || [])) for (const k in m) { const t = m[k]; if (t?.isTexture && !t.isRenderTargetTexture && t.image && !S.has(t)) { S.add(t); L.q.push(() => { if (ren.properties.get(t).__webglTexture && !t.userData.go) return; const i = t.image; if (i instanceof HTMLImageElement && (!i.complete || !i.naturalWidth)) return; const up = () => ren.initTexture(t); return i.decode ? i.decode().then(up, up) : up(); }); } } });
   L.on = true;
 };
