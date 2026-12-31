@@ -50,5 +50,5 @@ S.hvWatch = function (s, q, c, l) {
 S.hvMove = function (s, q, p) { const g = s.hw, d = Math.round(hyp(p[0] - g.x, p[1] - g.z)); q.nx = this.t + 6; q.sp = p; s.steps.unshift(q); s.step = { act: 'move', x: p[0], z: p[1], sub: 1, fast: 1, hv9: 1, name: '사격 자리' }; s.path = null; s.gar = null; if (d > 8) this.rec(s, '자체 판단', `적이 보이는 사격 자리로 이동. ${d}m`); };
 // 그 자리에 바로 거치한다
 S.hvDown = function (s, g, slow) { const m = g.man; if (!m || g.st !== 'carry' || hyp(m.x - g.x, m.z - g.z) > 2.6) return; for (const o of this.ok(s)) if (!o.task && !o.panic) o.goal = o.path = null; const T = s.cvP || s.supp || s.thr, a = T ? Math.atan2(T.x - m.x, T.z - m.z) : s.hd; g.dir = g.tur = a; g.x = m.x + Math.sin(a) * .7; g.z = m.z + Math.cos(a) * .7; g.st = 'dep'; g.qk = slow ? 0 : 2; g.t0 = this.t; s.ax = g.x; s.az = g.z; for (const [i, o] of this.ok(s).entries()) if (o !== m && !o.task && !o.panic) { const w = M.nearWalk(g.x + [1.7, -1.7, .4, 1.2][i % 4], g.z + [.3, .3, -2, -1.6][i % 4]); this.go(o, w[0], w[1], 1.5, '총 옆으로'); } };
-G.hvDep = g => HW[g.k].dep && 11 - (g.s.skill ?? .5) * 4; // 박격포 방열과 같은 셈: 익숙할수록 빨라 7~11초
+G.hvDep = g => HW[g.k].dep && (11 - (g.s.skill ?? .5) * 4) * (g.k === 'k6' && g.s.t19 > 1 ? .6 : 1); G.hvPk = g => HW[g.k].pk * (g.k === 'k6' && g.s.t19 > 1 ? .6 : 1); // 박격포 방열과 같은 셈: 익숙할수록 빨라 7~11초
 })(window);

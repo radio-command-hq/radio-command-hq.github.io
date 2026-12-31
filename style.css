@@ -421,3 +421,17 @@ body.over13::after{content:'화면을 누르면 결과로 넘어갑니다';posit
 #won17{position:absolute;left:50%;top:124px;transform:translateX(-50%);z-index:6;display:flex;gap:10px}#won17.hide{display:none}#won17 button{background:var(--gold);color:#1d1808;border:0;font-weight:700;font-size:calc(17px*var(--fs));padding:9px 22px;cursor:pointer;white-space:nowrap}#won17 button[data-k=fin17]{background:#2b2f2a;color:#f2efe4;border:1px solid #8a8d80}#won17.go button[data-k=go17]{display:none}body:has(#won17:not(.hide)) #fails{top:180px}
 
 #big17{position:fixed;left:50%;top:32%;transform:translate(-50%,-50%);z-index:7;pointer-events:none;opacity:0;transition:opacity .35s;text-align:center;background:rgba(12,18,24,.86);border:2px solid #4aa8ff;border-radius:4px;padding:16px 38px;color:#fff;white-space:nowrap}#big17.on{opacity:1}#big17 b{display:block;font-size:calc(26px*var(--fs,1));color:#a9d6ff}#big17 span{display:block;margin-top:5px;font-size:calc(32px*var(--fs,1));font-weight:800}
+
+/* 11.19 추천 명령 칸에 지도 이름이 비치지 않게, 지원 작전 결과 창의 작전 진행 */
+#chips button{background:rgb(23,23,17)}
+#endn:empty{display:none}
+#endn .so19{width:100%;text-align:left;padding:12px 24px 14px}
+#endn .so19 h4{display:flex;align-items:baseline;gap:12px;margin:0 0 6px;font-size:18px;color:var(--gold)}
+#endn .so19 h4 small{color:#cfc7b0;font-size:14px;font-weight:500}
+#endn .so19 h4 b{margin-left:auto;display:inline;font-size:20px;color:var(--ink)}
+#endn .so19 ol{list-style:none;margin:0;padding:0}
+#endn .so19 li{display:grid;grid-template-columns:26px 1fr auto;padding:7px 0;border-top:1px solid #34342a;font-size:16px;color:var(--ink)}
+#endn .so19 li span{color:inherit;font-size:16px}
+#endn .so19 li i{font-style:normal;font-weight:700}
+#endn .so19 li em{font-style:normal;font-variant-numeric:tabular-nums}
+#endn .so19 .ok i{color:#8fce6a}#endn .so19 .x i,#endn .so19 .x em{color:#ff8d78}#endn .so19 .no{color:#8d8976}

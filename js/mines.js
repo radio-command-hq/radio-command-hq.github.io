@@ -31,10 +31,10 @@ S.atSpots = function (s, n) {
   const c = this.mid(s), a = this.clayDir(s); let b = null, bs = -1e9;
   for (const l of M.roads || []) for (let i = 1; i < l.length; i++) { const p = l[i - 1], q = l[i], D = hyp(q[0] - p[0], q[1] - p[1]) || 1, ux = (q[0] - p[0]) / D, uz = (q[1] - p[1]) / D;
     for (let t = 0; t < D; t += 3) { const x = p[0] + ux * t, z = p[1] + uz * t, d = hyp(x - c.x, z - c.z); if (d < 9 || d > B.far || bad(x, z) || this.mines.some(o => o.k === 'at' && hyp(o.x - x, o.z - z) < 5)) continue; const v = Math.cos(wrap(Math.atan2(x - c.x, z - c.z) - a)) * 14 - Math.abs(d - 24) * .5; if (v > bs) { bs = v; b = { x, z, ux, uz }; } } }
-  if (!b) return []; const dir = Math.atan2(b.ux, b.uz); return (n > 1 ? [-1.5, 1.5] : [0]).map(k => ({ x: b.x - b.uz * k, z: b.z + b.ux * k, dir })).filter(q => !bad(q.x, q.z));
+  if (!b) return []; const dir = Math.atan2(b.ux, b.uz); return (n > 1 ? [[-1.5, 0], [1.5, 0], [-1.5, 6], [1.5, 6]].slice(0, n) : [[0, 0]]).map(([k, u]) => ({ x: b.x - b.uz * k + b.ux * u, z: b.z + b.ux * k + b.uz * u, dir })).filter(q => !bad(q.x, q.z));
 };
 S.mineLay = function (s, k) {
-  const l = this.ok(s).filter(m => !m.task && !m.panic && !m.lead && !m.mg), n = left(s, k), Q = n ? k === 'fl' ? this.flareSpots(s, n) : this.atSpots(s, Math.min(n, 2)) : []; let j = 0;
+  const l = this.ok(s).filter(m => !m.task && !m.panic && !m.lead && !m.mg), n = left(s, k), Q = n ? k === 'fl' ? this.flareSpots(s, n) : this.atSpots(s, Math.min(n, 4)) : []; let j = 0;
   for (const q of Q) { const m = l.filter(m => !m.task).sort((a, b) => near(a, q) - near(b, q))[0]; if (!m) break; m.task = { k: 'clay', mk: k, v: m, q, st: 0, t: this.t }; m.hold = 0; j++; } return j;
 };
 // 병사가 걸어가 설치하고 돌아온다. 크레모아와 같은 일감(clay)을 써서 새 명령을 받으면 똑같이 멈춘다
@@ -42,7 +42,7 @@ const put0 = S.clayPut; S.clayPut = function (m) {
   const k = m.task, mk = k.mk; if (!mk) return put0.call(this, m);
   const q = k.q, t = this.t, s = m.s, nm = B[mk].nm, key = B[mk].key, stop = () => { m.task = m.anim = null; }; m.tgt = null; if (t - s.contactT < 2.5 || t - k.t > 55 || !(s[key] > 0)) { stop(); return; }
   if (!k.st) { m.st = 0; m.act = nm + ' 설치하러 가는 중'; if (near(m, q) > 1.4) { if (!m.goal) { if ((k.tr = (k.tr || 0) + 1) > 10) { stop(); return; } this.go(m, q.x - Math.sin(q.dir) * .7, q.z - Math.cos(q.dir) * .7, 2, m.act); } return; } m.goal = m.path = null; k.st = 1; k.t1 = t; return; }
-  m.st = 1; m.anim = 'loot'; m.animT = t; m.face = q.dir; m.act = nm + (mk === 'at' ? ' 묻는 중' : ' 설치 중'); if (t - k.t1 < (mk === 'at' ? 6 : 4)) return;
+  m.st = 1; m.anim = 'loot'; m.animT = t; m.face = q.dir; m.act = nm + (mk === 'at' ? ' 묻는 중' : ' 설치 중'); if (t - k.t1 < (mk === 'at' ? B.at.put || 6 : 4)) return;
   s[key]--; this.mines.push({ ...q, k: mk, s, by: m, t }); stop(); this.note(m, `${G.josa(nm, '을', '를')} 설치했다`); if (s.ax !== undefined) this.go(m, s.ax, s.az, 2, '제자리로');
   if (!s[key] || !s.men.some(o => o.task?.mk === mk)) { s.mnW = 0; this.rec(s, '완료', `${nm} ${laid(this, s, mk)}개 설치`); this.say(s, [mk === 'fl' ? 'flset' : 'atset'], 1, 'mineset', 25); }
 };

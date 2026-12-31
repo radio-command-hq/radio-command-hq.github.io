@@ -19,7 +19,7 @@ const cr0 = S.credit; S.credit = function (by, e, bay) {
 };
 // ---------- 레이저 표적지시기: 시에라가 멈춰서 볼 수 있는 곳만 비춘다 ----------
 S.canLase = function (x, z) {
-  const s = this.byId.rc; if (!s?.rg?.las || this.over) return null; const y = M.h(x, z) + 1.5, L = this.ok(s).filter(m => !m.goal && !m.mv && !m.panic && !m.task && m.sup < .7 && hyp(m.x - x, m.z - z) < 260 && M.los(m.x, Y(m) + 1.4, m.z, x, y, z) >= 0); return L.find(m => m.w.g !== 'sr') || L[0] || null;
+  const s = this.byId.rc; if (!s?.rg?.las || this.over) return null; const y = M.h(x, z) + 1.5, L = this.ok(s).filter(m => !m.goal && !m.mv && !m.panic && !m.task && m.sup < .7 && hyp(m.x - x, m.z - z) < (this.lasR19 || 260) && M.los(m.x, Y(m) + 1.4, m.z, x, y, z) >= 0); return L.find(m => m.w.g !== 'sr') || L[0] || null;
 };
 const foeAt = (o, x, z, r) => o.men.filter(e => e.side && e.state === 'ok' && e.seen && hyp(e.x - x, e.z - z) < r).sort((a, b) => hyp(a.x - x, a.z - z) - hyp(b.x - x, b.z - z))[0] || o.armor.filter(a => a.state === 'ok' && a.known && hyp(a.x - x, a.z - z) < r)[0] || null;
 S.laseOn = function (x, z, sec, say) {

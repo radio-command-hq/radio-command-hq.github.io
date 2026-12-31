@@ -2,9 +2,9 @@
 (function (G) {
 const S = G.Sim.prototype, M = G.M, hyp = Math.hypot, { clamp } = M, rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), near = (a, b) => hyp(a.x - b.x, a.z - b.z), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), P4 = s => !s.side && /^p/.test(s.id);
 // ---------- 크레모아 ----------
-const REACH = 24, HALF = .6, BACK = 4.5;
+let REACH = 24; const HALF = .6, BACK = 4.5; G.CLAY19 = k => { REACH = 24 * k; }; // 장비 강화로 살상 범위가 넓어진다
 const inArc = (c, m, r, h) => { const d = hyp(m.x - c.x, m.z - c.z); return d < r && (d < 1.5 || Math.abs(wrap(Math.atan2(m.x - c.x, m.z - c.z) - c.dir)) < h) ? d : -1; };
-const killP = (c, e, d) => { const L = M.los(c.x, M.h(c.x, c.z) + .5, c.z, e.x, M.h(e.x, e.z) + (e.up || 0) + [1.1, .8, .35][e.st], e.z); return L < 0 || L > 1.6 ? 0 : (d < 9 ? .95 : d < 16 ? .78 : .5) * [1, .85, .55][e.st] * (1 - M.coverAt(e.x, e.z, c.x, c.z) * .5); };
+const killP = (c, e, d) => { const L = M.los(c.x, M.h(c.x, c.z) + .5, c.z, e.x, M.h(e.x, e.z) + (e.up || 0) + [1.1, .8, .35][e.st], e.z); return L < 0 || L > 1.6 ? 0 : (d < REACH * .375 ? .95 : d < REACH * .667 ? .78 : .5) * [1, .85, .55][e.st] * (1 - M.coverAt(e.x, e.z, c.x, c.z) * .5); };
 const settled = (sim, s) => { const l = sim.ok(s); return l.length > 1 && (!s.step || s.step.act === 'defend') && !s.steps.length && l.filter(m => m.goal).length <= 1 && sim.t - s.contactT > 6; };
 const gear0 = S.gearUp; S.gearUp = function () { gear0.call(this); this.clays = []; for (const s of this.squads) if (P4(s)) s.cl = s.cl0 = G.Co.clay(s.id, !!M.isC); if (M.isR) { this.k9T = 120; this.df = { ph: 'take', w: 0, loseT: 0, heldT: 0, held: 0, restT: 0, wT: 0 }; } };
 // 적이 올 쪽: 알고 있는 적, 방어전이면 다리의 아군 쪽 끝, 없으면 전장의 앞쪽
@@ -19,16 +19,16 @@ S.clayExit = function (s, n, c) {
 };
 S.claySpots = function (s, n) {
   if (EXIT && this.df) { const c = this.mid(s), D = hyp(c.x - EXIT.x, c.z - EXIT.z); if (D < 42 && hyp(c.x - this.T.objective.x, c.z - this.T.objective.y) > 24) { const L = this.clayExit(s, n, c); if (L.length) return L; } }
-  const c = this.mid(s), a = this.clayDir(s), F = this.men.filter(m => !m.side && m.state === 'ok'), L = []; for (let i = 0; i < n; i++) { let b = null, bs = -1e9; for (const r of [9, 11, 13, 7]) for (const k of n > 1 ? i ? [7, 9, 5] : [-7, -9, -5] : [0, 5, -5]) { const x = c.x + Math.sin(a) * r + Math.cos(a) * k, z = c.z + Math.cos(a) * r - Math.sin(a) * k, i9 = M.ci(x, z); if (x < 6 || z < 6 || x > (M.MW - 6) || z > (M.MD - 6) || !M.walk[i9] || M.wet[i9] || M.bld[i9] >= 0 || M.trenchG[i9]) continue; const q = { x, z, dir: a }; let v = -Math.abs(r - 10) * .3; for (const f of F) if (inArc(q, f, REACH, HALF + .1) >= 0) v -= 3; for (const d of [8, 15, 22]) { const X = x + Math.sin(a) * d, Z = z + Math.cos(a) * d; if (M.los(x, M.h(x, z) + .5, z, X, M.h(X, Z) + 1, Z) >= 0) v += 1; } if (v > bs) { bs = v; b = q; } } if (b) L.push(b); } return L;
+  const c = this.mid(s), a = this.clayDir(s), F = this.men.filter(m => !m.side && m.state === 'ok'), L = []; for (let i = 0; i < n; i++) { let b = null, bs = -1e9; for (const r of [9, 11, 13, 7]) for (const k of n > 1 ? [[-7, -9, -5], [7, 9, 5], [0, 2, -2], [14, -14, 16, -16]][i] || [0] : [0, 5, -5]) { const x = c.x + Math.sin(a) * r + Math.cos(a) * k, z = c.z + Math.cos(a) * r - Math.sin(a) * k, i9 = M.ci(x, z); if (x < 6 || z < 6 || x > (M.MW - 6) || z > (M.MD - 6) || !M.walk[i9] || M.wet[i9] || M.bld[i9] >= 0 || M.trenchG[i9]) continue; const q = { x, z, dir: a }; let v = -Math.abs(r - 10) * .3; for (const f of F) if (inArc(q, f, REACH, HALF + .1) >= 0) v -= 3; for (const d of [8, 15, 22]) { const X = x + Math.sin(a) * d, Z = z + Math.cos(a) * d; if (M.los(x, M.h(x, z) + .5, z, X, M.h(X, Z) + 1, Z) >= 0) v += 1; } if (v > bs) { bs = v; b = q; } } if (b) L.push(b); } return L;
 };
 S.clayLay = function (s) {
-  const l = this.ok(s).filter(m => !m.task && !m.panic && !m.lead && !m.mg && m.state === 'ok'), n = Math.min(s.cl || 0, 2), Q = n ? this.claySpots(s, n) : []; if (!Q.length || !l.length) return 0; let k = 0; for (const q of Q) { const m = l.filter(m => !m.task).sort((a, b) => near(a, q) - near(b, q))[0]; if (!m) break; m.task = { k: 'clay', v: m, q, st: 0, t: this.t }; m.hold = 0; k++; } return k;
+  const l = this.ok(s).filter(m => !m.task && !m.panic && !m.lead && !m.mg && m.state === 'ok'), n = Math.min(s.cl || 0, 4), Q = n ? this.claySpots(s, n) : []; if (!Q.length || !l.length) return 0; let k = 0; for (const q of Q) { const m = l.filter(m => !m.task).sort((a, b) => near(a, q) - near(b, q))[0]; if (!m) break; m.task = { k: 'clay', v: m, q, st: 0, t: this.t }; m.hold = 0; k++; } return k;
 };
 // 병사가 걸어가 땅에 꽂고 돌아온다
 S.clayPut = function (m) {
   const k = m.task, q = k.q, t = this.t, s = m.s, stop = () => { m.task = m.anim = null; }; m.tgt = null; if (t - s.contactT < 2.5 && !k.hot || t - k.t > 40 || !(s.cl > 0)) { stop(); return; }
   if (!k.st) { m.st = 0; m.act = '크레모아 설치하러 가는 중'; if (near(m, q) > 1.4) { if (!m.goal) { if ((k.tr = (k.tr || 0) + 1) > 10) { stop(); return; } this.go(m, q.x - Math.sin(q.dir) * .7, q.z - Math.cos(q.dir) * .7, 2, m.act); } return; } m.goal = m.path = null; k.st = 1; k.t1 = t; return; }
-  m.st = 1; m.anim = 'loot'; m.animT = t; m.face = q.dir; m.act = '크레모아 설치 중'; if (t - k.t1 < 4) return; s.cl--; this.clays.push({ ...q, s, t }); stop(); this.note(m, '크레모아를 설치했다'); if (s.ax !== undefined) this.go(m, s.ax, s.az, 2, '제자리로'); const w = this.clays.filter(c => c.s === s && !c.x9).length; if (!s.cl || w > 1) { s.clW = 0; this.rec(s, '완료', `크레모아 ${w}개 설치`); this.say(s, ['clayset'], 1, 'clayset', 25); }
+  m.st = 1; m.anim = 'loot'; m.animT = t; m.face = q.dir; m.act = '크레모아 설치 중'; if (t - k.t1 < 4) return; s.cl--; this.clays.push({ ...q, s, t }); stop(); this.note(m, '크레모아를 설치했다'); if (s.ax !== undefined) this.go(m, s.ax, s.az, 2, '제자리로'); const w = this.clays.filter(c => c.s === s && !c.x9).length; if (!s.cl || w > 1 && !s.men.some(o => o.task?.k === 'clay')) { s.clW = 0; this.rec(s, '완료', `크레모아 ${w}개 설치`); this.say(s, ['clayset'], 1, 'clayset', 25); }
 };
 // 폭발: 앞쪽 부채꼴로 쇠구슬이 퍼진다
 S.clayBoom = function (c, by, how) {

@@ -3,12 +3,12 @@
 const Co = G.Co, TX = G.TX, SP = G.Spec, T = TX.a17, op = id => TX.op[id]?.[0] || '', two = x => (x || '').split('<br>');
 const CUT = { sup: 'supr', las: 'las', ghi: 'ghi', mdr: 'mdr', rd: 'rdr', dg: 'dgun', cl: 'clay', at: 'atm', md: 'mdk', fl: 'flr', am: 'am' };
 // ---------- 열려 있는 것의 목록. 작전 결과 앞뒤를 견주어 새로 열린 것을 찾는다 ----------
-const opened = () => { const S = Co.S, L = []; for (const u of ['k6', 'k4', 'ap', 'sf', 'kt']) if (Co.supOpen(u)) L.push(u); for (const k of ['sup', 'las', 'ghi', 'mdr']) if (Co.gOpen(k)) L.push(k); if (SP?.open?.('dg')) L.push('dg'); for (const k of ['cl', 'at', 'fl']) if (Co.slOpen(k, false)) L.push(k); if (Co.mdOpen()) L.push('md'); if (Co.amOpen()) L.push('am'); return L; };
-const has = k => { const S = Co.S; return !!(S.men[k] || S.own[k] || SP?.own?.(k) || k === 'am' && S.am || k === 'md' && S.mdk); };
-const unit = k => !!G.UFULL[k], name = k => unit(k) ? G.UFULL[k] : k === 'am' ? TX.gun.am : TX.aux[k]?.[0] || '', img = k => unit(k) ? `img/card/${k}.webp` : `img/cut/${CUT[k]}.webp`, how = k => unit(k) ? T.how.unit : ['cl', 'at', 'fl'].includes(k) ? T.how.use : T.how.buy;
+const opened = () => { const S = Co.S, L = []; for (const u of ['k6', 'k4', 'ap', 'sf', 'kt']) if (Co.supOpen(u)) L.push(u); for (const k of ['sup', 'las', 'ghi', 'mdr']) if (Co.gOpen(k)) L.push(k); if (SP?.open?.('dg')) L.push('dg'); for (const k in Co.SL) if (Co.slCan(k)) L.push(k); if (Co.open(Co.NVO)) L.push('nvg'); if (Co.amOpen()) L.push('am'); return L; };
+const has = k => { const S = Co.S; return !!(S.men[k] || S.own[k] || SP?.own?.(k) || k === 'am' && S.am || k === 'nvg' && S.up.nvg); };
+const unit = k => !!G.UFULL[k], name = k => unit(k) ? G.UFULL[k] : k === 'am' ? TX.gun.am : k === 'nvg' ? TX.up.nvg[0] : TX.aux[k]?.[0] || '', img = k => unit(k) || k === 'nvg' ? `img/card/${k}.webp` : `img/cut/${CUT[k]}.webp`, how = k => unit(k) ? T.how.unit : `${T.how.buy}, ${TX.hq.pt(Co.cost19(k))}`;
 G.New17 = { opened, name, img, how };
 const s0 = Co.settle; Co.settle = (sim, ...a) => { if (sim.co9) return s0(sim, ...a); const b = new Set(opened()), R = s0(sim, ...a), N = opened().filter(k => !b.has(k) && !has(k)); if (N.length) { R.new17 = N; const S = Co.S; S.nw17 = [...new Set([...(Array.isArray(S.nw17) ? S.nw17 : []), ...N])]; Co.save(); } return R; };
-const list = N => N.map(k => `<li class="${unit(k) ? 'u' : ''}"><img src="${img(k)}" alt=""><div><b>${name(k)}</b><span>${two(unit(k) ? TX.ext[k][0] : k === 'am' ? TX.gun.d.am : TX.aux[k][1]).join(' ')}</span><em>${how(k)}</em></div></li>`).join('');
+const list = N => N.map(k => `<li class="${unit(k) ? 'u' : ''}"><img src="${img(k)}" alt=""><div><b>${name(k)}</b><span>${two(unit(k) ? TX.ext[k][0] : k === 'am' ? TX.gun.d.am : k === 'nvg' ? TX.up.nvg[1] : TX.aux[k][1]).join(' ')}</span><em>${how(k)}</em></div></li>`).join('');
 // 결과 화면: 한 줄씩 따로 나오던 안내를 그림과 함께 한곳에 모은다
 const h0 = Co.html; Co.html = R => { if (!R.new17) return h0(R); const { sup, gear, am } = R; R.sup = R.gear = R.am = undefined; let h; try { h = h0(R); } finally { Object.assign(R, { sup, gear, am }); } return `<h3>${T.h}</h3><ul class="nw17">${list(R.new17)}</ul>` + h; };
 // ---------- 설명 창의 글: 용도, 효과, 횟수, 잠긴 까닭 ----------
@@ -17,11 +17,12 @@ Co.tip17 = tipOf;
 // 총은 용도와 비교 창 안내
 Co.gun17 = (h, d) => `${h}|${T.t[0]}: ${d}\n${T.cmp}`;
 // ---------- 중대 관리: 새로 열린 것 띠와 탭 표시 ----------
-const TAB = k => unit(k) ? 'sup' : ['cl', 'at', 'fl'].includes(k) ? 'kit' : k === 'md' || k === 'am' ? 'kit' : 'up';
+const TAB = k => unit(k) ? 'sup' : 'kit'; // 구매는 모두 무기고에서 한다
+Co.new19 = () => (Array.isArray(Co.S.nw17) ? Co.S.nw17 : []).filter(k => name(k) && !has(k) && !unit(k)); Co.new19u = () => (Array.isArray(Co.S.nw17) ? Co.S.nw17 : []).filter(k => name(k) && !has(k)).length;
 const v0 = Co.view; Co.view = (el, st) => {
   v0(el, st); const S = Co.S, N = (Array.isArray(S.nw17) ? S.nw17 : []).filter(k => name(k) && !has(k)); if (!N.length || st.first || el.classList.contains('tu')) return;
   const here = N.filter(k => TAB(k) === (st.tab || 'men')); for (const k of N) { const b = el.querySelector(`nav [data-t="${TAB(k)}"]`); if (b && !b.querySelector('.dot17')) b.insertAdjacentHTML('beforeend', '<i class="dot17"></i>'); }
-  if (!here.length) return; const p = document.createElement('p'); p.className = 'st17'; p.setAttribute('role', 'status'); p.innerHTML = `<b>${T.h}</b>${here.map(k => `<span><img src="${img(k)}" alt="">${name(k)}<small>${how(k)}</small></span>`).join('')}<button>${TX.hq.ok}</button>`; el.querySelector('.pp')?.before(p);
-  p.querySelector('button').onclick = e => { e.stopPropagation(); S.nw17 = S.nw17.filter(k => !here.includes(k)); Co.save(); Co.view(el, st); };
+  if (!here.length) return; const p = document.createElement('p'); p.className = 'st17'; p.setAttribute('role', 'status'); p.innerHTML = `<b>${T.h}</b>${here.map(k => `<span><img src="${img(k)}" alt="">${name(k)}<small>${how(k)}</small></span>`).join('')}${st.tab === 'kit' && st.kg !== 2 ? `<button data-shop class="go19">${T.go}</button>` : ''}<button>${TX.hq.ok}</button>`; el.querySelector('.pp')?.before(p);
+  p.querySelector('button:last-child').onclick = e => { e.stopPropagation(); S.nw17 = S.nw17.filter(k => !here.includes(k)); Co.save(); Co.view(el, st); };
 };
 })(window);

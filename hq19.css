@@ -1,0 +1,38 @@
+/* 11.19 중대 관리: 구매 화면, 가격, 잠긴 칸 흑백, 새로 구매 가능 알림 */
+.no19{color:#ff7a62!important;font-weight:700}
+/* 못 쓰는 것은 칸 전체가 흑백이다. 살 수 있는 구매 단추만 색을 남긴다 */
+.hqc.lock{background:#212121;border-color:#474747;box-shadow:none}.hqc.lock>:not(.ft),.hqc.lock .ft em{filter:grayscale(1)}.hqc.lock .ph:after{box-shadow:inset 0 -60px 50px -40px #212121}.hqc.lock .ft em{background:#1a1a1a;border-color:#444;color:#c9c9c9}
+#cobox .hqx:is(.off,.lock){background:radial-gradient(75% 95% at 42% 22%,#575757,#303030 58%,#191919)}#cobox .hqx:is(.off,.lock)>:not(.amb){filter:grayscale(1)}.hqx:is(.off,.lock):after{background:linear-gradient(transparent,rgba(16,16,16,.8) 45%,rgba(16,16,16,.92))}.hqx:is(.off,.lock)>:is(b,span){color:#c9c9c9}
+#cobox .hqt section:is(.lk17,.p417){background:#212121;border-color:#474747}.lk17 .spi{filter:grayscale(1)}
+.hqc .ft .shp{background:#2c2818;border-color:var(--gold);color:var(--gold)}.hqc .ft .shp:hover{background:#3b3417}
+/* 구매 화면 */
+.shop19{flex:1;min-height:0;overflow:hidden auto;padding:6px 2px 10px;scrollbar-width:thin;scrollbar-color:#5a5642 transparent}.shop19 ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(248px,calc(50% - 6px));gap:12px;height:100%}
+.shop19 .hqc{width:auto;min-width:0;min-height:0;grid-template-rows:42px minmax(0,1fr) auto 56px}.shop19 .hqc h4{font-size:16px}.shop19 .hqc>p{font-size:14px;letter-spacing:-.3px;padding-top:6px;overflow:hidden}.shop19 .ph mark{position:absolute;left:0;top:10px;z-index:1;padding:3px 10px;background:#3b3417;color:#f6dc92;font-size:13px;font-weight:700}
+.shop19 .new{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold);animation:nw19 1.6s ease-in-out 4}.shop19 .new .ph mark{background:var(--gold);color:#1a1608;font-size:14px}@keyframes nw19{50%{box-shadow:0 0 0 2px var(--gold),0 0 26px rgba(230,185,76,.65)}}
+@media(max-width:1180px){.shop19 ul{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(prefers-reduced-motion:reduce){.shop19 .new{animation:none}}
+/* 저격 전과 막대 */
+.snb{display:block!important;box-sizing:border-box;margin:0}.snb b{display:block;font-size:14px;line-height:19px;color:var(--ink)!important;margin:0}.snb i{display:block;height:8px;margin-top:5px;background:#45432f;overflow:hidden}.snb i s{display:block;height:100%;background:var(--gold);text-decoration:none}
+.hqc .ft .snb{display:block!important;height:auto;align-self:center}.hqo .rfp .snb{margin:8px 0 10px}#cobox .hqx.off>.snb{filter:none}@media(max-height:839px){.hqx>.snb{display:block!important;grid-row:2;grid-column:2;width:112px;height:34px}.hqx>.snb b{font-size:12px;line-height:16px;white-space:nowrap}}
+/* 새로 구매 가능: 작전 결과와 띠 */
+.nw17{gap:12px}.nw17 li{border-width:2px;background:linear-gradient(90deg,#3b3417,#23241c 70%)}.nw17 em{display:inline-block;margin-top:5px;padding:2px 10px;background:var(--gold);color:#1a1608;font-weight:700}h3:has(+.nw17){color:var(--gold);font-size:21px}
+.st17{background:#3b3417;border:1px solid var(--gold);border-left-width:5px;padding:9px 14px}.st17 b{font-size:16px}.st17 .go19{background:var(--gold);border-color:var(--gold);color:#1a1608;font-weight:700}.st17 .go19+button{margin-left:0}
+.hqs .dot17{display:inline-block;width:9px;height:9px;margin-left:8px;border-radius:50%;background:#e2571b;vertical-align:middle}#mco2 .nb19{background:var(--gold);color:#1a1608}
+/* 지원 부대 숙련도 */
+.sk19{margin-left:auto;padding:1px 8px;border:1px solid #6b664f;font-size:13px;font-weight:600;font-style:normal;color:#cfc7b0;cursor:help}.sk19.t2,.sk19.t3{border-color:var(--gold);color:var(--gold)}
+/* 병사 화면의 명중률 표: 제목과 숫자를 같은 자리에 맞춘다 */
+#cobox .s18 :is(th,td){padding:4px 0;border-bottom:1px solid #3a3a30;text-align:right}#cobox .s18 tr>th:first-child{text-align:left;width:auto}#cobox .s18 tr>:nth-child(n+2){width:32%}#cobox .s18 tr:first-child th{border-bottom:1px solid #6b664f}
+
+/* 지원 작전 준비 화면: 장비 고르기 창은 부대 칸 전체를 쓴다. 글이 칸을 넘지 않는다 */
+.sos{position:relative;grid-template-columns:minmax(0,1fr) minmax(270px,54%)}.sos .soe{z-index:3}
+.sos .si li{grid-template-columns:60px minmax(0,1fr) auto;gap:10px;max-height:92px;min-height:52px}.sos .si li img{width:60px;max-height:50px}.sos .si li b{display:block;font-size:16px;line-height:20px}.sos .si li b i{display:block;font-style:normal;white-space:nowrap}.sos .si li small{white-space:nowrap;line-height:18px}.sos .si li button{padding:0 11px;white-space:nowrap}
+.soe ul{overflow:hidden auto}.soe li button{grid-template-columns:84px minmax(0,1fr)}.soe li img{width:84px;height:46px}.soe li b{display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px;line-height:21px}.soe mark{margin-left:0}
+.ft9{display:inline-block;margin-left:6px;padding:0 7px;background:#4a3c14;border:1px solid var(--gold);color:#f6dc92;font-style:normal;font-size:13px;line-height:18px;font-weight:700;white-space:nowrap}.soe .ft9{margin-left:0}
+@media(max-width:1100px){.sou{grid-template-columns:1fr}.sos{min-height:300px}}
+/* 고를 장비가 많으면 창이 아래로 길어진다. 잘리거나 굴리지 않는다 */
+.sos .soe{inset:0 0 auto;min-height:100%;box-shadow:0 14px 34px #000c;outline:1px solid var(--gold)}.sos .soe ul{overflow:visible;flex:1 0 auto}.soe li{flex:1 0 54px}.soe small{line-height:18px}
+#ops small{word-break:keep-all}.sou{min-height:292px}.sot{min-height:150px}
+
+/* 숙련도 표시는 사진 왼쪽 위에 둔다. 부대 이름이 잘리지 않게 */
+.hqc{position:relative}.hqc h4 .sk19{position:absolute;left:10px;top:54px;z-index:2;margin:0;background:rgba(14,15,10,.84)}
+/* 낮은 화면(720)에서도 두 줄이 잘리지 않게 */
+@media(max-height:800px){.sou{min-height:322px}.sot{min-height:118px}.sos .si{padding:8px 12px 10px}.sos h4{margin:0 0 4px}.sos .si ul{gap:4px}.sos .si li{padding:2px 8px 2px 4px;min-height:58px}.sos .si li small{line-height:16px}.sos .si li b,.sos .si li b i{line-height:18px;font-size:15px}.sos .rm{height:32px}.sos ul+.rm{margin-top:6px}}

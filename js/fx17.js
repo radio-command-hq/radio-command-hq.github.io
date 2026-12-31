@@ -89,7 +89,7 @@ const W = { gun: [.06, .36], tri: [.36, .68], can: [.66, .84], brl: [.76, .97] }
 HV.sync = function (sim) {
   sy0.call(this, sim); for (const s of sim.squads) {
     const g = s.hw; if (!g || g.k === 'ap') continue; const o = this.o[g.k]; if (!o) continue; if (!o.fd) { o.fd = fold(g.k); this.scene.add(o.fd); } o.fd.visible = false; for (const m of s.men) m.hv17 = null; const L = g.ld, m = g.man; if (!L || !m || g.st === 'set') continue;
-    const up = g.st === 'pack' ? cl((sim.t - g.t0) / G.HW[g.k].pk, 0, 1) : g.st === 'dep' ? 1 - cl((sim.t - g.t0) / G.hvDep(g), 0, 1) : 1; if (g.st === 'carry' && !(hyp(m.x - g.x, m.z - g.z) < 2.7)) continue;
+    const up = g.st === 'pack' ? cl((sim.t - g.t0) / G.hvPk(g), 0, 1) : g.st === 'dep' ? 1 - cl((sim.t - g.t0) / G.hvDep(g), 0, 1) : 1; if (g.st === 'carry' && !(hyp(m.x - g.x, m.z - g.z) < 2.7)) continue;
     // 세워 둔 자리의 값은 원래 함수가 놓은 것을 읽고, 총과 삼각대를 세계 좌표로 바꾼다
     const y = M.h(g.x, g.z), who = { gun: L.gun?.state === 'ok' ? L.gun : m, tri: L.tri, can: L.can, brl: L.brl }; o.g.position.set(0, 0, 0); o.g.rotation.set(0, 0, 0);
     for (const k of ['gun', 'tri', 'can', 'brl']) {
