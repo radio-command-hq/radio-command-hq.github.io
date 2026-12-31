@@ -13,8 +13,8 @@ S.specUnits = function () {
     s.men.forEach((m, i) => { m.state = 'off'; m.x = 3; m.z = 3; m.rank = kt ? [5, 4, 3][i % 3] : Math.max(4, v.rank - (i > 1)); m.role = kt ? ['전차장', '포수', '조종수'][i % 3] : v.roles[i]; m.medic = !kt && i === 4; m.mg = false; m.lead = i === 0; m.aim = kt ? .9 : v.aim; m.nerve = kt ? .9 : v.nerve; m.eye = kt ? .85 : v.eye; m.fit = v.fit || .8; m.vet = true; m.qu = kt ? 1 : v.quiet; m.vest = kt ? 0 : 4; m.pz = 0; m.dop = false; m.gl = 0; m.am = 1.3;
       if (!kt) { const sr = i === 2, w = sr ? W().k14 : W().k2c1; if (w) m.w = sr ? w : { ...w, n: 'K13 기관단총', ac: (w.ac || 1) * v.ac, sup: (w.sup || .1) * v.sup }; m.mag = m.w.mag; m.mags = 9; m.fb = v.flash; m.sg = v.smoke; m.nade = m.n2 = 2; m.sfg = 1; m.uni = 4; } });
   }
-  // 드론 방어총은 알파와 찰리의 소총수가 하나씩 멘다
-  if (SP.tried('dg') || G.Co.S.own?.dg && !M.isC) for (const id of ['p1', 'p3']) { const s = this.byId[id], m = s?.men.filter(m => !m.lead && !m.mg && !m.pz && !m.dop && !m.medic && m.w.g !== 'gl').pop() || s?.men[s.men.length - 1]; if (m) { m.dg = 1; m.dgT = 0; } }
+  // 드론 방어총은 분대 장비 칸에 고른 분대의 소총수 한 명이 멘다
+  for (const id of SP.tried('dg') ? ['p1', 'p3'] : M.isC ? [] : ['p1', 'p2', 'p3', 'p4'].filter(u => G.Co.slot(u) === 'dg')) { const s = this.byId[id], m = s?.men.filter(m => !m.lead && !m.mg && !m.pz && !m.dop && !m.medic && m.w.g !== 'gl').pop() || s?.men[s.men.length - 1]; if (m) { m.dg = 1; m.dgT = 0; } }
 };
 const gear0 = S.gearUp; S.gearUp = function (...a) { const r = gear0.apply(this, a); this.spec = { L: [], t: 0 }; this.flashes = []; this.tks = []; this.heli = null; this.specUnits(); return r; };
 // ---------- 부르기 ----------

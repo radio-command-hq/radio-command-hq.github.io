@@ -1,14 +1,14 @@
 // 지원 작전의 목록, 저장, 전공과 공적 셈 (level.js, spec-co.js 다음에 불러온다). 전투 규칙은 side.js에 있다
 (function (G) {
 const Co = G.Co, T = G.TX.so, L9 = G.LV9, pick = a => a[Math.random() * a.length | 0], hyp = Math.hypot;
-// u 부대 수, pt 보통 난이도의 전공, par 기준 시간(초), tm 고를 수 있는 시간
+// u 부대 수, pt 노멀의 전공, par 기준 시간(초), tm 고를 수 있는 시간
 const KIND = { patrol: { u: 2, pt: 60, par: 540 }, cmdr: { u: 2, pt: 80, par: 540 }, rescue: { u: 3, pt: 100, par: 600 }, cargo: { u: 2, pt: 70, par: 600 }, post: { u: 2, pt: 80, par: 540, tm: ['night'] }, drone: { u: 2, pt: 75, par: 540 }, comms: { u: 3, pt: 85, par: 600 }, ambush: { u: 3, pt: 90, par: 600 } };
 const FAILK = .3, KEYS = Object.keys(KIND);
 // 맨눈과 시에라가 볼 수 있는 거리. 맑은 낮은 정규 작전과 같다
 const NT = { 'dawn-clear': { rc: 230, rf: 78, eye: 145, ef: 42, flash: 175 }, 'day-fog': { rc: 160, rf: 72, eye: 105, ef: 40, flash: 120 }, 'dawn-fog': { rc: 150, rf: 72, eye: 95, ef: 40, flash: 115 }, 'day-rain': { rc: 210, rf: 74, eye: 140, ef: 40, flash: 165 }, 'dawn-rain': { rc: 190, rf: 74, eye: 125, ef: 40, flash: 155 }, 'night-clear': { rc: 200, rf: 150, eye: 72, ef: 60, flash: 125 }, 'night-rain': { rc: 170, rf: 130, eye: 62, ef: 54, flash: 112 } };
 const st = () => { const S = Co.S, q = S.so && typeof S.so === 'object' ? S.so : S.so = {}; q.n = Math.max(0, +q.n || 0); if (!q.by || typeof q.by !== 'object') q.by = {}; if (!q.tm || typeof q.tm !== 'object') q.tm = {}; if (!Array.isArray(q.L)) q.L = []; if (!Array.isArray(q.last)) q.last = []; return q; };
-// 임무마다 전용 맵이 있다. 정규 작전에서 한 번 이기면 모두 열린다
-const MAP = k => 'so_' + k, OPEN = () => Co.S.won.some(id => id !== 'camp');
+// 임무마다 전용 맵이 있다. 221고지를 이기면 열린다. 11.21까지 이미 열린 저장(soK)은 그대로 둔다
+const MAP = k => 'so_' + k, NEED = 'mount', OPEN = () => Co.S.won.includes(NEED) || !!Co.S.soK;
 const okay = o => o && KIND[o.k] && G.SPOT9[o.op]?.[o.pl]?.[3]?.length && Array.isArray(o.hq) && o.op === MAP(o.k) && T.time[o.time] && T.wx[o.wx];
 const make = k => {
   const op = MAP(k), pl = pick(Object.keys(G.SPOT9[op])), hq = pick(G.SPOT9[op][pl][3]), time = pick(KIND[k].tm || ['day', 'day', 'dawn', 'dawn', 'night']);
@@ -20,6 +20,8 @@ const lost = () => { const S = Co.S; return S.ls && typeof S.ls === 'object' ? S
 const SO = G.SO = {
   hint: op => SO.open() && !Co.S.won.includes(op) && lost()[op] >= 2,
   KIND, KEYS, st, open: () => !!Co.S?.given && OPEN(),
+  // 아직 보이지 않는 작전의 이름은 적지 않고 번호로 알린다
+  why: () => { const o = Co.OPS.find(o => o.id === NEED); return Co.open(NEED) ? T.lock(G.TX.op[NEED][0]) : T.lockN(o.no); },
   list: () => { const q = st(); if (q.L.length !== 3 || !q.L.every(okay)) { roll(); Co.save(); } return q.L; },
   pay: (k, d) => Math.round(KIND[k].pt * Co.MUL[d]),
   // 고를 수 있는 부대: 소총 분대, 시에라, 빅터, 창설한 지원부대
@@ -28,7 +30,7 @@ const SO = G.SO = {
   // 전장을 부르기 전에 이번 임무를 정한다. map.js, sim.js, side.js가 읽는다
   key: o => o ? [o.k, o.op, o.pl, o.hq, o.time, o.wx].join('/') : '',
   set(o, U) { if (G.SO9 && SO.key(G.SO9) === SO.key(o)) { G.SO9.units.splice(0, G.SO9.units.length, ...U); return; } const night = o.time === 'night'; G.SO9 = { ...o, kind: o.k, units: U.slice(), dark: night, nt: NT[o.time + '-' + o.wx] || null, par: KIND[o.k].par, OP: { n: T.k[o.k].n, hq: o.hq, obj: o.pl }, trim: N => { delete N.SP; for (const k of ['CARS', 'TANKS', 'ATGM', 'SNIP']) N[k] = []; } }; },
-  used(o, win) { const q = st(); q.last = [o.kind, ...q.last].slice(0, 3); q.old = { op: o.op, pl: o.pl }; if (win) { q.n++; q.by[o.kind] = (q.by[o.kind] || 0) + 1; q.tm[o.time] = (q.tm[o.time] || 0) + 1; } roll(); }
+  used(o, win) { const q = st(); if (win && L9.cur === 'hard') (q.hw && typeof q.hw === 'object' ? q.hw : q.hw = {})[o.kind] = 1; q.last = [o.kind, ...q.last].slice(0, 3); q.old = { op: o.op, pl: o.pl }; if (win) { q.n++; q.by[o.kind] = (q.by[o.kind] || 0) + 1; q.tm[o.time] = (q.tm[o.time] || 0) + 1; } roll(); }
 };
 // ---------- 저장: 전투를 끝내지 않고 나가면 출동한 부대만 후퇴로 처리하고 새 임무를 받는다 ----------
 const b0 = Co.begin; Co.begin = (op, d) => { const o = G.SO9; b0(o ? 'so-' + o.kind : op, d); if (o && Co.S.pend) { Co.S.pend.so = { kind: o.kind, op: o.op, pl: o.pl, time: o.time }; Co.S.pend.un = o.units; Co.save(); } };

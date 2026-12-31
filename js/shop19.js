@@ -6,7 +6,7 @@ Co.lk19 = s => typeof s === 'string' && s && OPS.some(o => o.id !== 'camp' && nm
 const mask = (o, i) => { if (!o) return; let v = o[i]; Object.defineProperty(o, i, { configurable: true, enumerable: true, get: () => Co.lk19(typeof v === 'function' ? v() : v), set: x => { v = x; } }); };
 for (const k in SL) mask(TX.aux[k], 2); for (const u in TX.ext) if (Array.isArray(TX.ext[u])) mask(TX.ext[u], 1);
 for (const k of ['aft8', 'aft9']) { const f = TX.co[k]; TX.co[k] = n => Co.lk19(f(n)); }
-TX.aux.fl[2] = () => TX.co.aft8(nm(prev(Co.NVO)));
+TX.aux.fl[2] = () => TX.co.aft8(nm(prev(Co.NVO))); if (SL.dg) TX.aux.dg[2] = () => TX.co.aft8(nm(SL.dg[1]));
 // ---------- 구매 ----------
 Co.can19 = k => SL[k] ? Co.slCan(k) : k === 'nvg' ? Co.open(Co.NVO) : k === 'am' ? Co.amOpen() : !!GEAR[k] && Co.gOpen(k);
 Co.has19 = k => k === 'nvg' ? !!Co.S.up.nvg : k === 'am' ? !!Co.S.am : !!Co.S.own[k];
@@ -21,7 +21,7 @@ Co.shop19 = () => {
   const N = new Set(Co.new19()), LK = '<svg class="lk" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 7V5a3 3 0 0 1 6 0v2h1v7H4V7zm1.5 0h3V5a1.5 1.5 0 0 0-3 0z"/></svg>', CK = '<svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5"/></svg>';
   return `<ul>${[...Object.keys(SL), ...Object.keys(GEAR), 'nvg', 'am'].sort((a, b) => when(a) - when(b) || Co.cost19(a) - Co.cost19(b)).map(k => {
     const own = Co.has19(k), can = !own && Co.can19(k), c = Co.cost19(k), [n, d] = k === 'am' ? [TX.gun.am, TX.gun.d.am] : k === 'nvg' ? TX.up.nvg : TX.aux[k], img = IMG[k] || SL[k]?.[2] || GEAR[k][0];
-    return `<li class="hqc s19 ${own ? 'on' : can ? 'can' : 'lock'}${N.has(k) ? ' new' : ''}" data-c="${k}"><h4><span>${n}</span></h4><div class="ph"><img src="img/card/${img}.webp" alt="" draggable="false">${own ? `<i>${CK}</i>` : can ? `<mark>${N.has(k) ? T.nw : T.can}</mark>` : LK}</div><p>${d}</p><div class="ft">${own ? `<em class="dn">${CK}${T.own}</em>` : can ? `<button data-by="${k}" class="buy" ${Co.S.pt < c ? 'disabled' : ''}>${Co.price19(TX.gun.buy, c)}</button>` : k === 'am' ? Co.snb19() : `<em>${LK}<span>${Co.why19(k)}</span></em>`}</div></li>`;
+    return `<li class="hqc s19 ${own ? 'on' : can ? 'can' : 'lock'}${N.has(k) ? ' new' : ''}" data-c="${k}"><h4><span>${n}</span></h4><div class="ph"><img src="img/card/${img}.webp" alt="" draggable="false">${own ? `<i>${CK}</i>` : can ? `<mark>${N.has(k) ? T.nw : T.can}</mark>` : LK}</div><p>${d}</p><small class="us22">${TX.use22(k)}</small><div class="ft">${own ? `<em class="dn">${CK}${T.own}</em>` : can ? `<button data-by="${k}" class="buy" ${Co.S.pt < c ? 'disabled' : ''}>${Co.price19(TX.gun.buy, c)}</button>` : k === 'am' ? Co.snb19() : `<em>${LK}<span>${Co.why19(k)}</span></em>`}</div></li>`;
   }).join('')}</ul>`;
 };
 // ---------- 지원 부대의 숙련도 ----------

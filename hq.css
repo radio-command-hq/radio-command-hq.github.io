@@ -119,7 +119,13 @@
 /* 비교 창: 화면을 덮지 않고 총 옆에 작게 */
 .hqo{background:none;display:block}.hqo .rfp{position:fixed;width:360px;padding:12px 16px 14px;box-shadow:0 14px 44px #000c}.hqo .rfp h4{font-size:17px}.hqo .rfp h4 button{width:30px;height:30px;font-size:18px}.hqo .rfp .cmp{font-size:14px}.hqo .rfp .cmp :is(th,td){padding:5px 6px!important}.hqo .rfp .cmp thead th{font-size:15px}
 .hqx[data-tip]{cursor:help}.hqx[data-tip]:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
-.hx9{display:block;font-size:12px;font-weight:400;line-height:16px;color:#b9b196;white-space:nowrap}
+.hx9{display:block;font-size:12px;font-weight:400;line-height:16px;color:#8f8a76;white-space:nowrap}
+.hqc[data-c="am"] p{white-space:normal}
+/* 11.22 쓰는 부대, 새로 구매 가능 띠의 단추 */
+.us22{display:block;margin:4px 11px 0;font-size:13px;line-height:18px;color:#b8c39a}
+.hqx>.us22{margin:4px 0 0;white-space:nowrap;justify-self:start;align-self:start}
+.st17 button[data-see]{display:flex;align-items:center;gap:8px;margin:0;padding:3px 10px;font-size:15px;font-weight:600;background:transparent;border:1px solid #6d6440;color:inherit;cursor:pointer}
+.st17 button[data-see]:hover{border-color:var(--gold)}
 .op9 summary{display:inline-block;margin-top:3px;cursor:pointer;color:var(--gold);font-weight:600}.op9 summary:hover{text-decoration:underline}
 /* 새로 열림 */
 .nw17{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin:0 0 18px;padding:0}.nw17 li{display:grid;grid-template-columns:104px 1fr;gap:14px;align-items:center;padding:10px 14px 10px 10px;background:#23241c;border:1px solid var(--gold)}.nw17 img{width:104px;height:72px;object-fit:contain}.nw17 .u img{object-fit:cover}.nw17 b{display:block;font-size:17px}.nw17 span{display:block;font-size:14px;line-height:20px;color:#ddd6c0;word-break:keep-all}.nw17 em{font-style:normal;font-size:14px;color:var(--gold);font-weight:600}

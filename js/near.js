@@ -39,7 +39,7 @@ G.nearK = (text, sim) => { const h = split(text, vocab(sim), .1)[0]; return h ? 
 const KEY = 'heard9', NEED = 2, L = G.Learn = {
   D: {}, v: 0,
   load() { try { const o = JSON.parse(localStorage.getItem(KEY)); for (const [k, n] of Object.entries(o || {})) if (/^[UPAT]\|[^|]{1,30}\|[가-힣a-z0-9]{2,14}$/.test(k) && n > 0) L.D[k] = Math.min(9, +n || 0); } catch { } L.v++; },
-  save() { L.v++; try { const E = Object.entries(L.D).sort((a, b) => b[1] - a[1]).slice(0, 300); L.D = Object.fromEntries(E); localStorage.setItem(KEY, JSON.stringify(L.D)); } catch { } },
+  save() { L.v++; try { const E = Object.entries(L.D).sort((a, b) => b[1] - a[1]).slice(0, 900); L.D = Object.fromEntries(E); localStorage.setItem(KEY, JSON.stringify(L.D)); } catch { } },
   clear() { L.D = {}; L.v++; try { localStorage.removeItem(KEY); } catch { } },
   get n() { return Object.values(L.D).filter(n => n >= NEED).length; },
   // 낱말표에 더할 것. 기본 낱말이 늘 먼저다

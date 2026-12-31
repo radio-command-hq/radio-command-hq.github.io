@@ -1,5 +1,9 @@
-/* 난이도 다섯 칸 */
-#dif{grid-template-columns:repeat(5,1fr)}#dif button{padding-left:4px;padding-right:4px;white-space:nowrap}#dif button small{display:block;margin-top:2px;font-size:13px;font-weight:500;color:#cfc7b0}#dif .on small{color:inherit}
+/* 난이도 두 칸 */
+#dif{grid-template-columns:repeat(2,1fr)}
+#dif .lk,.slv .lk{width:14px;height:14px;margin-right:6px;fill:currentColor;vertical-align:-1px}
+#dif button:disabled,.slv button:disabled{filter:grayscale(1);opacity:.62;cursor:default}
+.pay small{margin-left:8px;font-size:14px;color:#cfc7b0}
+#mso small{display:block;margin-top:2px;font-size:14px;font-weight:500}#dif button{padding-left:4px;padding-right:4px;white-space:nowrap}#dif button small{display:block;margin-top:2px;font-size:13px;font-weight:500;color:#cfc7b0}#dif .on small{color:inherit}
 /* 지원 작전과 공적 화면 */
 #sov{position:fixed;inset:0;z-index:39;overflow:hidden auto;background:#171812 radial-gradient(1200px 520px at 50% -120px,#34352a,transparent);color:var(--ink);scrollbar-width:thin;scrollbar-color:#6b6650 transparent}#sov.hide{display:none}
 #sob{zoom:var(--uz);max-width:1480px;min-height:calc(100*var(--vh));margin:0 auto;padding:26px 24px 0;box-sizing:border-box;display:flex;flex-direction:column;gap:16px}

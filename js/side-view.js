@@ -6,14 +6,15 @@ const AT = { so_patrol: '구름재 목장', so_cmdr: '절골 암자', so_rescue:
 const where = o => `${AT[o.op]} 일대`, cond = o => `${T.time[o.time]}, ${T.wx[o.wx]}`;
 // 부대마다 그 부대 병사의 사진. 소총 분대 넷은 서로 다른 장면이다 (img/unit)
 const uimg = u => `img/${{ p1: 'unit/u1', p2: 'unit/u2', p3: 'unit/u3', p4: 'unit/u4', rc: 'unit/sn', mt: 'unit/mt' }[u] || 'big/' + u}.webp`, rifle = u => /^p/.test(u), nm = u => UN[u] || G.UFULL?.[u] || '', QX = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+/* 하드는 임무 종류마다 노멀로 한 번 완수한 뒤에 열린다 */ const eff = o => L9.fit(o.op, diff);
 let box = null, diff = 'normal', sel = null, U = [], say = '', X = {}, ed = '';
 const shell = () => { if (box) return box; const d = document.createElement('div'); d.id = 'sov'; d.className = 'hide'; d.setAttribute('role', 'dialog'); d.innerHTML = '<div id="sob"></div>'; document.body.append(d); d.onclick = click; addEventListener('keydown', e => { if (e.key === 'Escape' && !d.classList.contains('hide') && comp.classList.contains('hide')) { e.stopImmediatePropagation(); e.preventDefault(); ed ? (ed = '', draw()) : sel ? (sel = null, X.sel?.(null), draw()) : shut(); } }, true); return box = d; };
 const shut = () => { shell().classList.add('hide'); X.done?.(); }, head = (h, sub, r = '') => `<header><h2>${h}</h2><p>${sub}</p>${r}<span class="pt">보유 전공<b>${Co.S.pt}</b></span></header>`;
 const card = (cls, a, h, img, ck, body, ft) => `<li class="hqc ${cls}" ${a}><h4>${h}</h4><div class="ph"><img src="${img}" alt="" draggable="false">${ck}</div>${body}<div class="ft">${ft}</div></li>`;
-const lvl = () => `<div class="slv" role="group" aria-label="난이도"><strong>난이도</strong>${L9.row(diff)}</div>`;
-const pageA = () => { const L = SO.list(), q = SO.st(); return head(T.title, T.sub, `<span>${T.cnt}<b>${q.n}</b></span>`) + lvl() + `<ul class="sol">${L.map((o, i) => { const k = T.k[o.k]; return card('can', `data-o="${i}" data-k="${o.k}"`, `<span>${k.n}</span><small>${T.units(SO.KIND[o.k].u)}</small>`, `img/so/${o.k}.webp`, '', `<p>${k.d}</p><dl><dt>장소</dt><dd>${where(o)}</dd><dt>상황</dt><dd>${cond(o)}</dd><dt>전공</dt><dd class="pay"><b>${SO.pay(o.k, diff)}</b></dd></dl>`, `<button class="buy" data-o="${i}"><span>${T.pick}</span><span>›</span></button>`); }).join('')}</ul><footer><button data-gd>${T.gd.again}</button><button data-x>닫기</button></footer>`; };
+const lvl = () => `<div class="slv" role="group" aria-label="난이도"><strong>난이도</strong>${(L => L9.row(L ? diff : 'normal', L, T.hard))(SO.KEYS.some(k => L9.open('so_' + k)))}</div>`;
+const pageA = () => { const L = SO.list(), q = SO.st(); return head(T.title, T.sub, `<span>${T.cnt}<b>${q.n}</b></span>`) + lvl() + `<ul class="sol">${L.map((o, i) => { const k = T.k[o.k]; return card('can', `data-o="${i}" data-k="${o.k}"`, `<span>${k.n}</span><small>${T.units(SO.KIND[o.k].u)}</small>`, `img/so/${o.k}.webp`, '', `<p>${k.d}</p><dl><dt>장소</dt><dd>${where(o)}</dd><dt>상황</dt><dd>${cond(o)}</dd><dt>전공</dt><dd class="pay"><b>${SO.pay(o.k, eff(o))}</b><small>${Co.DN[eff(o)]}</small></dd></dl>`, `<button class="buy" data-o="${i}"><span>${T.pick}</span><span>›</span></button>`); }).join('')}</ul><footer><button data-gd>${T.gd.again}</button><button data-x>닫기</button></footer>`; };
 // 출동 부대의 장비 줄: [칸, 이름, 그림, 지금 장비, 설명]. 소총 분대는 특수무기와 수류탄, 시에라는 저격총과 특수장비 두 칸
-const cut = k => `img/cut/${k}.webp`, AX = k => G.TX.aux[k], RI = { th: 'th', sup: 'supr', las: 'las', ghi: 'ghi', mdr: 'mdr' }, SI = { cl: 'clay', fl: 'flr', at: 'atm', md: 'mdk' }, two = x => x.replace('<br>', ' ');
+const cut = k => `img/cut/${k}.webp`, AX = k => G.TX.aux[k], RI = { th: 'th', sup: 'supr', las: 'las', ghi: 'ghi', mdr: 'mdr' }, SI = { cl: 'clay', fl: 'flr', at: 'atm', md: 'mdk', dg: 'dgun' }, two = x => x.replace('<br>', ' ');
 const nds = u => { const n = Co.nadeT(u), s = Co.smk(u); return [n - s, s, n]; };
 const rows = u => {
   const S = Co.S, g = T.gr, gt = G.TX.gun;
@@ -25,7 +26,7 @@ const rows = u => {
 const opts = (u, r) => {
   const S = Co.S, g = T.gr, gt = G.TX.gun, aft = G.TX.co.aft8;
   if (r === 'kit') return ['pz', 'c4', 'dr'].map(k => [k, cut(k), g.k[k][0], g.k[k][1], S.kit[u] === k]);
-  if (r === 'sl') return ['md', 'cl', 'at', 'fl'].map(k => [k, cut(SI[k]), AX(k)[0], two(AX(k)[1]), Co.slot(u) === k, Co.slOpen(k) ? '' : Co.slCan(k) ? g.buy : AX(k)[2]]);
+  if (r === 'sl') return Object.keys(Co.SL).map(k => [k, cut(SI[k]), AX(k)[0], two(AX(k)[1]), Co.slot(u) === k, Co.slOpen(k) ? '' : Co.slCan(k) ? g.buy : AX(k)[2]]);
   if (r === 'gun') return ['k14', 'am'].map(k => [k, cut(k), gt[k], gt.d[k], (S.gun === 'am' ? 'am' : 'k14') === k, k === 'am' && !S.am ? g.am : '']);
   const i = +r[2]; return ['th', 'sup', 'las', 'ghi', 'mdr'].map(k => [k, cut(RI[k]), AX(k)[0], two(AX(k)[1]), S.rg[i] === k, k !== 'th' && !S.own[k] ? (Co.gOpen(k) ? g.buy : G.TX.co.aft8(G.TX.op[Co.gAt(k)][0])) : k === 'sup' && S.gun === 'am' ? gt.noSup : S.rg[1 - i] === k ? g.dup : '']);
 };
@@ -42,7 +43,7 @@ const slot9 = (u, i) => {
 };
 const pageB = () => {
   const k = T.k[sel.k], n = SO.KIND[sel.k].u, A = SO.units(), inf = U.some(rifle), c = A.length > 8 ? Math.ceil(A.length / 2) : Math.max(6, A.length);
-  return head(k.n, `${where(sel)}. ${cond(sel)}.`, `<span>난이도<b>${Co.DN[diff]}</b></span><span>${T.base}<b class="g">${SO.pay(sel.k, diff)}</b></span>`)
+  return head(k.n, `${where(sel)}. ${cond(sel)}.`, `<span>난이도<b>${Co.DN[eff(sel)]}</b></span><span>${T.base}<b class="g">${SO.pay(sel.k, eff(sel))}</b></span>`)
     + `<div class="sod"><strong>${k.d}</strong><p>${k.a}</p>${T.st?.[sel.k] ? `<ol aria-label="${T.ord}">${T.st[sel.k].map(x => `<li>${typeof x === 'function' ? x('').trim() : x}</li>`).join('')}</ol>` : ''}</div><h3>${T.out9}<b>${U.length}/${n}</b>${say || !inf ? `<em role="status">${say || T.rifle}</em>` : ''}</h3><div class="sou" style="--n:${n}">${Array.from({ length: n }, (_, i) => slot9(U[i], i)).join('')}</div><h3>${T.can9}</h3><ul class="sot${A.length > 8 ? ' w2' : ''}" style="--n:${c}">${A.map(u => { const on = U.includes(u), t = SO.tag(u), fit = k.f.includes(t) || k.f.includes(u), [l, s] = head2(u); return `<li><button data-u="${u}" class="${on ? 'on' : ''}" aria-pressed="${on}"><img src="${uimg(u)}" alt="" draggable="false">${on ? `<i>${CK}${T.on9}</i>` : ''}${fit ? `<em>${T.fitw[t] || T.fitw[u] || T.fit}</em>` : ''}<span>${Co.emblem ? G.mark(u, '', l) : ''}<b>${nm(u)}</b><small>${s}</small></span></button></li>`; }).join('')}</ul><footer><button data-b>${T.back}</button><button data-co>중대 관리</button><p></p><button class="go" data-go ${U.length && inf ? '' : 'disabled'}>${T.go}</button></footer>`;
 };
 const pageM = () => { if (MR.claim().length) Co.save(); const K = MR.keys, n = K.filter(MR.done).length; return head(T.mr.title, T.mr.sub, `<span>${T.mr.done}<b>${n}/${K.length}</b></span><span>${T.mr.got}<b>${MR.sum()}</b></span>`) + `<ul class="mrl">${K.map(k => { const [p, m] = MR.D[k], v = MR.val(k), d = MR.done(k); return `<li class="${d ? 'dn' : ''}"><svg viewBox="0 0 48 48" aria-hidden="true">${IC(k)}</svg><div><h4>${T.mr.L[k][0]}</h4><p>${T.mr.L[k][1]}</p></div><b>${d ? CK : ''}+${p}</b><u><i style="width:${v / m * 100}%"></i></u><small>${d ? T.mr.done : m > 1 ? `${v}/${m}` : '0/1'}</small></li>`; }).join('')}</ul><footer><button data-x>닫기</button></footer>`; };

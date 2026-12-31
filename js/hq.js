@@ -33,7 +33,7 @@ const upg = (pp, st) => {
     for (const li of u.children) {
       const q = c => li.querySelector(':scope>' + c), b = q('button'), e = q('em'), ph = el9('div', 'ph'), ft = el9('div', 'ft'), lv = el9('div', 'lv'), sh = b?.dataset.shop !== undefined, st = li.classList.contains('lock') ? 'lock' : b ? 'can' : 'on', nm9 = q('h4'), img = pic(q('img'), 'card'), k = img.dataset.k;
       nm9.querySelector('.lk')?.remove(); ph.append(img); ph.insertAdjacentHTML('beforeend', st === 'lock' ? LK : st === 'on' ? `<i>${CK}</i>` : ''); lv.append(...[q('u'), q('.fxn')].filter(Boolean)); if (sh) { b.className = 'shp'; ft.append(b); } else if (b) { const c = +b.querySelector('b').textContent; b.className = 'buy'; b.innerHTML = price(b.firstChild.textContent, c); ft.append(b); } else ft.innerHTML = `<em class="${st === 'on' ? 'dn' : ''}">${st === 'on' ? CK : LK}${e?.textContent || ''}</em>`;
-      const p = q('p'); li.className = `hqc hqe ${st}`; li.dataset.c = k; li.replaceChildren(nm9, ph, p, lv, ft);
+      const p = q('p'), us = q('.us22'); li.className = `hqc hqe ${st}`; li.dataset.c = k; li.replaceChildren(...[nm9, ph, p, us, lv, ft].filter(Boolean));
     } }
   // 묶음은 단추로 골라 하나씩 보여 준다
   const g = pp.closest('.tu') ? 0 : Math.min(st.hg || 0, N.length - 1); [...r.children].forEach((s, i) => { if (i !== g) s.remove(); });
