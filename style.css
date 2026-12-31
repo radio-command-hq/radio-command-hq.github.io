@@ -435,3 +435,22 @@ body.over13::after{content:'화면을 누르면 결과로 넘어갑니다';posit
 #endn .so19 li i{font-style:normal;font-weight:700}
 #endn .so19 li em{font-style:normal;font-variant-numeric:tabular-nums}
 #endn .so19 .ok i{color:#8fce6a}#endn .so19 .x i,#endn .so19 .x em{color:#ff8d78}#endn .so19 .no{color:#8d8976}
+
+/* 11.20 옵션의 마이크 */
+#pgset .mrow select{flex:1;min-width:0;margin-left:12px;padding:6px 8px;font:inherit;font-size:.95em;color:#f2ead2;background:#23241c;border:1px solid var(--ln);text-overflow:ellipsis}
+#pgset .mcb{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;margin:2px 0 12px;text-align:left}
+#pgset .mcb button{width:auto;margin:0;padding:7px 14px}
+#pgset .mcb .mlv{height:10px;border:1px solid var(--ln);background:linear-gradient(90deg,#6fae5a 0 60%,var(--gold) 60% 85%,#c8553d 85%) no-repeat 0 0/calc(var(--lv,0)*100%) 100%}
+#pgset .mcb p{grid-column:1/-1;display:block;margin:0;min-height:1.4em;line-height:1.4;word-break:keep-all;color:#d8d0ba}
+#pgset .mcb.good p{color:#a9d694}#pgset .mcb.mid p{color:#ffd98a}#pgset .mcb.bad p{color:#ff9c84}
+#pgset .sv{display:grid;grid-template-columns:1fr 1fr;gap:6px}#pgset .sv p{grid-column:1/-1}
+/* 11.20 훈련 과정, 난이도 안내, 패인 */
+#drl>div{display:grid;grid-template-columns:1fr 1fr;gap:6px}#drl button{padding:9px 8px;font-size:16px;font-weight:700}#drl button:not(.on){background:rgba(12,12,9,.9);border-color:rgba(226,214,178,.26);color:#f6f0df}#drl small{display:block;font-size:13px;font-weight:400;color:#c9c1a9}
+#dift{margin:6px 0 0;min-height:1.3em;font-size:14px;color:var(--gold);word-break:keep-all}
+.why20{display:grid;gap:8px;margin:12px 0 0;padding:12px 16px;background:rgba(20,12,9,.82);border-left:4px solid #d0573f;text-align:left}
+.why20 p{display:grid;grid-template-columns:6.2em 1fr;gap:12px;margin:0;font-size:calc(18px*var(--fs));line-height:1.45;word-break:keep-all}.why20 b{color:#ffb49c}.why20 p+p b{color:var(--gold)}.why20 .rc b{color:#e9e2cf}
+#drl button.on small{color:#3a2f10}
+/* 11.20 조작법: 멈춘 채 읽는 설명. 네 묶음으로 나눈다 */
+#esc .card:has([data-pg=keys]:not(.hide)){width:min(820px,100%);box-sizing:border-box;padding:20px 28px 22px;background:rgba(17,18,13,.97);border:1px solid var(--ln)}
+#keys .htb{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 14px}#keys .htb button{padding:9px 6px;font-size:15px;font-weight:700;white-space:nowrap}#keys .htb .on{background:var(--gold);color:#1d1808}
+#keys section{height:min(456px,62vh);overflow:auto;padding-right:8px}#keys dl{grid-template-columns:108px 1fr;gap:0 16px}#keys :is(dt,dd){padding:6px 0;border-bottom:1px solid rgba(226,214,178,.14);line-height:1.55;word-break:keep-all}

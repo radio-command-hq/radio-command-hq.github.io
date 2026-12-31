@@ -5,10 +5,14 @@ const PRE = .6, KEEP = 4, TAIL = .5, FR = .02, LATE = 450, MAX = 25, QUIET = 6, 
 export class Mic {
   constructor(h) { this.h = h; this.ring = []; this.floor = .004; this.st = 'off'; this.lv = 0; this.of = null; this.keep = null; this.ds = []; this.last = 0; this.ivl = setInterval(() => this.watch(), 100); }
   async open() {
-    this.media = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
-    this.ac = new AudioContext({ sampleRate: 16000 }); await this.ac.audioWorklet.addModule(new URL('./worklet.js', import.meta.url).href); const n = this.node = new AudioWorkletNode(this.ac, 'tap'); this.ac.createMediaStreamSource(this.media).connect(n); n.connect(this.ac.destination); this.of = null; this.ds = []; this.ring = [];
+    // 옵션에서 고른 마이크를 쓴다. 뽑혀서 없으면 기본 마이크로 연다. gain은 옵션의 마이크 소리 크기
+    const A = { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true }, get = d => navigator.mediaDevices.getUserMedia({ audio: d ? { ...A, deviceId: { exact: d } } : A }); this.miss = false;
+    try { this.media = await get(this.dev); } catch (e) { if (!this.dev || !/^(?:OverconstrainedError|NotFoundError)$/.test(e.name)) throw e; this.miss = true; this.media = await get(''); }
+    this.ac = new AudioContext({ sampleRate: 16000 }); await this.ac.audioWorklet.addModule(new URL('./worklet.js', import.meta.url).href); const n = this.node = new AudioWorkletNode(this.ac, 'tap'); const g = this.gn = this.ac.createGain(); g.gain.value = this.gain ?? 1; this.ac.createMediaStreamSource(this.media).connect(g); g.connect(n); n.connect(this.ac.destination); this.of = null; this.ds = []; this.ring = [];
     n.port.onmessage = e => this.take(e.data); this.media.getAudioTracks()[0].onended = () => { this.st = 'off'; this.h.lost?.(); }; await Promise.race([this.ac.resume(), new Promise(r => setTimeout(r, 3000))]); this.last = now(); this.st = 'idle';
   }
+  // 말하는 도중에도 바로 바뀐다
+  setGain(v) { this.gain = v; if (this.gn) this.gn.gain.value = v; }
   close() { this.media?.getTracks().forEach(t => { t.onended = null; t.stop(); }); if (this.node) this.node.port.onmessage = null; this.ac?.close().catch(() => { }); this.st = 'off'; this.ring = []; this.rec = null; }
   // 화면 시계(performance.now)의 때를 소리 시계의 때로 바꾼다. 최근 1초 안에서 가장 빨리 전해진 소리를 기준으로 삼아, 밀린 소리에 흔들리지 않고 시계가 어긋나도 곧 따라잡는다
   at(ms) { return this.of === null ? Infinity : (ms - this.of) / 1000; }

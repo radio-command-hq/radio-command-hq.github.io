@@ -26,7 +26,8 @@ const SO = G.SO = {
   units: () => { const S = Co.S, L = ['p1', 'p2', 'p3', 'p4', 'rc', 'mt', 'k6', 'k4', 'ap'].filter(u => S.men[u]?.some(Boolean)); if (G.Spec?.own('sf')) L.push('sf'); return L; },
   tag: u => /^p/.test(u) ? Co.S.kit[u] : u,
   // 전장을 부르기 전에 이번 임무를 정한다. map.js, sim.js, side.js가 읽는다
-  set(o, U) { const night = o.time === 'night'; G.SO9 = { ...o, kind: o.k, units: U.slice(), dark: night, nt: NT[o.time + '-' + o.wx] || null, par: KIND[o.k].par, OP: { n: T.k[o.k].n, hq: o.hq, obj: o.pl }, trim: N => { delete N.SP; for (const k of ['CARS', 'TANKS', 'ATGM', 'SNIP']) N[k] = []; } }; },
+  key: o => o ? [o.k, o.op, o.pl, o.hq, o.time, o.wx].join('/') : '',
+  set(o, U) { if (G.SO9 && SO.key(G.SO9) === SO.key(o)) { G.SO9.units.splice(0, G.SO9.units.length, ...U); return; } const night = o.time === 'night'; G.SO9 = { ...o, kind: o.k, units: U.slice(), dark: night, nt: NT[o.time + '-' + o.wx] || null, par: KIND[o.k].par, OP: { n: T.k[o.k].n, hq: o.hq, obj: o.pl }, trim: N => { delete N.SP; for (const k of ['CARS', 'TANKS', 'ATGM', 'SNIP']) N[k] = []; } }; },
   used(o, win) { const q = st(); q.last = [o.kind, ...q.last].slice(0, 3); q.old = { op: o.op, pl: o.pl }; if (win) { q.n++; q.by[o.kind] = (q.by[o.kind] || 0) + 1; q.tm[o.time] = (q.tm[o.time] || 0) + 1; } roll(); }
 };
 // ---------- 저장: 전투를 끝내지 않고 나가면 출동한 부대만 후퇴로 처리하고 새 임무를 받는다 ----------

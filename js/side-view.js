@@ -7,7 +7,7 @@ const where = o => `${AT[o.op]} 일대`, cond = o => `${T.time[o.time]}, ${T.wx[
 // 부대마다 그 부대 병사의 사진. 소총 분대 넷은 서로 다른 장면이다 (img/unit)
 const uimg = u => `img/${{ p1: 'unit/u1', p2: 'unit/u2', p3: 'unit/u3', p4: 'unit/u4', rc: 'unit/sn', mt: 'unit/mt' }[u] || 'big/' + u}.webp`, rifle = u => /^p/.test(u), nm = u => UN[u] || G.UFULL?.[u] || '', QX = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
 let box = null, diff = 'normal', sel = null, U = [], say = '', X = {}, ed = '';
-const shell = () => { if (box) return box; const d = document.createElement('div'); d.id = 'sov'; d.className = 'hide'; d.setAttribute('role', 'dialog'); d.innerHTML = '<div id="sob"></div>'; document.body.append(d); d.onclick = click; addEventListener('keydown', e => { if (e.key === 'Escape' && !d.classList.contains('hide') && comp.classList.contains('hide')) { e.stopImmediatePropagation(); e.preventDefault(); ed ? (ed = '', draw()) : sel ? (sel = null, draw()) : shut(); } }, true); return box = d; };
+const shell = () => { if (box) return box; const d = document.createElement('div'); d.id = 'sov'; d.className = 'hide'; d.setAttribute('role', 'dialog'); d.innerHTML = '<div id="sob"></div>'; document.body.append(d); d.onclick = click; addEventListener('keydown', e => { if (e.key === 'Escape' && !d.classList.contains('hide') && comp.classList.contains('hide')) { e.stopImmediatePropagation(); e.preventDefault(); ed ? (ed = '', draw()) : sel ? (sel = null, X.sel?.(null), draw()) : shut(); } }, true); return box = d; };
 const shut = () => { shell().classList.add('hide'); X.done?.(); }, head = (h, sub, r = '') => `<header><h2>${h}</h2><p>${sub}</p>${r}<span class="pt">보유 전공<b>${Co.S.pt}</b></span></header>`;
 const card = (cls, a, h, img, ck, body, ft) => `<li class="hqc ${cls}" ${a}><h4>${h}</h4><div class="ph"><img src="${img}" alt="" draggable="false">${ck}</div>${body}<div class="ft">${ft}</div></li>`;
 const lvl = () => `<div class="slv" role="group" aria-label="난이도"><strong>난이도</strong>${L9.row(diff)}</div>`;
@@ -53,8 +53,8 @@ const draw = () => { const b = shell().firstChild; b.className = X.m ? 'so-m' : 
 const pre = o => { const n = SO.KIND[o.k].u, A = SO.units(), k = T.k[o.k], P = A.filter(u => /^p/.test(u)).sort((a, b) => k.f.includes(SO.tag(b)) - k.f.includes(SO.tag(a))), F = A.filter(u => !/^p/.test(u) && k.f.includes(u)), R = [P[0], ...F.slice(0, 1), ...P.slice(1), ...F.slice(1)].filter(Boolean); return [...new Set(R)].slice(0, n); };
 function click(e) {
   const b = e.target.closest('button,li.hqc'); if (!b || b.disabled) return; const d = b.dataset;
-  if (d.gd !== undefined) return guide(0); if (d.x !== undefined) return shut(); if (d.b !== undefined) { sel = null; say = ed = ''; return draw(); } if (d.d) { diff = d.d; X.diff?.(diff); return draw(); }
-  if (d.o !== undefined) { sel = SO.list()[+d.o]; U = pre(sel); say = ed = ''; draw(); shell().scrollTop = 0; return; }
+  if (d.gd !== undefined) return guide(0); if (d.x !== undefined) return shut(); if (d.b !== undefined) { sel = null; say = ed = ''; X.sel?.(null); return draw(); } if (d.d) { diff = d.d; X.diff?.(diff); return draw(); }
+  if (d.o !== undefined) { sel = SO.list()[+d.o]; U = pre(sel); say = ed = ''; draw(); shell().scrollTop = 0; X.sel?.(sel, U, +d.o); return; }
   if (d.co !== undefined) return X.co?.(() => draw());
   if (d.ed) { ed = ed === d.ed ? '' : d.ed; return draw(); } if (d.ex !== undefined) { ed = ''; return draw(); }
   if (d.ev) { const [u, r] = ed.split(':'); r === 'kit' ? Co.setKit(u, d.ev) : r === 'sl' ? Co.slotSet(u, d.ev) : r === 'gun' ? Co.gunSet(d.ev) : Co.rgSet(+r[2], d.ev); ed = ''; return draw(); }
@@ -73,7 +73,7 @@ const guide = first => { if (gd) return; const g = T.gd, d = gd = document.creat
 // 시작 화면이 보이고 다른 창이 없을 때만 저절로 연다
 SO.guide = () => { clearTimeout(SO.gt); SO.gt = setTimeout(() => { if (Co.S?.soT || !SO.open() || gd || !$('menu') || !$('loadg')?.classList.contains('hide')) return; if (!$('comp').classList.contains('hide') || (box && !box.classList.contains('hide')) || $('styx')) return void SO.guide(); guide(1); }, 500); };
 // 시작 화면과 잇는다. o: { m: 공적 화면인지, diff, setDiff, go, co, done }
-SO.view = o => { X = { ...o, diff: o.setDiff }; diff = L9.ok(o.diff); sel = null; say = ''; shell().classList.remove('hide'); if (!o.m && !Co.S.lsv) { Co.S.lsv = 1; Co.save(); } draw(); if (!o.m && !Co.S.soT) guide(0); };
+SO.view = o => { X = { ...o, diff: o.setDiff }; diff = L9.ok(o.diff); sel = null; say = ''; shell().classList.remove('hide'); if (!o.m && !Co.S.lsv) { Co.S.lsv = 1; Co.save(); } if (!o.m && o.pick !== undefined && SO.list()[o.pick]) { sel = SO.list()[o.pick]; U = pre(sel); } draw(); if (sel) X.sel?.(sel, U, o.pick); if (!o.m && !Co.S.soT) guide(0); };
 // 같은 정규 작전에서 두 번 이상 졌을 때의 도움말. 이기면 사라지고, 메뉴의 것은 지원 작전을 열어 보면 사라진다
 SO.tips = () => { document.querySelectorAll('.tip9').forEach(e => e.remove()); const L = [...document.querySelectorAll('#ops button')].filter(b => SO.hint(b.dataset.o)), h = c => `<p class="tip9 ${c}">${T.tip.join('<br>')}</p>`; for (const b of L) b.insertAdjacentHTML('afterend', h('')); if (L.length && !Co.S.lsv) $('mso').insertAdjacentHTML('beforeend', h('mn')); };
 // 불러오는 화면의 글

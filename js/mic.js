@@ -12,7 +12,7 @@ const V = G.Asr = {
       on.load = (g, a) => { V.got = g; V.build = g === 1 && a === 1; V.draw(); }; on.ready = d => { V.st = 'ready'; V.d = d; V.draw(); V.h.ready?.(d); }; on.fail = m => { if (V.st === 'ready') return V.h.fail?.(m); V.st = 'fail'; V.why = m; V.draw(); V.h.fail?.(m); };
       // 인식기가 멈추거나 죽어 다시 띄우는 동안. 게임과 글 명령은 그대로 된다
       on.down = () => { V.st = 'load'; V.build = V.re = true; V.draw(); }; on.miss = m => V.h.fail?.(m); on.dead = m => { V.st = 'fail'; V.why = m; V.draw(); };
-      V.v = new Voice({ base: ENG(), lex: G.lexicon(null), on }); V.v.read = r => V.h.read?.(r) || { none: true }; V.v.load();
+      V.v = new Voice({ base: ENG(), lex: G.lexicon(null), on }); V.v.read = r => V.h.read?.(r) || { none: true }; G.MicOpt?.apply(V.v); V.v.load();
     } catch (e) { V.st = 'fail'; V.why = String(e?.message || e); V.draw(); }
   },
   // 받는 만큼 보여 준다

@@ -33,7 +33,7 @@ C.load();
 const V = () => G.Asr; let old = null;
 const grab = (cb, lv) => { const v = V(); if (!v || v.st !== 'ready' || !v.v) return cb('fail', v?.text || X().voF); if (!old) old = { ...v.h }; Object.assign(v.h, { read: r => { const t = (r.free || '').trim(); return { text: t, none: !t }; }, start: () => cb('on'), think: () => cb('think'), none: () => cb('none'), cancel: () => cb('idle'), result: (q, m) => cb(m.heard?.trim() ? 'ok' : 'none', m.heard?.trim()), fail: () => cb('fail', X().voF), level: (r, on) => lv(r, on) }); (async () => { if (await v.v.openMic()) return cb('fail', X().voF); if (!v.v.down(true)) cb('none'); })(); };
 const drop = () => { const v = V(); if (old && v) { try { v.v?.cancel(); } catch { } for (const k in v.h) delete v.h[k]; Object.assign(v.h, old); } old = null; };
-C.leave = drop;
+C.leave = drop; C.grab = grab;
 // ---------- 화면: 내가 한 말 → 알아들은 명령 ----------
 C.view = (el, st) => {
   const T = X(), S = st.cd ||= { h: '', a: '', vs: '', vt: '' };

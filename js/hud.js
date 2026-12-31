@@ -56,7 +56,7 @@ const say9 = (T, k, ...a) => { const l = [].concat(T[k]), i = l.map((_, i) => [u
 G.review = (S, SR, ff) => {
   if (S.rev9) return S.rev9; const T = G.TX.rev, o = S.over, f = S.men.filter(m => !m.side), st = S.stats, my = S.squads.filter(q => !q.side), nm = q => q.name, sum = (q, k) => q.men.reduce((a, m) => a + (m[k] || 0), 0), gone = m => m.state === 'dead' || m.lost9, dead = f.filter(gone).length, foe = S.men.filter(m => m.side && m.state !== 'ok').length, foe0 = S.men.filter(m => m.side).length;
   const A = acts(S), at = (...k) => A.filter(q => k.includes(q.a)), t1 = l => Math.min(1e9, ...l.map(q => q.t)), atk = at(...AT), sc = A.filter(scout).sort((a, b) => a.t - b.t), sm = at('smoke'), cv = at('cover', 'suppress'), who = sc[0], fk = S.fdc?.kills || 0, Q = M.isC ? [] : G.moments(S);
-  const tone = M.isC ? o.win ? S.skp?.size ? S.skp.size > 11 ? 'campo' : 'camps' : 'camp' : 'campx' : o.win ? SR.s >= 78 && dead <= f.length * .15 ? 'big' : dead > f.length * .42 || SR.s < 58 ? 'thin' : 'win' : o.abort ? 'stop' : foe > foe0 * .7 ? 'close' : 'rout';
+  const tone = M.isC ? o.win ? S.skp?.size ? S.skp.size > (S.skM ?? 11) ? 'campo' : 'camps' : 'camp' : 'campx' : o.win ? SR.s >= 78 && dead <= f.length * .15 ? 'big' : dead > f.length * .42 || SR.s < 58 ? 'thin' : 'win' : o.abort ? 'stop' : foe > foe0 * .7 ? 'close' : 'rout';
   // 결정적인 순간 하나
   const lo = Q.filter(e => e.ty === 'loss').sort((a, b) => b.w - a.w)[0], hi = Q.filter(e => e.ty === 'hit' || e.ty === 'tank').sort((a, b) => b.w - a.w)[0], key = o.win ? tone === 'thin' ? lo || hi : hi || lo : lo; const turn = key ? say9(T, key.ty === 'loss' ? o.win ? 'tLossW' : 'tLoss' : key.ty === 'tank' ? 'tTank' : 'tHit', key) : '';
   // 지난번 같은 작전과 견주기
@@ -70,10 +70,13 @@ G.review = (S, SR, ff) => {
   { const q = my.map(q => [q, q.men.filter(gone).length]).sort((a, b) => b[1] - a[1])[0]; if (q?.[1] > 2) P(bad, 7 + q[1] / 3, 'bLost', nm(q[0]), q[1], q[0].men.length); else if (dead > 5) P(bad, 8, 'bDead', dead); }
   if (atk.length && t1(sc) > t1(atk)) P(bad, 7, 'bRecon', when(t1(atk))); { const c = {}; for (const q of atk) if (q.p) for (const i of q.ids) { const k = i + '|' + q.p; c[k] = (c[k] || 0) + 1; } const b = Object.entries(c).sort((a, b) => b[1] - a[1])[0]; if (b?.[1] > 3) { const [i, p] = b[0].split('|'); P(bad, 6 + b[1] / 4, 'bSame', S.byId[i]?.name || '', p, b[1]); } }
   if (!M.isC) { if (S.arty1 && (!o.win || dead > 4)) P(bad, 6.5, 'bArty'); const mt = S.byId.mt, h0 = mt?.sp0?.he || 0; if (mt && h0 && mt.he >= h0 * .75 && (!o.win || dead > 3)) P(bad, 5.5, 'bMort', mt.he); if (!sm.length && dead > 5) P(bad, 6, 'bSmoke'); const id = my.filter(q => /^p/.test(q.id) && q.n0 && !A.some(k => k.ids.includes(q.id))); if (id.length) P(bad, 5, 'bIdle', id.map(nm).join(', ')); if (st.fail > 4) P(bad, 3, 'bFail', st.fail); }
+  { const L = S.rash20, n = L ? L[0] + L[1] + L[2] + L[3] : 0; if (n > 20 && (L[0] + L[1]) / n > .6 && (!o.win || dead > 5)) P(bad, o.win ? 6.5 : 9, 'bRash'); }
   if (S.kp9) P(bad, 8.5 + S.kp9, 'bKeep'); else if (G.KEEP?.length && o.win) P(good, 5.2, 'gKeep');
   if (!bad.length) P(bad, 1, dead ? 'bKia' : 'bNil', dead);
   // 네 줄: 총평, 잘한 점, 미흡한 점, 다음 지시. 미흡한 점과 다음 지시는 같은 일을 가리킨다
   const top = l => l.sort((a, b) => b[0] - a[0])[0], g1 = top(good), b1 = ff.length ? [99, 'bFf', [ff.length]] : top(bad), nk = 'n' + b1[1].slice(1), next = M.isC ? '' : say9(T, T[nk] ? nk : 'nNil', ...b1[2]), all = `${say9(T, tone)} ${turn || cmp}`.trim(), row = (h, x, c = '') => x ? `<dt class="${c}">${h}</dt><dd>${x}</dd>` : '';
+  // 졌을 때는 결과 화면 맨 위에 패인과 다음에 할 일을 크게 보여 준다
+  if (!M.isC && !o.win && !o.abort) S.why9 = `<div class="why20"><p><b>${T.why}</b><span>${[turn, say9(T, b1[1], ...b1[2])].filter(Boolean).join(' ')}</span></p>${(r => `<p class="rc"><b>${T.rec}</b><span>${r.x}<br>${r.left}</span></p>`)(G.near20(S))}${next ? `<p><b>${T.todo}</b><span>${next}</span></p>` : ''}</div>`;
   return S.rev9 = `<div class="rev"><h3>${T.h}</h3><p>${T.by}</p><dl>${row(T.all, all)}${row(T.good, say9(T, g1[1], ...g1[2]), 'ok')}${row(T.bad, (t => t + (ff.length && !t.includes(`${ff.length}명`) ? ` <small>아군 오사 전사 ${ff.length}명</small>` : ''))(say9(T, b1[1], ...b1[2])), 'no')}${row(T.next, next, 'nx')}</dl></div>`;
 };
 G.cnt9 = cnt; G.when9 = when;
