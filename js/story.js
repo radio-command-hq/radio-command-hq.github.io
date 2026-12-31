@@ -11,7 +11,7 @@ const pack = k => PK[k] ??= fetch(`voice/st-${k}.webm`).then(r => { if (!r.ok) t
 Y.clip = async (k, t) => { const V = vo(); if (!V) return null; const q = (await index())[k]?.[t]; if (!q) { console.warn('story voice missing', k, t); return null; } const b = await pack(k); return b ? V.c.decodeAudioData(b.slice(q[0], q[0] + q[1])).catch(() => null) : null; };
 Y.play = (b, at = 0, g = 1.5) => { const V = vo(); if (!V || !b) return null; const s = V.c.createBufferSource(), n = V.c.createGain(); n.gain.value = g; s.buffer = b; s.connect(n); n.connect(V.out); s.start(V.c.currentTime + at); return s; };
 // 7단계 작전 명령은 전투 중의 대대 목소리로 부르므로, 원래 묶음에 없는 말을 여기서 찾아 준다
-{ const c0 = G.Voice.prototype.clip; G.Voice.prototype.clip = async function (k, t) { if (k !== 'rhq' || !X.order7.includes(t)) return c0.call(this, k, t); const id = 'st' + t; if (this.B.has(id)) return this.B.get(id); const b = await Y.clip('hq', t); if (!b) return c0.call(this, k, t); this.B.set(id, b); return b; }; }
+{ const c0 = G.Voice.prototype.clip; G.Voice.prototype.clip = async function (k, t) { const N9 = k === 'rnar' && G.INTRO.some(e => e[3] && e[0] === t); if (!N9 && (k !== 'rhq' || !X.order7.includes(t))) return c0.call(this, k, t); const id = 'st' + t; if (this.B.has(id)) return this.B.get(id); const b = await Y.clip(N9 ? 'nar' : 'hq', t); if (!b) return c0.call(this, k, t); this.B.set(id, b); return b; }; }
 // ---------- 기록 ----------
 const fill0 = Co.fill; Co.fill = (...a) => { const R = fill0(...a); st().ld = R.lead.map(q => q.u); return R; };
 const settle0 = Co.settle; Co.settle = (sim, op, SR) => {

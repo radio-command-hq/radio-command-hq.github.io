@@ -52,10 +52,12 @@ const renew = o => {
 };
 const burn = o => { if (o.L9) { for (const q of o.L9) for (const m of [q.hi, q.lo]) if (m) { const p = JSON.parse(m.material.customProgramCacheKey().slice(5)); m.material = G.Veh12.mat({ ...p, burn: 1 }); } } o.g.traverse(m => { if (m.isMesh && m.material.vertexColors && !/^veh12/.test(m.material.customProgramCacheKey())) { m.material = m.material.clone(); m.material.color.setRGB(.2, .17, .15); m.material.roughness = 1; } else if (m.isMesh && m.material.map) m.visible = false; }); o.msl.position.set(.9, 1.5, -1.2); o.msl.rotation.set(.12, .5, .4); o.msl.scale.set(1, 1, .72); o.g.rotation.z = .05; o.W.forEach((w, i) => { if (i % 3 === 1) { w.position.y = .42; w.rotation.z = .5; } }); o.c4.visible = false; o.lm.emissiveIntensity = 0; };
 let TL = [];
+// 갱도 안에서는 산 위가 아니라 갱도 바닥 높이로 달린다
+const TU = SP.tun, F0 = TU ? M.h(TU.x - 6, TU.z + .6) : 0, H9 = (x, z) => TU && x > TU.x - 2.5 && Math.abs(z - TU.z) < 6 ? F0 : M.h(x, z);
 const drawMine = (sim, scene) => {
   for (const g of sim.ms?.tg || []) {
     const o = TL[g.i] ||= (() => { const o = launcher(); scene.add(o.g); return o; })(), live = sim.t - (g.lt ?? -99) < 6 || g.set || g.st === 'dead'; if (live) { o.x = g.x; o.z = g.z; o.d = g.dir; o.roll = g.roll; } o.g.visible = !!g.kn && g.st !== 'gone' || g.st === 'dead' || !!sim.over && g.st !== 'gone'; if (!o.g.visible) continue; o.x ??= g.x; o.z ??= g.z; o.d ??= g.dir;
-    const s = Math.sin(o.d), c = Math.cos(o.d), a = M.h(o.x + s * 4.6, o.z + c * 4.6), b = M.h(o.x - s * 4.2, o.z - c * 4.2), l = M.h(o.x + c * 1.2, o.z - s * 1.2), r = M.h(o.x - c * 1.2, o.z + s * 1.2); o.lod?.(G.cam ? Math.hypot(o.x - G.cam.position.x, a + 1 - G.cam.position.y, o.z - G.cam.position.z) * Math.tan((G.cam.fov || 50) * .00873) / .466 : 99); o.g.position.set(o.x, (a + b) / 2, o.z); o.g.rotation.y = o.d; o.g.rotation.x = -Math.atan2(a - b, 8.8); if (g.st !== 'dead') o.g.rotation.z = Math.atan2(l - r, 2.4);
+    const s = Math.sin(o.d), c = Math.cos(o.d), a = H9(o.x + s * 4.6, o.z + c * 4.6), b = H9(o.x - s * 4.2, o.z - c * 4.2), l = H9(o.x + c * 1.2, o.z - s * 1.2), r = H9(o.x - c * 1.2, o.z + s * 1.2); o.lod?.(G.cam ? Math.hypot(o.x - G.cam.position.x, a + 1 - G.cam.position.y, o.z - G.cam.position.z) * Math.tan((G.cam.fov || 50) * .00873) / .466 : 99); o.g.position.set(o.x, (a + b) / 2, o.z); o.g.rotation.y = o.d; o.g.rotation.x = -Math.atan2(a - b, 8.8); if (g.st !== 'dead') o.g.rotation.z = Math.atan2(l - r, 2.4);
     if (g.st === 'dead') { if (!o.brn) { o.brn = sim.t; burn(o); } continue; } o.W.forEach(w => { w.rotation.x = (o.roll || 0) / .75; }); o.lm.emissiveIntensity = g.st === 'run' || g.st === 'prep' ? 1.6 : 0; o.c4.visible = !!g.set; if (g.set) o.c4.e.visible = sim.t * 3 % 1 < .5;
   }
 };
