@@ -1,7 +1,7 @@
 // 굳은 진지와 보존 시설: 12.7mm 기관총이 든 콘크리트 벙커, 자리를 옮겨 가며 쏘는 적 장갑차, 무너뜨리면 안 되는 물류창고
 (function (G) {
 const S = G.Sim.prototype, M = G.M, hyp = Math.hypot, rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), clamp = M.clamp, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), near = (a, b) => hyp(a.x - b.x, a.z - b.z);
-const BK = M.N9 ? M.N9.BK || [] : M.isJ ? [[221, 142, 188, 147], [287, 113, 256, 142]] : M.isM ? [[205, 79, 200, 150]] : [];
+const BK = M.BK18 ? M.BK18 : M.N9 ? M.N9.BK || [] : M.isJ ? [[221, 142, 188, 147], [287, 113, 256, 142]] : M.isM ? [[205, 79, 200, 150]] : [];
 const CARS = M.N9 ? [...M.N9.CARS || [], ...(M.N9.TANKS || []).map(q => Object.assign(q, { tk: 1 }))] : M.isJ ? [[[252, 150], [264, 154], [270, 146]], [[298, 110], [282, 97], [281, 87]]] : [];
 const cellsOf = (x, z, dir, hl, hw) => { const L = new Set(); for (let u = -hl; u <= hl; u += .5) for (let v = -hw; v <= hw; v += .5) L.add(M.ci(x + u * Math.sin(dir) + v * Math.cos(dir), z + u * Math.cos(dir) - v * Math.sin(dir))); return [...L]; };
 // 차체가 통째로 들어가는 가장 가까운 자리

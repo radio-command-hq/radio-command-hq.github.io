@@ -1,7 +1,7 @@
 ﻿// 12.7mm 대물저격총: 장갑차의 옆과 위를 뚫고 모래주머니와 얇은 벽도 뚫는다. 대신 느리고, 탄이 적고, 소리가 커서 자리가 드러난다
 (function (G) {
 const S = G.Sim.prototype, M = G.M, hyp = Math.hypot, rnd = (a, b) => a + Math.random() * (b - a), Y = m => M.h(m.x, m.z) + (m.up || 0), near = (a, b) => hyp(a.x - b.x, a.z - b.z), AM = '12.7mm 대물저격총';
-const W = G.WEAPONS.am = { n: AM, t: '대물저격총', cal: '12.7mm', g: 'sr', gm: 'am', am: 1, r: 850, rg: 170, rpm: 11, mag: 5, mags: 4, ac: 4.6, k: 290, sup: .3, b: [1, 1], cd: 3.6, rel: 5, mz: 1.13 };
+const W = G.WEAPONS.am = G.ARMS18.W.am; // 값은 js/arms18.js
 const add0 = S.add; S.add = function (...a) {
   const s = add0.apply(this, a); if (s.id !== 'rc' || !a[6] || M.isC || G.Co.S.gun !== 'am') return s;
   const m = s.men.find(m => m.w.g === 'sr'); if (m) { m.w = W; m.mag = W.mag; m.mags = G.MX(m); } if (s.aux === 'sup') s.aux = null; if (s.rg) s.rg.sup = false; return s;
@@ -17,7 +17,7 @@ S.amCar = function (m) {
   if (o) { m.acO = 1; return m.acA = o; } return m.acA = (s.roe === 'free' && s.fo ? L.find(a => this.scoutFire(s, a) && this.arFace(a, m.x, m.z) !== 'front') : null) || null;
 };
 const shoot0 = S.shoot; S.shoot = function (m, dt) {
-  if (m.w.am && !m.side && m.mag <= 0 && m.mags > 0 && !(m.reload > 0) && !m.goal && !m.task && !m.panic && !m.anim) { m.reload = W.rel * (1.3 - m.aim * .5); return; }
+  if (m.w.am && !m.side && m.mag <= 0 && m.mags > 0 && !(m.reload > 0) && !m.goal && !m.task && !m.panic && !m.anim) { m.reload = G.rel18(W, m.aim, null); return; }
   if (!m.w.am || m.side || m.goal || m.task || m.panic || m.anim || m.reload > 0 || m.mag <= 0 || m.sup > .65) return shoot0.call(this, m, dt); const a = this.amCar(m); if (!a || m.tgt && !m.acO) return shoot0.call(this, m, dt);
   const s = m.s, t = this.t; m.tgt = null; m.burst = 0; m.act = '장갑차 조준'; m.st = M.trenchG[M.ci(m.x, m.z)] ? 0 : Math.max(1, m.st); m.face = Math.atan2(a.x - m.x, a.z - m.z); let q = Math.atan2(Math.sin(m.face - m.dir), Math.cos(m.face - m.dir)); m.dir += q * Math.min(1, dt * 7); m.off = Math.abs(q); if (s.step?.act === 'snipe' && this.arFace(a, m.x, m.z) !== 'front') s.step.t1 = t; m.cd -= dt; if (m.cd > 0 || m.off > .12) return;
   if (this.arFace(a, m.x, m.z) === 'front') { if (!(t - (s.nbT ?? -99) < 40)) { m.mag--; m.fireT = t; this.stats.shots++; const e = this.arEye(a); this.fx.push({ k: 'shot', m, x: e[0], y: e[1] - .4, z: e[2], y0: Y(m) + 1.1, hit: true, d: near(m, a), big: 2 }); this.arFx(a, m, 1); } this.noBite(s, a); m.cd = 4; return; } if (!this.canHit(m, a)) { m.cd = 1; return; }

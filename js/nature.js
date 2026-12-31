@@ -15,14 +15,14 @@ const PL = {
   mine: { g: [.86, .88, .82], d: [.96, .9, .82], f: [.9, .85, .8], s: [.92, .86, .80], B: [[.45, br], [.3, ol], [.25, gn1]], P: [.28, .42, .26], w: [[.050, .046, .034], [.20, .15, .09]], c: .5 },
   port: { g: [.98, 1.02, .86], d: [1.1, 1.02, .86], f: [1, .95, .88], s: [1.18, 1.10, 1.0], B: [[.6, gn1], [.25, gn2], [.15, ol]], P: [.33, .50, .29], w: [[.018, .054, .074], [.13, .19, .17]], c: .4 },
   city: { g: [.96, 1.02, .86], d: [1, .98, .86], f: [1, .95, .9], s: [.98, .95, .92], B: [[.42, gk], [.3, zk], [.18, gn2], [.1, or]], P: [.33, .48, .26], w: [[.028, .055, .055], [.15, .16, .12]], c: .3 },
-}[op] || {}; if (!PL.g) throw new Error('nature ' + op);
+}[op] || M.N9?.look?.nat || {}; if (!PL.g) { if (M.op !== op) return; throw new Error('nature ' + op); } // 미리 지어 둔 다른 전장이면 곧 다시 부른다
 // 한국 산과 숲을 내려다본 사진 40장에서 잰 숲 색(가운데 값 62,75,49)에 맞춘다: 어둡고, 채도가 낮고, 솔숲은 조금 더 푸르다
 const ko = (k, s, g) => { const l = k[0] * .3 + k[1] * .6 + k[2] * .1; return k.map(v => (l + (v - l) * s) * g); };
 PL.B = PL.B.map(([w, k]) => [w, k[1] > k[0] * .95 ? ko(k, .82, .64).map((v, i) => v * [.98, 1, 1.02][i]) : ko(k, .74, .60)]); PL.P = ko(PL.P, .85, .62).map((v, i) => v * [.95, 1, 1.05][i]); PL.f = PL.f.map(v => v * .74);
-{ const g = { mine: 1.75, pass: 1.22, valley: 1.15 }[op]; if (g) { PL.B = PL.B.map(([w, k]) => [w, k.map(v => v * g)]); PL.P = PL.P.map((v, i) => v * g * (op === 'mine' ? [1.12, 1, .9][i] : 1)); } } // 그늘과 밤이 많은 전장은 나무가 검게 뭉개지지 않게 맞춘다
+{ const g = { mine: 1.75, pass: 1.22, valley: 1.15 }[op] || M.N9?.look?.lift; if (g) { PL.B = PL.B.map(([w, k]) => [w, k.map(v => v * g)]); PL.P = PL.P.map((v, i) => v * g * (op === 'mine' ? [1.12, 1, .9][i] : 1)); } } // 그늘과 밤이 많은 전장은 나무가 검게 뭉개지지 않게 맞춘다
 const v3 = a => new T.Vector3(...a); G.tl15?.(T);
 // ---------- 자료 받기: 다른 파일을 받는 동안 함께 받아 들어가는 시간을 늘리지 않는다 ----------
-const NAT = G.NAT = { PL, PR: { town: 660427, field: 597554, mount: 523809, junc: 688891, dike: 728180, camp: 433143, valley: 538101, pass: 472528, mine: 554075, port: 551150, city: 609600 } }, U = NAT.U = { tG: { value: null }, tH: { value: null }, tM: { value: null }, tS: { value: null }, tX: { value: null }, uC: { value: new T.Vector3() }, uT: { value: 0 } };
+const NAT = G.NAT = { PL, PR: { town: 660427, field: 597554, mount: 523809, junc: 688891, dike: 728180, camp: 433143, valley: 538101, pass: 472528, mine: 554075, port: 551150, city: 609600, so_patrol: 118101, so_cmdr: 118202, so_rescue: 118303, so_cargo: 118404, so_post: 118505, so_drone: 118606, so_comms: 118707, so_ambush: 118808 } }, U = NAT.U = { tG: { value: null }, tH: { value: null }, tM: { value: null }, tS: { value: null }, tX: { value: null }, uC: { value: new T.Vector3() }, uT: { value: 0 } };
 const pic = u => new Promise((ok, no) => { const i = new Image(); i.onload = () => i.decode().then(() => ok(i), () => ok(i)); i.onerror = () => no(new Error(u)); i.src = 'img/nature/' + u; });
 const px = (i, w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(i, 0, 0); return g.getImageData(0, 0, w, h).data; };
 NAT.ready = Promise.all(['ground_d.webp', 'ground_h.webp', 'flora.webp', 'bark.webp'].map((u, i) => i > 2 ? pic(u) : fetch('img/nature/' + u).then(r => r.blob()).then(b => createImageBitmap(b)).catch(() => pic(u)))).then(([a, b, f, k]) => {

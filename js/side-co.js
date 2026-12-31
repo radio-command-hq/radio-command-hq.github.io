@@ -7,25 +7,26 @@ const FAILK = .3, KEYS = Object.keys(KIND);
 // 맨눈과 시에라가 볼 수 있는 거리. 맑은 낮은 정규 작전과 같다
 const NT = { 'dawn-clear': { rc: 230, rf: 78, eye: 145, ef: 42, flash: 175 }, 'day-fog': { rc: 160, rf: 72, eye: 105, ef: 40, flash: 120 }, 'dawn-fog': { rc: 150, rf: 72, eye: 95, ef: 40, flash: 115 }, 'day-rain': { rc: 210, rf: 74, eye: 140, ef: 40, flash: 165 }, 'dawn-rain': { rc: 190, rf: 74, eye: 125, ef: 40, flash: 155 }, 'night-clear': { rc: 200, rf: 150, eye: 72, ef: 60, flash: 125 }, 'night-rain': { rc: 170, rf: 130, eye: 62, ef: 54, flash: 112 } };
 const st = () => { const S = Co.S, q = S.so && typeof S.so === 'object' ? S.so : S.so = {}; q.n = Math.max(0, +q.n || 0); if (!q.by || typeof q.by !== 'object') q.by = {}; if (!q.tm || typeof q.tm !== 'object') q.tm = {}; if (!Array.isArray(q.L)) q.L = []; if (!Array.isArray(q.last)) q.last = []; return q; };
-const MAPS = () => Object.keys(G.SPOT9).filter(id => Co.S.won.includes(id));
-const okay = o => o && KIND[o.k] && G.SPOT9[o.op]?.[o.pl]?.[3]?.length && Array.isArray(o.hq) && MAPS().includes(o.op) && T.time[o.time] && T.wx[o.wx];
-const make = (k, used) => {
-  const M = MAPS(), F = M.filter(m => !used.some(u => u.op === m)), op = pick(F.length ? F : M), P = Object.keys(G.SPOT9[op]).filter(p => !used.some(u => u.op === op && u.pl === p) && G.SPOT9[op][p][3].length), pl = pick(P), hq = pick(G.SPOT9[op][pl][3]), time = pick(KIND[k].tm || ['day', 'day', 'dawn', 'dawn', 'night']);
+// 임무마다 전용 맵이 있다. 정규 작전에서 한 번 이기면 모두 열린다
+const MAP = k => 'so_' + k, OPEN = () => Co.S.won.some(id => id !== 'camp');
+const okay = o => o && KIND[o.k] && G.SPOT9[o.op]?.[o.pl]?.[3]?.length && Array.isArray(o.hq) && o.op === MAP(o.k) && T.time[o.time] && T.wx[o.wx];
+const make = k => {
+  const op = MAP(k), pl = pick(Object.keys(G.SPOT9[op])), hq = pick(G.SPOT9[op][pl][3]), time = pick(KIND[k].tm || ['day', 'day', 'dawn', 'dawn', 'night']);
   return { k, op, pl, hq, time, wx: time === 'night' ? pick(['clear', 'clear', 'rain']) : pick(['clear', 'clear', 'fog', 'rain']) };
 };
-const roll = () => { const q = st(); q.L = []; if (!MAPS().length) return; const K = KEYS.slice().sort(() => Math.random() - .5).sort((a, b) => q.last.includes(a) - q.last.includes(b)).slice(0, 3); for (const k of K) q.L.push(make(k, [...q.L, ...(q.old ? [q.old] : [])])); };
+const roll = () => { const q = st(); q.L = []; if (!OPEN()) return; const K = KEYS.slice().sort(() => Math.random() - .5).sort((a, b) => q.last.includes(a) - q.last.includes(b)).slice(0, 3); for (const k of K) q.L.push(make(k)); };
 // 정규 작전에서 진 횟수. 이기면 지운다
 const lost = () => { const S = Co.S; return S.ls && typeof S.ls === 'object' ? S.ls : S.ls = {}; };
 const SO = G.SO = {
   hint: op => SO.open() && !Co.S.won.includes(op) && lost()[op] >= 2,
-  KIND, KEYS, st, open: () => !!Co.S?.given && MAPS().length > 0,
+  KIND, KEYS, st, open: () => !!Co.S?.given && OPEN(),
   list: () => { const q = st(); if (q.L.length !== 3 || !q.L.every(okay)) { roll(); Co.save(); } return q.L; },
   pay: (k, d) => Math.round(KIND[k].pt * Co.MUL[d]),
   // 고를 수 있는 부대: 소총 분대, 시에라, 빅터, 창설한 지원부대
   units: () => { const S = Co.S, L = ['p1', 'p2', 'p3', 'p4', 'rc', 'mt', 'k6', 'k4', 'ap'].filter(u => S.men[u]?.some(Boolean)); if (G.Spec?.own('sf')) L.push('sf'); return L; },
   tag: u => /^p/.test(u) ? Co.S.kit[u] : u,
   // 전장을 부르기 전에 이번 임무를 정한다. map.js, sim.js, side.js가 읽는다
-  set(o, U) { const night = o.time === 'night'; G.SO9 = { ...o, kind: o.k, units: U.slice(), dark: night, nt: NT[o.time + '-' + o.wx] || null, par: KIND[o.k].par, OP: { n: T.k[o.k].n, hq: o.hq, obj: o.pl }, trim: N => { delete N.SP; for (const k of ['CARS', 'TANKS', 'ATGM', 'SNIP', 'BK']) N[k] = []; } }; },
+  set(o, U) { const night = o.time === 'night'; G.SO9 = { ...o, kind: o.k, units: U.slice(), dark: night, nt: NT[o.time + '-' + o.wx] || null, par: KIND[o.k].par, OP: { n: T.k[o.k].n, hq: o.hq, obj: o.pl }, trim: N => { delete N.SP; for (const k of ['CARS', 'TANKS', 'ATGM', 'SNIP']) N[k] = []; } }; },
   used(o, win) { const q = st(); q.last = [o.kind, ...q.last].slice(0, 3); q.old = { op: o.op, pl: o.pl }; if (win) { q.n++; q.by[o.kind] = (q.by[o.kind] || 0) + 1; q.tm[o.time] = (q.tm[o.time] || 0) + 1; } roll(); }
 };
 // ---------- 저장: 전투를 끝내지 않고 나가면 출동한 부대만 후퇴로 처리하고 새 임무를 받는다 ----------

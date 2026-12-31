@@ -70,7 +70,7 @@ S.posts8 = function () {
     A.men = A.men.filter(m => !T.includes(m)); A.n0 = A.men.length; s.men = T; s.n0 = T.length; s.pst = n; s.par8 = A; s.step = { act: 'defend', x: n.x, z: n.z, r: 3, set: 2, done: 1 }; s.hd = Math.atan2(Math.cos(n.a), Math.sin(n.a)); T[0].lead = true; T.forEach((m, i) => { m.s = s; const w = slots(n)[i]; m.x = w[0]; m.z = w[1]; m.goal = m.path = null; m.dir = m.face = s.hd; });
   }
 };
-const gear0 = S.gearUp; S.gearUp = function () { const r = gear0.call(this); this.tiers8(); this.posts8(); return r; };
+const gear0 = S.gearUp; S.gearUp = function () { const r = gear0.call(this); this.tiers8(); this.posts8(); G.bunk18?.(this); return r; };
 const inPost = (s, x, z) => { const n = s.pst; return n && !n.gone && s.step?.act === 'defend' && hyp(x - n.x, z - n.z) < 4 ? n : null; };
 const post0 = S.post; S.post = function (s, x, z, r, init) {
   if (s.side) { const n = inPost(s, x, z); if (!n) return post0.call(this, s, x, z, r, init); s.ax = n.x; s.az = n.z; const Q = slots(n); this.ok(s).forEach((m, i) => { if (!m.task && !m.panic && hyp(m.x - Q[i % 3][0], m.z - Q[i % 3][1]) > 1) this.go(m, Q[i % 3][0], Q[i % 3][1], 2, '초소 배치'); }); return; }

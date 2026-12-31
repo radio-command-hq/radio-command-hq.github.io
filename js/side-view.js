@@ -2,8 +2,8 @@
 (function (G) {
 const Co = G.Co, SO = G.SO, L9 = G.LV9, MR = G.MR9, T = G.TX.so, UN = G.UNIT, $ = i => document.getElementById(i);
 const LK = '<svg class="lk" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 7V5a3 3 0 0 1 6 0v2h1v7H4V7zm1.500 0h3V5a1.500 1.500 0 0 0-3 0z"/></svg>', CK = '<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg>';
-const AT = { town: '읍내', field: '샛말', mount: '221고지', junc: '솔재 나들목', valley: '물안골', pass: '매봉고개', mine: '은봉광산', port: '갈매포', city: '새빛신도시' };
-const where = o => { const a = AT[o.op]; return a === o.pl ? `${a} 일대` : `${a} ${o.pl} 일대`; }, cond = o => `${T.time[o.time]}, ${T.wx[o.wx]}`;
+const AT = { so_patrol: '구름재 목장', so_cmdr: '절골 암자', so_rescue: '물돌이 마을', so_cargo: '층층골 다랑이논', so_post: '곶머리 해안 초소', so_drone: '한들 농공단지', so_comms: '외봉산 중계소', so_ambush: '세갈래 길목' };
+const where = o => `${AT[o.op]} 일대`, cond = o => `${T.time[o.time]}, ${T.wx[o.wx]}`;
 // 부대마다 그 부대 병사의 사진. 소총 분대 넷은 서로 다른 장면이다 (img/unit)
 const uimg = u => `img/${{ p1: 'unit/u1', p2: 'unit/u2', p3: 'unit/u3', p4: 'unit/u4', rc: 'unit/sn', mt: 'unit/mt' }[u] || 'big/' + u}.webp`, rifle = u => /^p/.test(u), nm = u => UN[u] || G.UFULL?.[u] || '', QX = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
 let box = null, diff = 'normal', sel = null, U = [], say = '', X = {}, ed = '';

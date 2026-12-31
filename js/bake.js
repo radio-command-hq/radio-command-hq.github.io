@@ -14,7 +14,7 @@ const read = async op => {
   const pic = async ([o, l], w, h) => { const m = await createImageBitmap(new Blob([new Uint8Array(b, at + N * 10 + o, l)], { type: 'image/webp' })), c = document.createElement('canvas'); c.width = w || m.width; c.height = h || m.height; c.getContext('2d').drawImage(m, 0, 0); m.close(); return c; };
   const [mini, o1] = await Promise.all([pic(J.mini), pic(J.o1)]); return { ...J, tp: await tq, H, SP: U, mini, o1: { c: o1, ...J.oB } };
 };
-// 전장을 고르면 바로 받기 시작하고, 지형을 만들기 전에 다 풀어 둔다. 지원 작전은 본부 자리가 달라 지형이 바뀌므로 쓰지 않는다
+// 전장을 고르면 바로 받기 시작하고, 지형을 만들기 전에 다 풀어 둔다. 지원 작전도 11.18부터 임무마다 본부 자리가 정해진 전용 맵이라 똑같이 쓴다
 B.get = op => Q[op] ||= read(op).catch(e => { console.warn(e.message); return null; });
-B.use = async op => { B.d = null; if (B.rec || G.SO9 || G.noBake) return; const d = await B.get(op); delete Q[op]; if (!G.SO9) B.d = d; };
+B.use = async op => { B.d = null; if (B.rec || G.noBake) return; const d = await B.get(op); delete Q[op]; B.d = d; };
 })(window);

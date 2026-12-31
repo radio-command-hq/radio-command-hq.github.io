@@ -3,7 +3,7 @@
 let hot = 0; const Q = []; G.cool15 = () => hot ? new Promise(r => Q.push(r)) : Promise.resolve(); let go; G.goP15 = new Promise(r => { go = r; });
 G.hot15 = on => { hot = on; if (on) go(); else Q.splice(0).forEach(f => f()); };
 // 전장에서 쓰는 프로그램 파일은 차례를 기다리지 않고 한꺼번에 받아 둔다. 실행 차례는 그대로다
-let did = 0; G.js15 = op => { if (did) return; did = 1; for (const f of G.JS15 || []) { if (op === 'camp' ? /parts3d|town3d/.test(f) : 0 || op !== 'dike' && /bridge(3d)?\.js$/.test(f) && f !== 'text/bridge.js') continue; const l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.fetchPriority = 'high'; l.href = f; document.head.append(l); } };
+let did = 0; G.js15 = op => { if (did) return; did = 1; for (const f of G.JS15 || []) { if (op === 'camp' ? /parts3d|town3d/.test(f) : 0 || op !== 'dike' && /bridge(3d)?\.js$/.test(f) && f !== 'text/bridge.js' || /land18/.test(f) && !op.startsWith('so_')) continue; const l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.fetchPriority = 'high'; l.href = f; document.head.append(l); } };
 // 그림을 화면 줄기 밖에서 미리 풀어 둔다. 보통 그림은 그래픽카드로 올리는 순간에 풀려서 큰 그림 하나에 0.1초씩 화면이 선다
 const bmp0 = G.bmp0 = (u, flip) => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.blob(); }).then(b => createImageBitmap(b, { imageOrientation: flip ? 'flipY' : 'none', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }));
 // 푸는 일은 다른 줄기 둘(worker)에 나눠 맡긴다. 화면 줄기에서 부르면 풀기는 밖에서 해도 뒤집고 옮기는 마무리를 화면 줄기가 해서, 그림 70장에 0.2초가 든다. 안 되면 원래 길로 받는다
