@@ -6,7 +6,7 @@
 #sty .dy{position:absolute;left:5vw;top:7vh;z-index:1;color:#ece7d8;font-size:calc(min(2.6vh,3.4vw)*var(--fs,1))}
 #sty .dy b{display:block;font-size:1.7em;font-weight:700}
 #sty .dy span{color:#b9b3a2}
-#sty .ln{position:absolute;left:50%;bottom:4.5vh;z-index:1;transform:translateX(-50%);text-wrap:balance;width:min(1240px,92vw);margin:0;text-align:center;font-size:calc(min(3.7vh,4.4vw)*var(--fs,1));line-height:1.55;font-weight:500;color:#f1ead8;text-shadow:0 2px 14px #000,0 0 4px #000;opacity:0;transition:opacity .25s;word-break:keep-all}
+#sty .ln{position:absolute;left:50%;bottom:4.5vh;z-index:1;transform:translateX(-50%);text-wrap:balance;width:min(36em,92vw);margin:0;text-align:center;font-size:calc(min(3.7vh,4.4vw)*var(--fs,1));line-height:1.55;font-weight:500;color:#f1ead8;text-shadow:0 2px 14px #000,0 0 4px #000;opacity:0;transition:opacity .25s;word-break:keep-all}
 #sty .ln.on{opacity:1}
 #sty .ln b,#st9 .sub b{display:block;font-size:.66em;font-weight:600;color:#e6b94c;margin-bottom:.2em}
 #sty .ln.mono{color:#d3dbe2}

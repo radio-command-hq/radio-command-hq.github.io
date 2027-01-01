@@ -82,13 +82,13 @@ const S = G.Sim.prototype, ht0 = S.heavyTick; S.heavyTick = function (dt) {
 const HV = G.hvView.prototype, sy0 = HV.sync, A = V(), qa = new T.Quaternion(), qb = new T.Quaternion(), pa = V(), pb = V(), pg = V();
 // 메고 있을 때의 자리: 어깨 높이를 자세와 땅에 맞춘다 [옆, 높이, 앞, 기울기 x, y, z]. 옆은 +가 왼쪽이다
 const CA = { gun: { k6: [-.23, 1.42, -.40, -.05, .03, 0], k4: [-.27, 1.47, -.14, -.05, .03, 0] }, tri: [0, 1.43, -.13, 0, 1.571, 0], can: [.36, .56, .05, 0, 0, 0], brl: [.02, 1.12, -.27, -1.15, .5, 0] }, LO = { gun: [0, .66, .5, 0, 1.571, 0], tri: [0, .6, .5, 0, 1.571, 0], can: [.1, .36, .5, 0, 0, 0], brl: [0, .55, .5, 0, 1.571, 0] };
-const hold = (m, c, p, q) => { const a = m.dir, n = Math.sin(a), k = Math.cos(a), h = c[1] * (m.sz?.[1] || 1) - (m.st === 1 && !m.mv && !m.hv17 ? .4 : 0); p.set(m.x + c[0] * k + c[2] * n, (m.vy ?? M.h(m.x, m.z)) + h, m.z - c[0] * n + c[2] * k); q.setFromEuler(E.set(c[3], a + c[4], c[5])); };
+const hold = (m, c, p, q) => { const a = m.dir, n = Math.sin(a), k = Math.cos(a), h = c[1] * (m.sz?.[1] || 1) - (m.st === 1 && !m.mv && !m.hu17 ? .4 : 0); p.set(m.x + c[0] * k + c[2] * n, (m.vy ?? M.h(m.x, m.z)) + h, m.z - c[0] * n + c[2] * k); q.setFromEuler(E.set(c[3], a + c[4], c[5])); };
 // 접은 삼각대: 다리 셋을 모아 묶은 긴 묶음. 멀리서도 삼각대로 보이게 굵게 만든다
 const fold = k => { const o = new T.Group(), m = std(0x4a5230, .8, .1), d = std(0x1b1c1a, .7, .3), f = k === 'k4' ? 1.3 : 1, C = (x, y, r, l, z, q = m) => { const p = new T.Mesh(new T.CylinderGeometry(r, r * .9, l, 10).rotateX(Math.PI / 2), q); p.position.set(x, y, z); p.castShadow = true; o.add(p); }, B = (w, h, l, x, y, z) => { const p = new T.Mesh(new T.BoxGeometry(w, h, l), d); p.position.set(x, y, z); p.castShadow = true; o.add(p); }; for (const [x, y] of [[-.05, -.02], [.05, -.02], [0, .06]]) { C(x * f, y * f, .024 * f, 1.12, 0); B(.055 * f, .03, .1, x * 1.35 * f, y * 1.3 * f, .58); } C(0, .01, .062 * f, .16, -.56); B(.17 * f, .15 * f, .03, 0, .02, -.1); B(.16 * f, .14 * f, .03, 0, .02, .3); return o; };
 const W = { gun: [.06, .36], tri: [.36, .68], can: [.66, .84], brl: [.76, .97] };
 HV.sync = function (sim) {
   sy0.call(this, sim); for (const s of sim.squads) {
-    const g = s.hw; if (!g || g.k === 'ap') continue; const o = this.o[g.k]; if (!o) continue; if (!o.fd) { o.fd = fold(g.k); this.scene.add(o.fd); } o.fd.visible = false; for (const m of s.men) m.hv17 = null; const L = g.ld, m = g.man; if (!L || !m || g.st === 'set') continue;
+    const g = s.hw; if (!g || g.k === 'ap') continue; const o = this.o[g.k]; if (!o) continue; if (!o.fd) { o.fd = fold(g.k); this.scene.add(o.fd); } o.fd.visible = false; for (const m of s.men) { m.hu17 = m.hv17; m.hv17 = null; } const L = g.ld, m = g.man; if (!L || !m || g.st === 'set') continue;
     const up = g.st === 'pack' ? cl((sim.t - g.t0) / G.hvPk(g), 0, 1) : g.st === 'dep' ? 1 - cl((sim.t - g.t0) / G.hvDep(g), 0, 1) : 1; if (g.st === 'carry' && !(hyp(m.x - g.x, m.z - g.z) < 2.7)) continue;
     // 세워 둔 자리의 값은 원래 함수가 놓은 것을 읽고, 총과 삼각대를 세계 좌표로 바꾼다
     const y = M.h(g.x, g.z), who = { gun: L.gun?.state === 'ok' ? L.gun : m, tri: L.tri, can: L.can, brl: L.brl }; o.g.position.set(0, 0, 0); o.g.rotation.set(0, 0, 0);

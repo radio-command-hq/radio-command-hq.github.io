@@ -4,7 +4,7 @@ const S = G.Sim.prototype, M = G.M, hyp = Math.hypot, near = (a, b) => hyp(a.x -
 // ---------- 시에라 저격: 지금 자리에서 쏠 수 있는 적부터, 없을 때만 옮긴다. 옮기다가 보이면 멈춰서 쏜다 ----------
 // age 표적을 잃은 것으로 보는 시간(초), mv 자리를 옮기는 횟수, r 이름을 말한 표적 둘레
 const N = G.SN19 = { age: 40, mv: 2, r: 42, r1: 42, all: 90 };
-const mine = (s, q) => q?.act === 'snipe' && s.id === 'rc' && !s.side && !M.isC && !q.car, sr = (sim, s) => sim.ok(s).find(m => m.w.g === 'sr' && !m.panic);
+const mine = (s, q) => q?.act === 'snipe' && s.id === 'rc' && !s.side && (!M.isC || M.war27) && !q.car, sr = (sim, s) => sim.ok(s).find(m => m.w.g === 'sr' && !m.panic);
 const los = (g, e, x = g.x, z = g.z) => M.los(x, M.h(x, z) + (x === g.x ? g.up || 0 : 0) + 1.05, z, e.x, Y(e) + Math.max(.8, H1[e.st] * .92), e.z);
 // 저격수가 쏠 수 있는 적: 확인됐고, 사거리 안이고, 가리지 않은 적. 이름을 말했으면 그 둘레만
 S.snNow = function (s, q, g) {
@@ -16,8 +16,8 @@ S.snNow = function (s, q, g) {
 const as0 = S.assign; S.assign = function (s, st, ...a) {
   if (s.id === 'rc' && !s.side && !a[0] && st.some(q => !G.SOFT.has(q.act))) s.wt19 = 0;
   // 아는 적이 없을 때 저격하라고 하면 명령을 버리지 않고, 보이는 대로 쏜다
-  if (s.id === 'rc' && !s.side && !M.isC && !this.learn && !this.over && st.length === 1 && st[0].act === 'snipe' && !st[0].place && !st[0].unit && !st[0].nop && this.ok(s).length) { const c = this.mid(s); if (!this.view.enemies.some(e => !e.gone && this.t - e.lt < 45 && hyp(e.x - c.x, e.y - c.z) < 200)) { s.steps = []; s.step = s.path = null; s.snipe = null; s.roe = 'stealth'; s.found = 0; s.wt19 = this.t + 150; this.scoutOrder(s, st); this.post(s, c.x, c.z, 9); s.hold = 1; this.say(s, ['sn19wt'], 1); this.rec(s, '적용', '확인된 적이 없어 지금 자리에서 살핌. 보이는 대로 저격'); return; } }
-  const any = s.id === 'rc' && !s.side && !M.isC && st.some(q => q.act === 'snipe' && !q.place && !q.unit && !q.nop), r = as0.call(this, s, st, ...a);
+  if (s.id === 'rc' && !s.side && (!M.isC || M.war27) && !this.learn && !this.over && st.length === 1 && st[0].act === 'snipe' && !st[0].place && !st[0].unit && !st[0].nop && this.ok(s).length) { const c = this.mid(s); if (!this.view.enemies.some(e => !e.gone && this.t - e.lt < 45 && hyp(e.x - c.x, e.y - c.z) < 200)) { s.steps = []; s.step = s.path = null; s.snipe = null; s.roe = 'stealth'; s.found = 0; s.wt19 = this.t + 150; this.scoutOrder(s, st); this.post(s, c.x, c.z, 9); s.hold = 1; this.say(s, ['sn19wt'], 1); this.rec(s, '적용', '확인된 적이 없어 지금 자리에서 살핌. 보이는 대로 저격'); return; } }
+  const any = s.id === 'rc' && !s.side && (!M.isC || M.war27) && st.some(q => q.act === 'snipe' && !q.place && !q.unit && !q.nop), r = as0.call(this, s, st, ...a);
   for (const q of [s.step, ...s.steps]) if (q?.act === 'snipe' && !q.i19) { q.i19 = 1; q.any = any ? 1 : 0; const n = /^표적 (\d+)$/.exec(q.name || ''); q.n19 = n && !any ? +n[1] : 0; } return r;
 };
 const fire = (sim, s, q, g, e) => { q.x = e.x; q.z = e.z; q.ph = 2; q.p = [g.x, g.z]; q.t1 = sim.t; q.t0 ??= sim.t; q.k0 ??= g.kills; g.goal = g.path = null; g.hold = Math.max(g.hold || 0, sim.t + 4); s.path = null; s.snipe = { x: e.x, z: e.z, r: N.r1 }; s.thr ||= { x: e.x, z: e.z, t: sim.t }; };
@@ -39,7 +39,7 @@ const br0 = S.brain; S.brain = function (s) {
   if (s.id === 'rc' && !s.side && !this.over && s.wt19 > this.t && !s.step && !s.steps.length) { if (s.fo) s.fo.t = this.t; else this.scoutOrder(s, [{ act: 'snipe' }]); const g = sr(this, s), e = g && this.snNow(s, { any: 1 }, g), v = !e && g && this.view.enemies.find(e => !e.gone && !e.ar && this.t - e.lt < 12 && hyp(e.x - g.x, e.y - g.z) < 200); if (e || v) { s.wt19 = 0; const q = s.step = { act: 'snipe', x: e ? e.x : v.x, z: e ? e.z : v.y, name: '보이는 적', any: 1, i19: 1, n19: 0 }; s.hold = 0; s.path = null; if (e) fire(this, s, q, g, e); } }
   // 저격 자리로 가다가 막혀 서 있으면 지금 자리에서 살핀다
   if (s.id === 'rc' && !s.side && !this.over && s.step?.sub && s.step.act === 'move' && mine(s, s.steps[0])) { const k = s.step, c = this.mid(s); if (!k.w19 || hyp(k.w19.x - c.x, k.w19.z - c.z) > 3) k.w19 = { x: c.x, z: c.z, t: this.t }; else if (this.t - k.w19.t > 12) { const q = s.step = s.steps.shift(), g = sr(this, s); s.path = null; q.mv9 = 9; if (g) stay(this, s, q, g, c); } }
-  if (s.id === 'rc' && !s.side && !this.over && !this.learn && !M.isC && s.step?.sub && s.step.act === 'move' && mine(s, s.steps[0])) { const q = s.steps[0], g = sr(this, s); if (g) { track(this, s, q); const e = this.snNow(s, q, g); if (e) { s.step = s.steps.shift(); s.path = null; for (const m of this.ok(s)) if (m !== g) { m.goal = m.path = null; } if (!q.on) { q.on = 1; this.rec(s, '자체 판단', `이동 중 표적이 보여 멈춰서 저격. 표적까지 ${Math.round(near(e, g))}m`); } fire(this, s, q, g, e); for (const m of this.ok(s)) if (m !== g && !m.task && !m.panic) this.cover(m, g.x, g.z, 9, e, '주변 경계'); } } }
+  if (s.id === 'rc' && !s.side && !this.over && !this.learn && (!M.isC || M.war27) && s.step?.sub && s.step.act === 'move' && mine(s, s.steps[0])) { const q = s.steps[0], g = sr(this, s); if (g) { track(this, s, q); const e = this.snNow(s, q, g); if (e) { s.step = s.steps.shift(); s.path = null; for (const m of this.ok(s)) if (m !== g) { m.goal = m.path = null; } if (!q.on) { q.on = 1; this.rec(s, '자체 판단', `이동 중 표적이 보여 멈춰서 저격. 표적까지 ${Math.round(near(e, g))}m`); } fire(this, s, q, g, e); for (const m of this.ok(s)) if (m !== g && !m.task && !m.panic) this.cover(m, g.x, g.z, 9, e, '주변 경계'); } } }
   return br0.call(this, s);
 };
 })(window);

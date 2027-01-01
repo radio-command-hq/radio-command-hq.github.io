@@ -46,7 +46,7 @@ Y.lines = id => {
 // ---------- 작전 사이 장면 ----------
 // 화면은 js/brief.js가 그린다. 문장마다 그 말의 내용이 나온다
 let jsB = null; const loadB = () => jsB ??= new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'js/brief.js'; e.onload = ok; e.onerror = () => { jsB = null; no(Error('brief.js')); }; document.head.append(e); });
-Y.two = x => { const Q = x.split(/(?<=[.!?])\s+/); if (x.length < 28 || Q.length < 2) return esc(x); let b = 1, d = 1e9; for (let i = 1; i < Q.length; i++) { const e = Math.abs(Q.slice(0, i).join(' ').length - Q.slice(i).join(' ').length); if (e < d) { d = e; b = i; } } return esc(Q.slice(0, b).join(' ')) + '<br>' + esc(Q.slice(b).join(' ')); };
+Y.two = x => G.two27(x);
 const away = () => document.hidden || document.body.classList.contains('away'); let onX = null;
 addEventListener('keydown', e => { if (!onX || e.key === 'Tab' || e.key === 'F11') return; e.stopImmediatePropagation(); if (e.key === 'Escape') { e.preventDefault(); onX('skip'); } else if (e.key === 'Enter' || e.code === 'Space') { e.preventDefault(); if (!e.repeat) onX(document.activeElement?.id === 'styx' ? 'skip' : 'next'); } }, true);
 Y.keys = f => onX = f;

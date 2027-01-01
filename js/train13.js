@@ -7,14 +7,13 @@ G.Tutor = class extends T0 {
     super(u); const s = u.sim, L = this.L, O = s.T.objective, F = f => L.findIndex(f), sm = L[F(q => q.say === 's8s')], cv = L[F(q => q.say === 's8c')], cap = L[F(q => q.k === 'cap')];
     if (!sm || !cv || !cap) return console.warn('train13: 단계 없음');
     this.g13 = null; const in0 = sm.in;
-    sm.in = () => { in0(); this.gun9(); this.g13 = null; this.cv = 0; this.lull(); const r = s.byId.rc, D = M.places.find(p => p.name === '아군 참호'), c = s.mid(r); if (s.ok(r).length && hyp(c.x - D.x, c.z - D.y) > 22) { r.roe = 'free'; r.steps = [{ act: 'move', x: D.x - 7, z: D.y, sub: 1 }]; r.step = r.path = null; } };
+    sm.in = () => { in0(); this.g13 = null; this.cv = 0; this.lull(); };
     const go = { S: 8, now: 1, say: 's9', h: X.h, t: X.t, cmd: '알파 마을 공격', who: 'p1', acts: ['attack', 'move', 'clear'], at: () => { const p = u.proj(O.x, M.h(O.x, O.y) + 6, O.y); return p && { left: p[0] - 26, top: p[1] - 26, right: p[0] + 26, bottom: p[1] + 26, width: 52, height: 52, w: 1 }; },
-      in: () => { const c = s.mid(s.byId.p1); R9(u.rig, c, O); }, ok: () => this.toO() && !!this.start(), why: o => o.g.some(g => g.ids.includes('p1')) ? X.why : '' };
+      in: () => { const c = s.mid(s.byId.p1); G.look27([[c.x, c.z], [O.x, O.y]]); }, ok: () => this.toO() && !!this.start(), why: o => o.g.some(g => g.ids.includes('p1')) ? X.why : '' };
     cv.skip = () => this.g13 && [s.byId.p2.step, ...s.byId.p2.steps].some(k => k && (k.cov || k.act === 'cover')); Object.assign(cap, { say: '', cmd: '', in: () => { this.start(); }, at: null, h: X.cap });
-    // 박격포는 표적과 함께 보이도록 가까운 자리에 미리 놓는다
-    const mo = L[F(q => q.say === 's4m')], in1 = mo?.in, PR = M.places.find(p => p.name === '포격장'); const gun9 = (at, T) => { const [x, z] = M.nearWalk(...at), q = s.byId.mt; if (hyp(s.gun.x - x, s.gun.z - z) < 12 || !s.ok(q).length) return; q.step = q.path = null; q.steps = []; q.mq = []; Object.assign(s.gun, { x, z, dir: Math.atan2(T.x - x, T.y - z), st: 'set' }); q.men.forEach((m, i) => { if (m.state !== 'ok') return; [m.x, m.z] = s.crew(i); m.dir = s.gun.dir; m.goal = m.path = m.task = null; }); const c = s.mid(q); q.ax = c.x; q.az = c.z; }; if (mo) mo.in = () => { if (hyp(s.gun.x - PR.x, s.gun.z - PR.y) > 80) gun9(X.gun, PR); in1(); }; this.gun9 = () => gun9(X.gun2, O);
+    const tu = this;
     // 브라보에게 엄호를 맡기는 법을 배우는 동안에는 다른 건의가 끼어들지 않는다. 건의는 찰리가 강가에 닿으면 따로 배운다
-    const of0 = s.offer; s.offer = function (...a) { if (tu.end || tu.g8d) return of0.apply(this, a); }; const tu = this;
+    const of0 = s.offer; s.offer = function (...a) { if (tu.end || tu.g8d) return of0.apply(this, a); };
     const i = L.indexOf(sm); L.splice(L.indexOf(cv), 1); L.splice(i + 1, 0, go, cv);
     u.cmap.pad = () => this.end || $('tut').classList.contains('hide') && !this.on ? 0 : $('tut').offsetWidth * G.UZ + 14;
   }
@@ -36,7 +35,7 @@ G.Tutor = class extends T0 {
     const g = this.g13, s = this.u.sim, O = s.T.objective, t = s.t; if (!g || s.over) return; const A = s.ok(s.byId.p1), near = r => A.filter(m => hyp(m.x - O.x, m.z - O.y) < r).length;
     // 알파가 들어갈 때까지 연막이 걷히지 않게 한다
     if (!g.in) for (const q of M.smokes) if (hyp(q.x - O.x, q.z - O.y) < 75) q.end = Math.max(q.end, t + 12);
-    if (!g.up && (near(EDGE) > 1 || t - g.t > 60)) { g.up = t; this.rise(); const q = s.byId.rc; if (s.ok(q).length) { q.roe = 'free'; s.assign(q, [{ act: 'snipe', place: { x: O.x, y: O.y, r: O.r, name: O.name } }], 0, true); s.rec(q, '자체 판단', X.rr); } }
+    if (!g.up && (near(EDGE) > 1 || t - g.t > 60)) { g.up = t; this.rise(); } // 시에라는 명령을 받아야만 쏜다
     if (!g.mq && near(50)) { g.mq = 1; const q = s.byId.mt; q.mq = (q.mq || []).filter(k => k.act !== 'fire'); } // 알파가 가까워지면 고폭탄은 쏘지 않는다
     if (near(34) > 2) g.in ||= t;
     // 알파가 마을을 장악하면 지원하던 찰리도 들어간다
@@ -47,15 +46,7 @@ G.Tutor = class extends T0 {
   jump(k) { this.g13 = this.h13 = null; this.v13 = 0; this.cv = 0; super.jump(k); }
   last9() { }
   // 쏘는 부대와 표적을 양쪽 창 사이의 빈 가운데에 함께 담는다. 부대 뒤쪽에서 표적을 바라본다
-  fit9(P, a, o = {}) {
-    const R = this.u.rig, cam = G.cam, W = innerWidth, H = innerHeight, box = i => { const b = $(i)?.getBoundingClientRect(); return b && b.width ? b : null; }, l0 = Math.max(12, ...['squads', 'tkb'].map(i => box(i)?.right || 0)) + 12, l = l0 + (this.pos ? 12 : $('tut').offsetWidth * G.UZ + 20), r = Math.min(W - 12, ...['mapw', 'logw'].map(i => box(i)?.left || W)) - 24, x0 = l / W * 2 - 1, x1 = r / W * 2 - 1, y1 = 1 - 2 * 96 / H, y0 = -1 + 2 * 150 / H, tn = Math.tan((R.f0 || cam.fov) * Math.PI / 360), as = W / H, Q = P.flatMap(([x, z, w = 3]) => [[x - w, z, 0], [x + w, z, 0], [x, z - w, 0], [x, z + w, 0], [x, z, 3]]).map(([x, z, h]) => [x, M.h(x, z) + h, z]);
-    let b = null, bc = 1e9; const A = P[0], B = P[P.length - 1]; for (const dy of [.3, -.3, .6, -.6, 0, .95, -.95]) for (const p of [.42, .52, .64, .78]) for (const k of [.35, .45, .55, .65]) for (let d = 30; d <= 150; d += 5) {
-      const yaw = a + dy, x = A[0] + (B[0] - A[0]) * k, z = A[1] + (B[1] - A[1]) * k, sy = Math.sin(yaw), cy = Math.cos(yaw), cp = Math.cos(p), sp = Math.sin(p), ty = M.h(x, z) + 1, C = [x + sy * cp * d, ty + sp * d, z + cy * cp * d]; if (C[1] < M.h(C[0], C[2]) + 3) continue;
-      if (!Q.every(q => { const vx = q[0] - C[0], vy = q[1] - C[1], vz = q[2] - C[2], f = -vx * sy * cp - vy * sp - vz * cy * cp, X1 = (vx * cy - vz * sy) / (f * tn * as), Y1 = (-vx * sy * sp + vy * cp - vz * cy * sp) / (f * tn); return f > 2 && X1 > x0 && X1 < x1 && Y1 > y0 && Y1 < y1; })) continue;
-      const see = P.reduce((n, q) => n + (M.los(C[0], C[1], C[2], q[0], M.h(q[0], q[1]) + 1.4, q[1]) >= 0 ? 0 : 1), 0), tr = (M.trees || []).filter(e => { const L = hyp(B[0] - C[0], B[1] - C[2]), f = ((e.x - C[0]) * (B[0] - C[0]) + (e.z - C[2]) * (B[1] - C[2])) / L / L; if (f < .05 || f > .97) return false; const h = C[1] + (M.h(B[0], B[1]) + 1.5 - C[1]) * f; return hyp(C[0] + (B[0] - C[0]) * f - e.x, C[2] + (B[1] - C[2]) * f - e.z) < 3 && h < M.h(e.x, e.z) + 8 * (e.s || 1); }).length, c = d + tr * 22 + see * 45 + Math.abs(dy) * 12 + (p - .42) * 14; if (c < bc) { bc = c; b = { x, z, d, p, y: yaw }; } break;
-    }
-    if (!b) return false; const w = v => Math.atan2(Math.sin(v), Math.cos(v)); b.y = R.yaw + w(b.y - R.yaw); R.seq([{ ...b, T: o.T || 1.1, hold: .1 }]); this.fit = b; this.park = [this.on, l0]; this.place(true); return true;
-  }
+  fit9(P) { G.look27(P); return true; }
   // 전술지도에서는 창을 지도 왼쪽 빈자리에 두고, 지도는 그 오른쪽에 넓게 놓는다. 들린 말 창은 가리지 않는다
   place(first) {
     const T = $('tut'), Z = G.UZ || 1; if (this.on?.map && this.u.big()) { const b = $('bwrap').getBoundingClientRect(); if (first || !this.m13) { this.m13 = 1; this.put([b.left + 6, b.top + 6]); } return; }
@@ -69,5 +60,4 @@ G.Tutor = class extends T0 {
   }
   off() { super.off(); document.body.classList.remove('sp13'); }
 };
-const R9 = (R, c, O) => R.fly(c.x + (O.x - c.x) * .42, c.z + (O.y - c.z) * .42, Math.max(92, hyp(O.x - c.x, O.y - c.z) * 1.05), .55, Math.atan2(c.x - O.x, c.z - O.y));
 })(window);

@@ -61,7 +61,7 @@ const rc0 = S.rec; S.rec = function (s, k, x, ...a) { if (s && !s.side && k === 
 const bf0 = S.brief; S.brief = function (...a) { const L = this.au22 || [], T = t => `${String(t / 60 | 0).padStart(2, '0')}:${String(t % 60 | 0).padStart(2, '0')}`; return bf0.apply(this, a) + '\n\n[스스로 쓴 특수무기]\n' + (L.length ? L.slice(0, 20).map(([t, n, x]) => `${T(t)} ${n} ${x}`).join('\n') : '없음'); };
 // ---------- 시에라: 쏠 자리는 가까운 곳에서만 찾고, 없으면 그 자리에서 까닭을 보고한다 ----------
 const am0 = S.aimed; S.aimed = function (s, q, l, c) {
-  if (q.act === 'snipe' && s.id === 'rc' && !s.side && !M.isC && !q.car && q.ph === undefined && !(q.mv9 >= 2)) { const g = l.find(m => m.w.g === 'sr'); if (g) { const e = this.snNow?.(s, q, g); if (!e && hyp(q.x - g.x, q.z - g.z) <= g.w.rg - 8) { q.an22 ||= [c.x, c.z]; if (!(q.sp22 = this.snSpot(s, q, g, c))) q.mv9 = 9; } } }
+  if (q.act === 'snipe' && s.id === 'rc' && !s.side && (!M.isC || M.war27) && !q.car && q.ph === undefined && !(q.mv9 >= 2)) { const g = l.find(m => m.w.g === 'sr'); if (g) { const e = this.snNow?.(s, q, g); if (!e && hyp(q.x - g.x, q.z - g.z) <= g.w.rg - 8) { q.an22 ||= [c.x, c.z]; if (!(q.sp22 = this.snSpot(s, q, g, c))) q.mv9 = 9; } } }
   return am0.call(this, s, q, l, c);
 };
 // 이동을 명령받은 곳으로 간다. 오래전에 본 적 때문에 말없이 다른 자리로 바꾸지 않고, 지금 적이 있어 못 가면 까닭을 말한다

@@ -1,9 +1,9 @@
 // 훈련: 무전기 작동 테스트로 시작해 점령까지 한 번에 이어진다(11.22에서 기본과 심화를 다시 하나로 합쳤다). train141.js 뒤에 덧붙는다
 (function (G) {
 const M = G.M, $ = i => document.getElementById(i), T0 = G.Tutor, X = G.TX.rt20, D = G.TX.dr20, nm = s => String(s || '').replace(/[^가-힣a-z0-9]/gi, ''), esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
-const STG = { '-1': '무전기', 0: '점검', 1: '이동', 2: '지도', 3: '사격', 4: '정찰', 5: '집결', 6: '보급', 7: '포격', 8: '점령' };
+const STG = { '-1': '무전기', 0: '점검', 1: '이동', 2: '지도', 3: '사격', 4: '집결', 5: '보급', 6: '정찰', 7: '포격', 8: '점령' };
 // 지도와 배속처럼 꼭 필요하지 않은 것(DROP)은 조작법 페이지에 적는다. 마이크 연습은 무전기 작동 테스트가 대신한다
-const DROP = ['s2v', 's1', 's2b', 's2d', 's2c', 's3', 's3c', 's3d', 's3b', 's3e', 's4g'];
+const DROP = ['s2v', 's1', 's2b', 's2d', 's2c', 's3', 's3c', 's3d', 's3b', 's3e', 's4g', 's5c'];
 { const e = document.createElement('style'); e.textContent = `
 #tut .rt{display:grid;gap:6px;margin-top:6px}
 #tut .rt b.q{font-size:calc(22px*var(--fs));line-height:1.25;color:#ffe3a0;letter-spacing:.02em}
@@ -16,11 +16,9 @@ G.Tutor = class extends T0 {
   constructor(u) {
     super(u); const s = u.sim, tu = this, F = k => this.L.find(q => q.say === k); this.R20 = { i: 0, tr: 0, r: [], msg: '', c: '', t: 0 };
     {
-      this.L = this.L.filter(q => !DROP.includes(q.say) && !q.mic9 && q.k !== 'units'); { const s2 = F('s2'), sp = F('s2p'), sw = F('s2w'), N = X.L.length, S = [s2, sp, sw].filter(Boolean); this.L = [this.test20(0, 3), ...S, this.test20(3, N), ...this.L.filter(q => !S.includes(q))]; } // 첫 명령으로 부대를 먼저 움직여 보고, 걸어가는 동안 나머지 말을 부른다
+      this.L = this.L.filter(q => !DROP.includes(q.say) && !q.mic9 && q.k !== 'units'); { const s2 = F('s2'), sp = F('s2p'), sw = F('s2w'), S = [s2, sp, sw].filter(Boolean); this.L = [this.test20(0, X.L.length), ...S, ...this.L.filter(q => !S.includes(q))]; } // 세 마디만 확인하고 바로 명령으로 들어간다. 나머지 발음은 훈련 명령을 하며 익힌다
 
       const c = F('s2'); if (c) { c.t = D.firstT; delete c.skip; }
-      // 앞 단계를 건너뛰었어도, 연막을 치기 전에는 세 분대가 참호 가까이에 있게 한다
-      const sm = F('s8s'), i0 = sm?.in, den = M.places.find(p => p.name === '아군 참호'); if (sm && den) sm.in = () => { ['p1', 'p2', 'p3'].forEach((id, n) => { const q = s.byId[id], c = s.mid(q); if (Math.hypot(c.x - den.x, c.z - den.y) < 30) return; q.steps = []; q.step = q.path = q.supp = null; q.roe = 'free'; s.ok(q).forEach((m, i) => { const w = M.nearWalk(den.x + (n - 1) * 9 + i % 3 * 2.2, den.y + (i / 3 | 0) * 2.2); m.x = w[0]; m.z = w[1]; m.goal = m.path = m.task = null; }); const k = s.mid(q); q.ax = k.x; q.az = k.z; }); i0(); };
       const sd = s.send; s.send = function (t, via, h) { if (tu.end) return sd.call(this, t, via, h); if (tu.on?.k === 'rt20') { this.log('CO', '중대장', t); return tu.in20(t, h?.raw || ''); } if (tu.dup22(t)) return tu.say22(D.dup); const n = this.hist.length, r = sd.call(this, t, via, h); tu.got22(t, this.hist.length > n ? this.hist[this.hist.length - 1] : null); return r; };
       // 받은 명령은 부대가 움직이기 시작할 때까지 "명령을 받았습니다"로 알린다
       for (const q of this.L) if (q.ok && q.k !== 'rt20') { const b0 = q.busy; q.busy = () => b0?.call(q) || (this.on22() ? D.got : ''); }
@@ -41,14 +39,14 @@ G.Tutor = class extends T0 {
   // ---------- 무전기 작동 테스트: 명령 열 개를 한 번씩 부르면 부대가 대답한다. 명령으로 실행하지는 않는다 ----------
   test20(a, b) { const tu = this, R = () => tu.R20; return { S: a ? 1 : -1, k: 'rt20', say: a ? undefined : 'rt0', h: X.h, mic9: 1, chip: [], t: () => tu.html20(), in: () => { Object.assign(R(), { i: a, end: b, tr: 0, r: R().r.slice(0, a), msg: '', c: '', t: 0, fin: 0, go: 0, lk: 0 }); while (R().r.length < a) R().r.push(0); tu.look20(); }, skp: () => { tu.R20.i = 99; tu.u.sim.skp.delete(tu.i); if (!a) { tu.L = tu.L.filter((q, i) => q.k !== 'rt20' || i === tu.i); tu.N20 = tu.L.filter(q => q.say !== 's8c').length; } tu.ser20('rtX'); }, run: () => tu.run20(), ok: () => R().fin && this.u.sim.vc - R().fin > 1.5 && !this.talk() }; }
   ser20(k) { const s = this.u.sim; s.hq(G.SER[k], { name: '행정보급관', vo: 'ser' }); this.tell?.(); }
-  html20() { const R = this.R20, L = X.L, q = R.i < R.end ? L[R.i] : null, n = R.r.filter(x => x).length; return `${q ? R.end < L.length || R.i > 3 ? X.d : X.d2 : ''}<div class="rt">${q ? `<b class="q">${q[0]}</b>` : `<b class="q">${R.end < L.length ? X.got : X.end(n)}</b>`}<div class="sg"><span>${X.sig}</span>${L.map((_, i) => `<i class="${i < R.r.length ? R.r[i] ? 'a' : 'b' : ''}"></i>`).join('')}<span>${R.r.length}/${L.length}</span></div><p class="${R.c}" role="status">${esc(R.msg)}</p></div>`; }
+  html20() { const R = this.R20, L = X.L, q = R.i < R.end ? L[R.i] : null, n = R.r.filter(x => x).length; return `${q ? X.d : ''}<div class="rt">${q ? `<b class="q">${q[0]}</b>` : `<b class="q">${R.end < L.length ? X.got : X.end(n)}</b>`}<div class="sg"><span>${X.sig}</span>${L.map((_, i) => `<i class="${i < R.r.length ? R.r[i] ? 'a' : 'b' : ''}"></i>`).join('')}<span>${R.r.length}/${L.length}</span></div><p class="${R.c}" role="status">${esc(R.msg)}</p></div>`; }
   draw20() { const e = document.querySelector('#tut .tx'); if (e && this.on?.k === 'rt20') { e.innerHTML = this.html20(); this.xy = null; this.place(true); } }
-  look20() { const s = this.u.sim, q = X.L[this.R20.i]; if (!q) return; const id = q[1], L = s.ok(s.byId[id]), c = s.mid(s.byId[id]); if (!L.length) return; let a = 0, b = 0; for (const m of L) { a += Math.sin(m.dir); b += Math.cos(m.dir); } const all = /^전/.test(q[0]); this.u.rig.fly(c.x, c.z, all ? 60 : id === 'mt' || id === 'rc' ? 18 : 25, .32, Math.atan2(a, b)); }
+  look20() { const s = this.u.sim, q = X.L[this.R20.i]; if (!q) return; const id = q[1], L = s.ok(s.byId[id]), c = s.mid(s.byId[id]); if (!L.length) return; G.look27([[c.x, c.z]]); }
   // 마이크 준비 상태를 알리고, 대답이 끝나면 다음 말로 넘어간다
   run20() {
     const R = this.R20, V = G.Asr, st = V?.st; if (R.i >= R.end) return; if (!R.lk) { R.lk = 1; setTimeout(() => { if (this.on?.k === 'rt20' && !R.r.length) this.look20(); }, 700); }
     if (!R.r.length && !R.tr) { const m = st === 'load' ? X.wait(V.text) : st === 'fail' ? X.fail : ''; if (m !== R.msg && (m || R.w)) { R.w = m; R.msg = m; R.c = st === 'fail' ? 'no' : ''; this.draw20(); } }
-    if (R.go && performance.now() > R.go) { R.go = 0; R.i++; R.tr = 0; R.msg = R.c = ''; if (R.i >= R.end) { const n = R.r.filter(x => x).length; R.fin = this.u.sim.vc; if (R.end === X.L.length) this.ser20(n > 5 ? 'rtA' : 'rtB'); } else { if (R.i === 5) this.ser20('rt5'); this.look20(); } this.draw20(); }
+    if (R.go && performance.now() > R.go) { R.go = 0; R.i++; R.tr = 0; R.msg = R.c = ''; if (R.i >= R.end) { const n = R.r.filter(x => x).length; R.fin = this.u.sim.vc; if (R.end === X.L.length) this.ser20(n > 1 ? 'rtA' : 'rtB'); } else this.look20(); this.draw20(); }
   }
   // 들린 말이 지금 부를 말과 맞는지 본다. 두 번 어긋나면 그 발음을 배우고 넘어간다
   in20(t, raw) {
@@ -62,7 +60,7 @@ G.Tutor = class extends T0 {
   tick(now) {
     super.tick(now); document.body.classList.toggle('rt26', !this.end && this.on?.k === 'rt20'); if (this.end) return; const T = $('tut'), q = this.on, nav = T.querySelector('nav'), h = T.querySelector('h3'); if (!q || !nav || !h) return;
     if (!nav.dataset.d20) { nav.dataset.d20 = 1; const S = [...new Set(this.L.map(q => q.S))]; nav.innerHTML = S.map(k => `<button data-st="${k}" class="${k === q.S ? 'on' : k < q.S ? 'ov' : ''}" aria-label="${STG[k]}부터 하기">${STG[k]}</button>`).join(''); }
-    const L = this.L.filter(o => o.say !== 's8c' || o === q), n = `${Math.min(this.N20, L.indexOf(q) + 1)}/${this.N20}`; if (h.dataset.n !== n) h.dataset.n = n;
+    const L = this.L, n = `${Math.min(this.N20, L.indexOf(q) + 1)}/${this.N20}`; if (h.dataset.n !== n) h.dataset.n = n;
   }
 };
 // ---------- 마이크로 잘 못 들었어도 테스트에서는 들린 말을 그대로 보여 준다 ----------

@@ -155,7 +155,7 @@ body.map #bigm{padding-right:calc(var(--lw,min(270px,calc(24*var(--vw)))) + 26px
 #spot{position:fixed;z-index:50;pointer-events:none;border:2px solid #ffcf3a;border-radius:4px;box-shadow:0 0 14px rgba(255,207,58,.55)}
 #intro{position:fixed;inset:0;z-index:90;background:#080907;transition:opacity .6s}#intro.out{opacity:0}
 #introc{position:absolute;inset:0;width:100%;height:100%}
-#introt{position:absolute;left:50%;bottom:13vh;transform:translateX(-50%);width:min(900px,88vw);margin:0;text-align:center;font-size:min(30px,4.6vw);line-height:1.55;font-weight:500;color:#f1ead8;text-shadow:0 2px 14px #000,0 0 4px #000;opacity:0;transition:opacity .45s;word-break:keep-all}
+#introt{position:absolute;left:50%;bottom:13vh;transform:translateX(-50%);text-wrap:balance;width:min(36em,92vw);margin:0;text-align:center;font-size:min(30px,4.6vw);line-height:1.55;font-weight:500;color:#f1ead8;text-shadow:0 2px 14px #000,0 0 4px #000;opacity:0;transition:opacity .45s;word-break:keep-all}
 #introt.on{opacity:1}#introt.cm{bottom:auto;top:38vh}#introt b{display:block;font-size:16px;color:var(--gold);margin-bottom:8px}
 #introx{position:absolute;right:22px;top:18px;background:rgba(10,10,8,.5);border:1px solid var(--ln);color:var(--dim);padding:7px 16px}
 #intron{position:absolute;left:50%;top:11vh;transform:translateX(-50%);width:min(900px,90vw);display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:7px 26px;opacity:0;transition:opacity .8s;font-size:15px;color:#d9d1ba}
@@ -272,6 +272,9 @@ html.hold :is(#top,#squads,#ptag,#ab,#cap,#fails,aside:has(#mapw)){translate:0 c
 body:has(#tut:not(.hide)) #ab.foe,body:has(#capt:not(.hide)) #ab.foe{top:44%}
 
 #asr{position:absolute;right:18px;bottom:12px;margin:0;width:230px;font-size:13px;text-align:right;color:rgba(226,218,196,.78);zoom:var(--uz)}#asr i{display:block;height:3px;margin-top:6px;background:rgba(226,218,196,.2)}#asr b{display:block;height:3px;width:0;background:var(--gold)}#asr:is(.off,.fail,.ready) i{display:none}#asr.off{display:none}
+/* 음성 명령을 쓸 수 없을 때: 까닭과 할 일을 읽기 좋게 */
+#asr.fail{width:auto;max-width:560px;padding:12px 16px;text-align:left;font-size:14px;line-height:1.55;word-break:keep-all;white-space:pre-line;color:#efe7d2;background:rgba(14,15,11,.88);border-left:4px solid #e2654f}
+#micx.bad b{white-space:pre-line;word-break:keep-all}
 body.mic #micb.wait{color:#a39c88}#micx.on.on::after{content:'';position:absolute;left:0;bottom:0;height:3px;width:calc(var(--lv,0)*100%);background:#7fc35a;transition:width .08s linear}#micx.on.open::after,#micx.on.fin::after{display:none}
 
 /* 10.7 */
@@ -412,7 +415,7 @@ body.sup8 #sup{z-index:70;outline:3px solid var(--gold);outline-offset:4px;box-s
 /* >>> 훈련 11.13 */
 #ptr svg{width:78px;height:98px;animation:pt13 .5s infinite alternate ease-in-out}#ptr{filter:drop-shadow(0 0 3px #1d1808) drop-shadow(0 0 16px rgba(255,190,30,.85))}@keyframes pt13{from{transform:translateY(-16px)}to{transform:translateY(6px)}}
 #spot{border:4px solid #ffcf3a;box-shadow:0 0 0 300vmax rgba(5,6,4,.25),0 0 22px 4px rgba(255,207,58,.8);animation:sp13 .5s infinite alternate ease-in-out}@keyframes sp13{to{border-color:rgba(255,207,58,.15)}}
-body.over13::after{content:'화면을 누르면 결과로 넘어갑니다';position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;padding:7px 16px;background:rgba(14,15,11,.86);color:#e9e2cd;font-size:15px;pointer-events:none}
+body.over13 :is(#radio,#chips){visibility:hidden}body.over13::after{content:'화면을 누르면 결과로 넘어갑니다';position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;padding:7px 16px;background:rgba(14,15,11,.86);color:#e9e2cd;font-size:15px;pointer-events:none}
 @media(prefers-reduced-motion:reduce){#ptr svg,#spot{animation:none}}
 /* <<< 훈련 11.13 */
 /* 11.17 지원 작전 띠: 지금 할 일과 다음 순서 */
