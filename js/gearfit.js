@@ -1,7 +1,7 @@
 // 새 장비 모형(model/gear)을 게임에 끼운다. 묶음이 없으면 예전 도형을 그대로 쓴다
 (function (G) {
 const F = G.GearFit = {}, Gear = G.Gear, low = () => G.lite || G.lowGpu, H = Math.PI / 2;
-const KEY = [{ rifle: 'k2c1', k2: 'k2', k3: 'k3', gl: 'gl', mg: 'k15', sr: 'k14', am: 'am', tube: 'pzf' }, { rifle: 'mosin', smg: 'ppsh', mg: 'dp28', sr: 'mosin', tube: 'rpg' }, { rifle: 't88', mg: 't73', sr: 'svd', tube: 'rpg' }];
+const KEY = [{ rifle: 'k2c1', k2: 'k2', k3: 'k3', gl: 'gl', mg: 'k15', sr: 'k14', am: 'am', tube: 'pzf', mosin: 'mosin', ppsh: 'ppsh', dp28: 'dp28', t88: 't88', t73: 't73', rpg: 'rpg' /* 11.29 노획한 적 무기 */ }, { rifle: 'mosin', smg: 'ppsh', mg: 'dp28', sr: 'mosin', tube: 'rpg' }, { rifle: 't88', mg: 't73', sr: 'svd', tube: 'rpg' }];
 const MZ = { k2c1: 'k2c1', k2r: 'k2', k2: 'gl', k3: 'k3', k15: 'k15', k14: 'k14', am: 'am', mosin: 'mosin', ppsh: 'ppsh', dp28: 'dp28', t88: 't88', t73: 't73' };
 F.base = ['g1', 'g2', 'h1', 'e1', 'd1', 's1', 'n1', 'n3', 'v1', 'v2', 'v4', 'o1', 'o2'];
 // 새 전장(전차, 미사일)과 특수부대(K2 전차, 헬기, 방어총, 땅굴)가 있을 때만 더 읽는 묶음

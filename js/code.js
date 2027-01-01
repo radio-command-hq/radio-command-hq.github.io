@@ -52,7 +52,7 @@ C.view = (el, st) => {
   const row = (e, i) => `<li><q>${esc(e.h)}</q><i>→</i><b>${esc(e.a ? act(e.a)[1] : e.t)}</b>${num(e.n) > 1 ? `<em>${T.times(num(e.n))}</em>` : ''}${S.dx === i ? `<small>${T.delQ}</small><button data-cz="${i}" class="rd">${T.del}</button><button data-cw>${T.no9}</button>` : `<small></small><button data-cx="${i}">${T.del}</button>`}</li>`;
   // 뜻을 정하지 않은 말: 짐작이 있으면 바로 맞다고 하거나, 뜻을 고르거나, 지운다
   const rowP = (e, i) => `<li class="${S.from === e.h ? 'on' : ''}"><q>${esc(e.h)}</q><em>${T.why[e.w]}${num(e.n) > 1 ? ', ' + T.times(num(e.n)) : ''}</em><small></small>${e.t && !C.vague(e.h, e.t) ? `<button data-py="${i}">${T.is(esc(e.t))}</button>` : ''}<button data-pp="${i}">${T.set}</button><button data-px="${i}">${T.del}</button></li>`;
-  const pick = () => { const w = nm(S.h); return A().map(a => [a, w.length > 1 ? (a[3].test(S.h) ? 0 : Math.min(...[a[1], ...a[4].split(', ')].map(q => G.soundLike(w, nm(q))))) : 1]).sort((p, q) => p[1] - q[1]).map(q => q[0]); };
+  const pick = () => { const w = nm(S.h); return A().filter(a => a[0] !== 'th' || !G.Co?.lock28?.('th')).map(a => [a, w.length > 1 ? (a[3].test(S.h) ? 0 : Math.min(...[a[1], ...a[4].split(', ')].map(q => G.soundLike(w, nm(q))))) : 1]).sort((p, q) => p[1] - q[1]).map(q => q[0]); };
   const put = t => { S.h = core(t).slice(0, 30); S.bad = S.h || !String(t).trim() ? 0 : 1; S.vt = S.bad ? T.e.sh : ''; };
   const draw = () => {
     const sc = [...el.querySelectorAll('.cmy ul')].map(u => u.scrollTop), pn = !!el.querySelector('.pnd');

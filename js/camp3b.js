@@ -101,7 +101,7 @@ C.build = function (u, { rec, white }) {
   }
   // 실내: 막힌 자리에 관물대, 책상, 철제 선반
   function furnish(b, s, L) {
-    for (const p of b.props) { const m = mat4(p.x, b.y + .06, p.z, p.r), q = (x, y, z) => m.clone().multiply(tr(x, y, z)), n = ho(p.x, p.z), gr = K(.32, .36, .34); cur.t = 1e3; cur.w = .5;
+    if (!b.r29c) for (const p of b.props) { const m = mat4(p.x, b.y + .06, p.z, p.r), q = (x, y, z) => m.clone().multiply(tr(x, y, z)), n = ho(p.x, p.z), gr = K(.32, .36, .34); cur.t = 1e3; cur.w = .5;
       if (s.k === 'store') { for (const x of [-.72, 0, .72]) for (const z of [-.24, .24]) box('cMetal', q(x, .95, z), .04, 1.9, .04, gr); for (const y of [.12, .75, 1.38]) { box('cMetal', q(0, y, 0), 1.5, .035, .52, gr); for (const x of [-.45, .05, .5]) if (ho(x + p.x, y) < .75) box('cWood', q(x, y + .17, 0), .38, .3, .38, K(.55 + ho(y, x) * .5, .7, .45)); } }
       else if (s.k === 'vil') { if (n < .5) { box('cWood', q(0, .74, 0), 1.5, .05, .75, K(1.3, 1.1, .85)); for (const x of [-.66, .66]) for (const z of [-.3, .3]) box('cWood', q(x, .36, z), .07, .72, .07, K(1, .85, .7)); } else for (const [x, y, z, r] of [[-.35, .25, 0, .05], [.35, .25, 0, -.08], [-.02, .72, 0, .2]]) { box('cWood', q(x, y, z).multiply(mat4(0, 0, 0, r)), .64, .46, .5, K(1.2, 1, .75)); for (const e of [-.26, .26]) box('cWood', q(x, y, z).multiply(mat4(e, 0, 0, r)), .06, .48, .52, K(.9, .75, .55)); } }
       else if (n < .45) { box('cMetal', q(0, .73, 0), 1.5, .045, .75, K(.3, .33, .32)); for (const x of [-.52, .52]) { box('cMetal', q(x, .36, 0), .42, .7, .66, K(.24, .27, .26)); for (const y of [.18, .42, .6]) box('cPlain', q(x, y, .335), .12, .02, .02, wht); } box('cPlain', q(-.2, .78, 0), .34, .05, .24, K(.5, .48, .4)); }

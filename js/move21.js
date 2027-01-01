@@ -4,7 +4,7 @@ const Co = G.Co, D = document, HAVE = G.TX.co.pt, CALM = matchMedia('(prefers-re
 const UP = 1000, DOWN = 650, SWAP = 190; // 집계, 차감, 화면 전환에 걸리는 시간(ms)
 const EZ = 'cubic-bezier(.16,.84,.3,1)', BOX = { kit: '.pp>:is(.shop19,.hqr)', up: '.pp>.hqr', sup: '.pp>.hqr' }; // 전환할 칸. 적지 않은 탭은 본문 전체가 움직인다
 D.head.insertAdjacentHTML('beforeend', `<style>
-.mv21{font-variant-numeric:tabular-nums}.mer .add21{display:inline-block;margin-left:10px;font-size:17px;font-weight:700;color:var(--gold)}.add21 small{margin-left:8px;font-size:14px;font-weight:500;color:#cfc7b0}
+.mv21{font-variant-numeric:tabular-nums}.mer .add21{display:inline-block;margin-left:10px;font-size:17px;font-weight:700;color:var(--gold)}
 #cobox header .pt{position:relative}.cut21{position:absolute;right:0;bottom:100%;font-size:18px;line-height:1.2;font-weight:700;color:#ff7a62;white-space:nowrap;pointer-events:none}
 .hqg .pay21{position:absolute;z-index:2;left:auto;bottom:auto;right:max(40px,calc(4*var(--vw)));top:calc(5*var(--vh));max-width:none;min-width:150px;box-sizing:border-box;padding:12px 24px 14px;background:rgba(12,13,9,.86);border-left:4px solid var(--gold);font-size:15px;color:#cfc7b0;animation:none}
 .pay21>b{display:block;font-size:34px;line-height:1.15;color:var(--gold);font-variant-numeric:tabular-nums}.pay21 .cut21{right:24px;bottom:auto;top:11px;font-size:19px}
@@ -18,7 +18,7 @@ let was = null; const s0 = Co.settle; Co.settle = (sim, ...a) => { if (!sim.co9)
 const tally = () => {
   const B = D.querySelectorAll('#endk .mer>span>b'), E = D.getElementById('end'), fin = D.getElementById('fin'); if (B.length < 2 || was === null || CALM.matches) return;
   const [g, h] = B, got = +g.textContent, now = +h.textContent, a = was; was = null; if (!(got > 0) || !(now > a)) return;
-  const go = () => { for (const e of B) { e.classList.add('mv21'); e.style.transformOrigin = '0 60%'; } run(g, 0, got, UP, () => stamp(g)); run(h, a, now, UP, () => { stamp(h); h.insertAdjacentHTML('beforeend', `<i class="add21" style="font-style:normal">+${now - a}${now - a > got && window.sim?.co9?.mr?.length ? `<small>공적 ${now - a - got} 포함</small>` : ''}</i>`); }); };
+  const go = () => { for (const e of B) { e.classList.add('mv21'); e.style.transformOrigin = '0 60%'; } run(g, 0, got, UP, () => stamp(g)); run(h, a, now, UP, () => { stamp(h); h.insertAdjacentHTML('beforeend', `<i class="add21" style="font-style:normal">+${now - a}</i>`); }); };
   // 자릿수가 늘어도 옆 칸이 밀리지 않게 너비를 먼저 잡는다
   g.textContent = 0; h.textContent = a; h.parentNode.style.minWidth = '130px'; g.parentNode.style.minWidth = '70px';
   // 집계 화면이 걷히고 전공 칸이 눈에 들어온 때에 시작한다

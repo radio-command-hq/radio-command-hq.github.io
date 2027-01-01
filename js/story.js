@@ -25,7 +25,7 @@ const settle0 = Co.settle; Co.settle = (sim, op, SR) => {
 };
 // 마지막 전투의 인원: 총원, 전사, 후송, 보고할 사람. 보고는 남은 사람 가운데 계급이 가장 높은 병사가 한다
 Y.count = (sim, at) => { const Q = {}; for (const m of sim.men) { const c = m.co, u = c && at.get(c.id); if (!u || !X.lead[u]) continue; const q = Q[u] ||= { u, t: 0, d: 0, w: 0, r: -1, x: -1, n: '' }; q.t++; if (!Co.S.men[u].some(o => o?.id === c.id)) { q.d++; continue; } if (m.state === 'down' || m.back9) { q.w++; continue; } if (c.r > q.r || c.r === q.r && c.x > q.x) Object.assign(q, { r: c.r, x: c.x, n: c.n }); } return Object.keys(X.lead).map(u => Q[u]).filter(Boolean); };
-Y.now = () => Object.keys(X.lead).map(u => { const L = (Co.S.men[u] || []).filter(Boolean); return L.length ? { u, t: L.length, d: 0, w: 0, r: L[0].r, n: L[0].n } : null; }).filter(Boolean);
+Y.now = () => Object.keys(X.lead).map(u => { const L = Co.lock28?.(u) ? [] : (Co.S.men[u] || []).filter(Boolean); /* 11.29 아직 합류하지 않은 부대는 세우지도 부르지도 않는다 */ return L.length ? { u, t: L.length, d: 0, w: 0, r: L[0].r, n: L[0].n } : null; }).filter(Boolean);
 // ---------- 짧은 보고: 실제 기록에 맞는 것만, 한 장면에 하나 ----------
 // 유품 보고는 명단을 올린 바로 그날이 아니라 다음 작전들에서, 급하지 않은 장면에만 나온다
 const EFF = Y.EFF = ['mount', 'junc', 'valley', 'city'];

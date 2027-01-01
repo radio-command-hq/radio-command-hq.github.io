@@ -141,6 +141,8 @@ const hg = s => s.replace(/[^가-힣]/g, ''), UN = Object.values(NICK);
 const ear = (r, sim) => {
   const f = String(r.free || '').trim().replace(FILL, ''), K = G.man28(f, sim); if (K) return { A: K.A, rest: K.rest }; const um = new RegExp('^(' + UN.join('|') + ')\\s+').exec(f), t = um ? f.slice(um[0].length) : f, L = mine(sim).filter(m => !um || NICK[m.s.id] === um[1]), bw = (r.words || []).slice(0, um ? 2 : 1).find(w => /^m:/.test(w.id || '')), B = []; let c = hg(t); if (c.length < 3) return null;
   const w1 = t.split(/[\s,.]+/)[0], kn = !bw && hg(w1).length > 1 && G.say28.known(w1, sim).length === 0; if (kn) return null; for (const m of L) { let b = 9, n = 3; for (const k of [3, 2, 4]) { if (c.length < k) continue; const d = G.soundLike(c.slice(0, k), m.name) + (k === 3 ? 0 : .08); if (d < b) { b = d; n = k; } } B.push([b - (bw?.id === 'm:' + m.name ? .25 : 0), m, n]); } B.sort((a, b) => a[0] - b[0]); const b = B[0]; if (!b || b[0] > .22 || B[1] && B[1][0] - b[0] < .05) return null;
+  // 29a: "바보 정미소"를 "박보성"으로 듣지 않는다. 첫 낱말이 부대 이름과 비슷하고 병사 이름은 다음 낱말까지 걸쳐야 맞을 때는 부대로 본다
+  if (!um && b[0] > .05 && b[2] > hg(w1).length && hg(w1).length > 1 && G.orders29a?.like(hg(w1), sim)) return null;
   let i = 0, n = 0; while (i < t.length && n < b[2]) if (/[가-힣]/.test(t[i++])) n++; const rest = t.slice(i).replace(new RegExp('^\\s*' + RK + '?(?:아|야|이|은|는|가|도)?(?=[\\s,.!]|$)[\\s,.!]*'), '').trim(); if (OBJ.test(rest) || HELP.test(rest) && b[1].state === 'down') return null; return { A: [b[1]], rest };
 };
 const wo0 = G.words; G.words = (r, sim) => {

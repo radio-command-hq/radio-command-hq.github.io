@@ -1,6 +1,6 @@
 // 총을 쥐는 손: 권총 손잡이와 수직 손잡이는 손가락이 앞으로 돌아 감고, 총열덮개는 밑에서 받쳐 쥔다. men3.js의 arm이 부른다
 (function (G) {
-const V = (x, y, z) => new G.THREE.Vector3(x, y, z), KEY = [{ rifle: 'k2c1', k2: 'k2', k3: 'k3', gl: 'gl', mg: 'k15', sr: 'k14', am: 'am' }, { rifle: 'mosin', mg: 'dp28', sr: 'mosin' }, { rifle: 't88', mg: 't73', sr: 'svd' }], POST = { k2c1: .240 }, STOCK = { mosin: 1, svd: 0 };
+const V = (x, y, z) => new G.THREE.Vector3(x, y, z), KEY = [{ rifle: 'k2c1', k2: 'k2', k3: 'k3', gl: 'gl', mg: 'k15', sr: 'k14', am: 'am', mosin: 'mosin', ppsh: 'ppsh', dp28: 'dp28', t88: 't88', t73: 't73' }, { rifle: 'mosin', mg: 'dp28', sr: 'mosin' }, { rifle: 't88', mg: 't73', sr: 'svd' }], POST = { k2c1: .240 }, STOCK = { mosin: 1, svd: 0 };
 let O; const old = () => O ||= [null, V(-.12, .22, 1), V(-1, .1, -.1), V(.55, -1, -.1), [1.1, 2.3, 1.18, 2.35], [.2, .4]];
 const Q = {}, make = k => { const M = G.Gear?.m[k], p = M?.pt; if (!p?.grip || !p.fore) return 0; const g = p.grip, o = {};
   if (!STOCK[k] && g[1] < -.01) o.r = [0, V(.06, -.34, 1), V(1, .03, -.06), V(-1, -.75, -.5), [.22, .62, .72, 2.15], [.35, .55], V(-.034, g[1] + .031, Math.min(-.016, g[2]) - .052)];

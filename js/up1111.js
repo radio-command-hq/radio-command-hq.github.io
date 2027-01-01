@@ -7,7 +7,7 @@ const NV = { rc: 200, rf: 150, eye: 112, ef: 86, flash: 138 }, HALF = 35 * Math.
 const a0 = S.add; S.add = function (...a) {
   const s = a0.apply(this, a); if (a[1] || !s) return s; const camp = !!M.isC;
   if (a[6]) { s.nv = M.night && Co.nvg(camp) ? 1 : 0; if (s.nv && s.id !== 'rc') for (const m of s.men) { m.aim = Math.min(.98, m.aim * 1.35); m.qu = (m.qu || 1) * .8; } /* 어둠 속에서 표적이 또렷해 더 잘 맞히고, 발밑이 보여 조용히 움직인다 */ if (Co.nade && s.id !== 'kt') s.men.forEach((m, i) => { const q = Co.nade(s.id, i, camp); if (!q) return; m.n2 = m.nade = q[0]; m.s2 = m.smk = q[1] || 0; }); }
-  if (s.id === 'rc') { s.rg = {}; for (const k of ['th', 'las', 'ghi', 'mdr']) s.rg[k] = !!Co.rg(k, camp); s.rg.sup = !!Co.rg('sup', camp) && !s.men.some(m => m.w.am); if (s.rg.ghi) for (const m of s.men) { m.ghi = 1; m.qu = (m.qu || 1) * .4; } } return s;
+  if (s.id === 'rc') { s.rg = {}; for (const k of ['th', 'las', 'ghi', 'mdr']) s.rg[k] = !!Co.rg(k, camp); s.rg.sup = !!Co.rg('sup', camp) && !s.men.some(m => m.w.am); if (s.rg.ghi) for (const m of s.men) { m.ghi = 1; m.gh29d = .4; /* 11.29: 길리슈트는 쏘지 않을 때만 숨긴다. 쏠 때 숨기는 것은 소음기 */ } } return s;
 };
 // 특전사: 원래 갖고 있던 연막(sg)과 고른 연막탄을 하나로 센다. 어느 쪽 이름으로 쓰든 같은 수가 준다
 const u0 = S.specUnits; if (u0) S.specUnits = function (...a) { const r = u0.apply(this, a), s = this.byId.sf; if (s) s.men.forEach((m, i) => { const q = Co.nade?.('sf', i, !!M.isC); if (q) { m.n2 = m.nade = q[0]; m.sg = Math.max(m.sg || 0, q[1] || 0); } m.s2 = m.sg || 0; Object.defineProperty(m, 'smk', { configurable: true, enumerable: true, get() { return this.sg || 0; }, set(v) { this.sg = v; } }); }); return r; };

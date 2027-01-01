@@ -50,7 +50,7 @@ const wake = (sim, s, hit) => { if (!s.calm) return; const t = sim.t, A = sim.al
 S.alarm28 = function (x, z) {
   if (this.al28) return; const t = this.t; this.al28 = { t, x, z }; const L = this.squads.filter(s => s.calm).map(s => [s, hyp(s.post28.x - x, s.post28.z - z)]).sort((a, b) => a[1] - b[1]); let n = 0;
   for (const [s, d] of L) { s.wT28 = t + (d < 45 ? rnd(.2, 1) : Math.min(25, 3 + d / 14 + rnd(0, 5) + n * 2)); if (d >= 45 && n++ < CALM[M.op]) s.go28 = 1; }
-  for (const s of this.squads) if (!s.side && (s.step?.snk || s.rdy || s.roe === 'stealth')) { s.found = t; if (s.roe === 'stealth') s.roe = 'free'; } // 총성이 나면 조심할 까닭이 없다
+  for (const s of this.squads) if (!s.side && !(this.by16?.st === 'go' && this.by16.s === s) /* 11.29 우회로로 숨어 가는 분대는 다른 곳의 총성에도 계속 숨는다 */ && (s.step?.snk || s.rdy || s.roe === 'stealth')) { s.found = t; if (s.roe === 'stealth') s.roe = 'free'; } // 총성이 나면 조심할 까닭이 없다
 };
 const look = (sim, m) => { // 졸거나 떠드는 적은 눈앞만, 보초는 앞쪽을 본다
   let w = 0, E = null; for (const e of sim.men) { if (e.side || e.state !== 'ok') continue; const d = near(m, e); if (d > m.R28) continue; const c = ((e.x - m.x) * Math.sin(m.dir) + (e.z - m.z) * Math.cos(m.dir)) / (d || 1); if (d > 8 && c < .35) continue; const L = M.los(m.x, M.h(m.x, m.z) + 1.5, m.z, e.x, M.h(e.x, e.z) + [1.5, .9, .35][e.st], e.z); if (L < 0 || L > 1.6) continue; const v = (1.05 - d / m.R28) * (e.mv ? 1.3 : .5) * (e.s.sn9 || 1) * [1, .65, .35][e.st] * (1 - M.coverAt(e.x, e.z, m.x, m.z) * .6) * (d < 10 ? 2.5 : 1); if (v > w) { w = v; E = e; } }
@@ -89,7 +89,7 @@ const sn0 = S.sneakTick; S.sneakTick = function (s, q, c, l) {
 const hu28 = S.hurt; S.hurt = function (e, by, ...a) {
   const ok = e.state === 'ok', r = hu28.call(this, e, by, ...a), s = e.s, t = this.t; if (!ok || e.state === 'ok' || e.side || M.isC || this.over || !/^p\d/.test(s.id)) return r;
   const L = s.h28 = (s.h28 || []).filter(x => t - x < 4); L.push(t); const q = s.step; if (L.length < 2 || s.brk > t || t - (s.brk || -99) < 12 || s.gar != null || !q || q.act === 'retreat' || !this.ok(s).length) return r;
-  const c = this.mid(s), T = by && by.side ? by : s.thr, d = T ? hyp(T.x - c.x, T.z - c.z) : 50; if (d < 6) return r; s.brk = t + 9; this.stats.brk = (this.stats.brk || 0) + 1; if (s.mf) this.manEnd(s); s.path = null;
+  const c = this.mid(s), T = (by && by.side ? by : s.thr) || { x: c.x + Math.sin(M.hdg) * 50, z: c.z + Math.cos(M.hdg) * 50 }, d = T ? hyp(T.x - c.x, T.z - c.z) : 50; if (d < 6) return r; s.brk = t + 9; this.stats.brk = (this.stats.brk || 0) + 1; if (s.mf) this.manEnd(s); s.path = null;
   for (const m of this.ok(s)) { if (m.task || m.cl || m.lock || m.cb) continue; m.goal = m.path = null; m.mfm = 0; if (M.coverAt(m.x, m.z, T.x, T.z) < .4) this.cover(m, m.x, m.z, 7, T, '엎드려 응사'); if (m.goal && hyp(m.goal.x - m.x, m.goal.z - m.z) > 8) m.goal = null; if (!m.goal) m.st = 2; }
   s.pinS = t; this.say(s, ['pin'], 1); this.rec(s, '자체 판단', '몇 초 사이에 둘을 잃어 전진을 멈추고 엄폐. 연막이나 후퇴 명령을 기다림'); return r;
 };

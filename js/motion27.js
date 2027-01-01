@@ -121,7 +121,7 @@ const ears = (m, j) => { const c = Math.cos(j.yaw), s = Math.sin(j.yaw), y = (m.
 // 손을 들었다 내려 발사를 알린다
 const sig = (m, j, a) => { if (a <= 0) return; const c = Math.cos(j.yaw), s = Math.sin(j.yaw), y = m.vy ?? M.h(m.x, m.z), h = j.r, X = mix(-.2, -.26, a), Y = mix(.45, 1.52, a), Zz = mix(.26, .16, a); h.on = 1; h.k = FLAT; h.c.set(m.x + X * c + Zz * s, y + Y, m.z - X * s + Zz * c); h.f.set(s * (1 - a) * .8, mix(-.35, 1, a), c * (1 - a) * .8).normalize(); h.n.set(s, 0, c); };
 // ---------- 다른 장비: 가까이 보이는 병사만 계산한다 ----------
-const KG = [{ rifle: 'k2c1', k2: 'k2', k3: 'k3', gl: 'gl', mg: 'k15', sr: 'k14', am: 'am' }, { mg: 'dp28', sr: 'mosin' }, { rifle: 't88', mg: 't73', sr: 'svd' }], gk = m => KG[m.kit]?.[m.w?.gm || m.w?.g];
+const KG = [{ rifle: 'k2c1', k2: 'k2', k3: 'k3', gl: 'gl', mg: 'k15', sr: 'k14', am: 'am', mosin: 'mosin', ppsh: 'ppsh', dp28: 'dp28', t88: 't88', t73: 't73' }, { mg: 'dp28', sr: 'mosin' }, { rifle: 't88', mg: 't73', sr: 'svd' }], gk = m => KG[m.kit]?.[m.w?.gm || m.w?.g];
 const w3 = (m, yaw, x, y, z, o = V()) => { const c = Math.cos(yaw), s = Math.sin(yaw); return o.set(m.x + x * c + z * s, (m.vy ?? M.h(m.x, m.z)) + y, m.z - x * s + z * c); }, d3 = (yaw, x, y, z, o = V()) => { const c = Math.cos(yaw), s = Math.sin(yaw); return o.set(x * c + z * s, y, -x * s + z * c).normalize(); };
 // 손에 들거나 바닥에 놓는 물건. 쓰는 만큼만 만들고 다음 장에 다시 쓴다
 const PR = {}, pr = (self, k, mk) => { const L = PR[k] ||= { n: 0, a: [] }; if (L.n >= 8) return null; let o = L.a[L.n]; if (!o) { o = mk(); if (!o) return null; L.a.push(o); } L.n++; if (o.parent !== self.scene9) self.scene9.add(o); o.visible = true; return o; }, prop = (self, k) => pr(self, k, () => G.GearFit.prop(k));

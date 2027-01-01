@@ -36,7 +36,7 @@ const as0 = S.assign; S.assign = function (s, st, app, ...a) {
 const watch = (sim, s, b) => {
   const t = sim.t, l = sim.ok(s); if (!l.length) return; if (b.a.state !== 'ok') { s.bko = null; if (b.w !== 'nd') { sim.say(s, ['x8ok'], 2); sim.rec(s, '완료', '벙커 처리함. 안의 기관총이 멈춤'); } return; }
   if (s.step || s.steps.length || sim.rockets.some(r => r.by?.s === s) || sim.nades.some(n => n.by?.s === s) || l.some(m => m.task?.k === 'pz')) { b.t = t; return; } if (t - b.t < 3) return;
-  const w = has(sim, s); if (!w || b.n > 5) { s.bko = null; sim.say(s, [w ? 'x8far' : 'bk19no'], 2); sim.rec(s, '보고', w ? '벙커를 멈추지 못함' : '벙커를 부술 장비가 남지 않음'); return; }
+  const w = (b.w === 'c4' ? s.c4 > 0 : l.some(m => (b.w === 'nd' ? m.nade : m.pz) > 0)) ? b.w : has(sim, s) /* 29a: 시킨 무기가 남았으면 그것으로 다시 친다 */; if (!w || b.n > 5) { s.bko = null; sim.say(s, [w ? 'x8far' : 'bk19no'], 2); sim.rec(s, '보고', w ? '벙커를 멈추지 못함' : '벙커를 부술 장비가 남지 않음'); return; }
   const L = plan(sim, s, b.e.n, w); if (!L) { s.bko = null; return; } sim.say(s, ['bk19re'], 2); sim.rec(s, '자체 판단', `벙커가 아직 쏘고 있어 ${{ pz: '판처파우스트로', c4: 'C4로', nd: '수류탄으로' }[w]} 다시 공격`); sim.bk19k = b.n; try { sim.give(s, L[0].steps); } finally { sim.bk19k = 0; }
 };
 const br0 = S.brain; S.brain = function (s) { if (s.bko && !this.over) watch(this, s, s.bko); return br0.call(this, s); };

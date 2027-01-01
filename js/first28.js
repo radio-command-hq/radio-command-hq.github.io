@@ -35,13 +35,13 @@ body.nk28 #arty,body.nt28 :is(#tkb,#tkp){display:none!important}
 // 아직 받지 않은 장비를 쓰라고 하면, 떨어졌다고 하지 않고 받지 않았다고 알린다
 { const f0 = S.fail; S.fail = function (s, text, g) { if (s?.out9 && !G.SO9) { if (/응답이 없/.test(text)) text = T.out(s.name); s = null; } /* 이번 작전에 나오지 않은 부대는 통신병이 대신 알린다 */ if (s && !s.side && !CAMP) { const k = /판처/.test(text) ? 'pz' : /C4/.test(text) ? 'c4' : /드론/.test(text) ? 'dr' : ''; if (k && lk(k) && /없|떨어|썼/.test(text)) text = T.no[k]; } if (this.no28 && /보급 트럭이 없/.test(text)) text = T.no.truck; return f0.call(this, s, text, g); }; }
 // 받지 않은 장비를 쓰라는 명령은 복창하지 않고 바로 까닭을 말한다
-{ const no = (q, s) => q.act === 'pzf' ? 'pz' : q.act === 'c4' && s.kit !== 'dg' ? 'c4' : q.act === 'dstrike' || q.act === 'drecon' && s.id !== 'mt' ? 'dr' : q.act === 'resup' && q.truck ? 'truck' : '', has = (k, s) => k === 'truck' ? !!this0(s) : k === 'pz' ? s.men.some(m => m.pz > 0) : k === 'c4' ? s.c4 > 0 : s.dr > 0, this0 = () => G.sim?.trucks?.length;
+{ const no = (q, s) => q.act === 'pzf' ? 'pz' : q.act === 'c4' && s.kit !== 'dg' ? 'c4' : q.act === 'dstrike' || q.act === 'drecon' && s.id !== 'mt' ? 'dr' : q.act === 'thermal' ? 'th' : q.act === 'resup' && q.truck ? 'truck' : '', has = (k, s) => k === 'truck' ? !!this0(s) : k === 'pz' ? s.men.some(m => m.pz > 0) : k === 'c4' ? s.c4 > 0 : k === 'th' ? s.th > 0 : s.dr > 0, this0 = () => G.sim?.trucks?.length;
   const r0 = S.receive; S.receive = function (s, g, ...a) { if (s && !s.side && !G.SO9 && g?.steps?.length) { const b = g.steps.map(q => { const k = no(q, s); return k && (CAMP || lk(k)) && !has(k, s) ? k : ''; }), k = b.find(Boolean); if (k) { const L = g.steps.filter((q, i) => !b[i]); this.fail(s, T.no[k], g); if (!L.length) return; g = { ...g, steps: L }; } } return r0.call(this, s, g, ...a); };
   const t0 = S.truckOrder; S.truckOrder = function (q, g) { return this.no28 ? this.fail(null, T.no.truck, g) : t0.call(this, q, g); }; }
 if (CAMP || G.SO9) return;
 // ---------- 처음 쓸 때의 안내: 상황이 맞을 때 한 장씩. 시간을 멈추거나 다른 명령을 막지 않는다 ----------
 // 작전마다 새로 알려 주는 것은 두 가지다. 앞 작전에서 못 배운 것은 하나까지만 더 알려 준다. 지원 건의와 부상자 치료는 처음 생겼을 때 알려 준다
-const IN = { recon: 'apple', snipe: 'apple', fire: 'town', smoke: 'town', drone: 'field', truck: 'junc', pz: 'field', k9: 'mount', c4: 'mount', th: 'junc' }, ORD = ['sup', 'aid', 'pz', 'recon', 'drone', 'fire', 'snipe', 'k9', 'smoke', 'c4', 'th', 'truck'];
+const IN = { recon: 'apple', snipe: 'apple', fire: 'town', smoke: 'town', drone: 'field', truck: 'junc', pz: 'field', k9: 'mount', c4: 'mount', th: 'junc' }, ORD = ['sup', 'aid', 'base', 'pz', 'recon', 'drone', 'fire', 'snipe', 'k9', 'smoke', 'c4', 'th', 'truck'];
 const rank = op => Co.OPS.findIndex(o => o.id === op), due = k => !IN[k] || rank(IN[k]) >= 0 && rank(M.op) >= rank(IN[k]); // 앞에서 못 배웠으면 뒤 작전에서 배운다
 const seen = () => (Co.S.ls28 && typeof Co.S.ls28 === 'object' ? Co.S.ls28 : Co.S.ls28 = {}), inf = s => s.squads.filter(q => !q.side && /^p\d/.test(q.id) && s.ok(q).length), known = s => s.view.enemies.filter(e => !e.gone && s.t - e.t < 100), near = (s, e) => Math.min(...inf(s).flatMap(q => s.ok(q)).map(m => hyp(m.x - e.x, m.z - e.y)));
 // 지금 시킬 말. 추천 명령이 고른 말이 있으면 그 말을 쓴다. 없으면 빈 글
@@ -54,12 +54,13 @@ const CMD = {
   smoke: (s, L) => L(/^빅터 .*연막/) || (() => { const q = s.byId.mt, O = s.T.objective; return q?.sm > 0 && s.ok(q).length && s.gun.st === 'set' && hyp(O.x - s.gun.x, O.y - s.gun.z) < G.MTR && inf(s).some(u => { const c = s.mid(u), d = hyp(c.x - O.x, c.z - O.y); return d > 40 && d < 125 && ['attack', 'move', 'clear'].includes(u.step?.act); }) ? `${q.name} ${O.name}에 연막` : ''; })(),
   drone: (s, L) => s.t > 6 ? L(/드론으로/) : '',
   truck: (s, L) => s.trucks?.some(k => k.st === 'base') ? L(/보급 트럭 불러/) || (() => { const u = inf(s).find(q => s.ammo(q) < .45 && s.t - q.contactT > 9); return u ? `${u.name} 보급 트럭 불러` : ''; })() : '',
+  base: s => { if (!G.base29d?.(s)) return ''; const u = inf(s).find(q => s.ammo(q) < .45 && s.t - q.contactT > 9 && q.step?.act !== 'resup'); return u ? `${u.name} 보급` : ''; }, // 11.29: 트럭이 없는 작전에서는 전진기지에서 채운다
   pz: (s, L) => { const e = known(s).find(e => e.ar && e.ar.state === 'ok'); return e ? L(new RegExp(`표적 ${e.n}에 판처`)) : ''; },
   k9: (s, L) => s.arty1 && s.t > s.k9T ? L(/^킬로 .*포격/) || (() => { const O = s.T.objective, n = known(s).filter(e => hyp(e.x - O.x, e.y - O.y) < 46).reduce((a, e) => a + e.cnt, 0); return n > 2 && near(s, O) > 62 && near(s, O) < 230 ? `킬로 ${O.name}에 포격` : ''; })() : '',
   c4: (s, L) => L(/C4/), th: (s, L) => L(/열상/)
 };
 // 시킨 일을 실제로 명령했는가
-const ACT = { aid: ['aid'], recon: ['recon'], snipe: ['snipe'], fire: ['fire'], smoke: ['smoke'], drone: ['drecon', 'dstrike'], pz: ['pzf'], c4: ['c4'], th: ['thermal'] }, WHO = { recon: 'rc', snipe: 'rc', fire: 'mt', smoke: 'mt' };
+const ACT = { aid: ['aid'], base: ['resup'], recon: ['recon'], snipe: ['snipe'], fire: ['fire'], smoke: ['smoke'], drone: ['drecon', 'dstrike'], pz: ['pzf'], c4: ['c4'], th: ['thermal'] }, WHO = { recon: 'rc', snipe: 'rc', fire: 'mt', smoke: 'mt' };
 const did = (s, k, n) => k === 'k9' ? !s.arty1 : k === 'truck' ? s.trucks.some(t => t.st !== 'base') || !!s.tq?.length : s.hist.slice(n).some(h => k === 'sup' ? h.kind === 'ans' : h.g?.some(g => !g.need && (!WHO[k] || g.ids?.includes(WHO[k])) && g.steps?.some(q => ACT[k].includes(q.act))));
 const A = G.Advisor.prototype, b0 = A.build; let now = null, last = -99, n9 = 0, tk = 0;
 const list = s => { const a = s.adv28 ||= new G.Advisor(s); let L = []; try { L = b0.call(a).slice(); } catch { } return re => L.find(o => re.test(o.text))?.text || ''; };

@@ -40,7 +40,7 @@ const truck = (t, W, last) => {
   // 묻거나 따지는 말에는 지금 상태를 알려 준다
   if (/잖아|잖습|는데$|인데$|않나|않냐|아니야$|뭐\s*(?:해|하)|어디|언제|상태|남았|왜/.test(r)) return ans('truck');
   const L = []; for (const [k, re] of CG) { const m = new RegExp('(?:' + re.source + ')' + '\\s*(?:으로|을|를|만)?\\s*(\\d|하나|한|둘|두)?\\s*(?:개|대|발)?', 'i').exec(r); if (m) { const n = k === 'he' || k === 'sm' ? 1 : +m[1] || HN[m[1]] || (/다\s|전부|모두|만\s/.test(r) ? 2 : 1); for (let i = 0; i < Math.min(2, n); i++) L.push(k); } }
-  if (/실어|실으|실고|싣|적재|바꿔|교체|넣어|물자|챙겨/.test(r) || L.length && /더$|추가|채워/.test(r)) return hq('tkload', { L: L.length ? L.slice(0, 2) : null });
+  if (/실어|실으|실고|싣|적재|바꿔|교체|넣어|물자|챙겨/.test(r) || L.length && /더$|추가|채워/.test(r)) return hq('tkload', { L: L.length ? L.slice(0, 4) : null });
   if (/복귀|돌아|돌려|철수|후퇴|물러|취소|빼/.test(r) || /본진|본부|기지/.test(r) && !u.length) return hq('tkback');
   if (!u.length && /멈춰|멈추|정지|서라|대기|세워|거기\s*있/.test(r)) return hq('tkstop'); if (u.length && /따라|동행|붙어/.test(r)) return hq('tkfol', { unit: u[0] });
   if (/보급|채워|불러|호출|받아|받게|받으/.test(t.replace(/보급\s*(?:트럭|차)/, ''))) { const p = u.length ? null : spot(r, W), I = u.length ? u : p ? FOOT.concat('rc').filter(i => ok(W, i)).sort((a, b) => dst(W, a, p) - dst(W, b, p)).slice(0, 1) : (last || []).filter(i => W.byId[i]); if (I.length) return [grp(I, [{ act: 'resup', truck: 1, place: null, force: 0 }])]; }

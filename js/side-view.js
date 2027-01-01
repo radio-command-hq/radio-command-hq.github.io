@@ -14,7 +14,7 @@ const card = (cls, a, h, img, ck, body, ft) => `<li class="hqc ${cls}" ${a}><h4>
 const lvl = () => `<div class="slv" role="group" aria-label="난이도"><strong>난이도</strong>${(L => L9.row(L ? diff : 'normal', L, T.hard))(SO.KEYS.some(k => L9.open('so_' + k)))}</div>`;
 const pageA = () => { const L = SO.list(), q = SO.st(); return head(T.title, T.sub, `<span>${T.cnt}<b>${q.n}</b></span>`) + lvl() + `<ul class="sol">${L.map((o, i) => { const k = T.k[o.k]; return card('can', `data-o="${i}" data-k="${o.k}"`, `<span>${k.n}</span><small>${T.units(SO.KIND[o.k].u)}</small>`, `img/so/${o.k}.webp`, '', `<p>${k.d}</p><dl><dt>장소</dt><dd>${where(o)}</dd><dt>상황</dt><dd>${cond(o)}</dd><dt>전공</dt><dd class="pay"><b>${SO.pay(o.k, eff(o))}</b><small>${Co.DN[eff(o)]}</small></dd></dl>`, `<button class="buy" data-o="${i}"><span>${T.pick}</span><span>›</span></button>`); }).join('')}</ul><footer><button data-gd>${T.gd.again}</button><button data-x>닫기</button></footer>`; };
 // 출동 부대의 장비 줄: [칸, 이름, 그림, 지금 장비, 설명]. 소총 분대는 특수무기와 수류탄, 시에라는 저격총과 특수장비 두 칸
-const cut = k => `img/cut/${k}.webp`, AX = k => G.TX.aux[k], RI = { th: 'th', sup: 'supr', las: 'las', ghi: 'ghi', mdr: 'mdr' }, SI = { cl: 'clay', fl: 'flr', at: 'atm', md: 'mdk', dg: 'dgun' }, two = x => x.replace('<br>', ' ');
+const cut = k => `img/cut/${k}.webp`, AX = k => G.TX.aux[k], RI = { th: 'th', sup: 'supr', las: 'las', ghi: 'ghi', mdr: 'mdr' }, SI = { cl: 'clay', fl: 'flr', at: 'atm', md: 'mdk', dg: 'dgun' }, two = x => x.replace(/<br>/g, ' ');
 const nds = u => { const n = Co.nadeT(u), s = Co.smk(u); return [n - s, s, n]; };
 const rows = u => {
   const S = Co.S, g = T.gr, gt = G.TX.gun;
@@ -28,7 +28,7 @@ const opts = (u, r) => {
   if (r === 'kit') return ['pz', 'c4', 'dr'].map(k => [k, cut(k), g.k[k][0], g.k[k][1], S.kit[u] === k]);
   if (r === 'sl') return Object.keys(Co.SL).map(k => [k, cut(SI[k]), AX(k)[0], two(AX(k)[1]), Co.slot(u) === k, Co.slOpen(k) ? '' : Co.slCan(k) ? g.buy : AX(k)[2]]);
   if (r === 'gun') return ['k14', 'am'].map(k => [k, cut(k), gt[k], gt.d[k], (S.gun === 'am' ? 'am' : 'k14') === k, k === 'am' && !S.am ? g.am : '']);
-  const i = +r[2]; return ['th', 'sup', 'las', 'ghi', 'mdr'].map(k => [k, cut(RI[k]), AX(k)[0], two(AX(k)[1]), S.rg[i] === k, k !== 'th' && !S.own[k] ? (Co.gOpen(k) ? g.buy : G.TX.co.aft8(G.TX.op[Co.gAt(k)][0])) : k === 'sup' && S.gun === 'am' ? gt.noSup : S.rg[1 - i] === k ? g.dup : '']);
+  const i = +r[2]; return ['th', 'sup', 'las', 'ghi', 'mdr'].map(k => [k, cut(RI[k]), AX(k)[0], two(AX(k)[1]), S.rg[i] === k, k === 'th' && Co.lock28?.('th') ? Co.lock28('th') : k !== 'th' && !S.own[k] ? (Co.gOpen(k) ? g.buy : G.TX.co.aft8(G.TX.op[Co.gAt(k)][0])) : k === 'sup' && S.gun === 'am' ? gt.noSup : S.rg[1 - i] === k ? g.dup : '']);
 };
 const edit = (u, r) => {
   const h = `<h5>${rows(u).find(x => x[0] === r)?.[1] || ''}<button data-ex aria-label="닫기">✕</button></h5>`, g = T.gr;
@@ -66,13 +66,15 @@ function click(e) {
 }
 // 지원 작전 안내: 행보관이 다섯 장으로 알려 준다. 처음 열릴 때 한 번 저절로 나오고, 목록에서 다시 볼 수 있다. 넘기면 음성도 멈춘다
 let gd = null; const mute = () => window.snd?.vo?.cut?.();
-const guide = first => { if (gd) return; const g = T.gd, d = gd = document.createElement('div'); let i = 0; d.id = 'sgd'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', T.title); document.body.append(d);
-  const end = go => { if (!gd) return; gd = null; mute(); removeEventListener('keydown', key, true); d.remove(); if (!Co.S.soT) { Co.S.soT = 1; Co.save(); } if (go) $('mso').click(); };
+const guide = (first, after) => { if (gd) return; const g = T.gd, d = gd = document.createElement('div'); let i = 0; d.id = 'sgd'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', T.title); document.body.append(d);
+  const end = go => { if (!gd) return; gd = null; mute(); removeEventListener('keydown', key, true); d.remove(); if (!Co.S.soT) { Co.S.soT = 1; Co.save(); } if (go) $('mso').click(); else after?.(); };
   const show = () => { const [h, p, im] = g.L[i], z = i === g.L.length - 1; d.innerHTML = `<div><div class="gi"><img src="img/${im}.webp" alt=""></div><section><small>${g.by}</small><h3>${h}</h3><p>${p}</p><footer><i>${g.L.map((_, k) => `<u class="${k === i ? 'on' : ''}"></u>`).join('')}</i>${z ? '' : `<button data-s>${g.skip}</button>`}<button data-n class="go">${z ? first ? g.go : g.ok : g.nx}</button></footer></section></div>`; d.querySelector('.go').focus({ preventScroll: true }); mute(); window.snd?.vo?.radio?.([p], { vo: 'ser' }); };
   const next = () => ++i < g.L.length ? show() : end(first), key = e => { if (e.key === 'F11' || e.key === 'Tab' || e.key === 'Enter' || e.code === 'Space') return; e.stopImmediatePropagation(); if (e.key === 'Escape') { e.preventDefault(); end(); } else if (e.key === 'ArrowLeft' && i) { i--; show(); } else if (e.key === 'ArrowRight') next(); };
   d.onclick = e => { const b = e.target.closest('button'); if (b) b.dataset.s !== undefined ? end() : next(); }; addEventListener('keydown', key, true); show(); };
 // 시작 화면이 보이고 다른 창이 없을 때만 저절로 연다
 SO.guide = () => { clearTimeout(SO.gt); SO.gt = setTimeout(() => { if (Co.S?.soT || !SO.open() || gd || !$('menu') || !$('loadg')?.classList.contains('hide')) return; if (!$('comp').classList.contains('hide') || (box && !box.classList.contains('hide')) || $('styx')) return void SO.guide(); guide(1); }, 500); };
+// 11.29: 결과 창에서 중대 관리로 나가도 안내를 먼저 보여 준다. 닫으면 가려던 화면(after)을 연다
+SO.first29d = after => { if (Co.S?.soT || !SO.open() || gd) return after(); guide(1, after); };
 // 시작 화면과 잇는다. o: { m: 공적 화면인지, diff, setDiff, go, co, done }
 SO.view = o => { X = { ...o, diff: o.setDiff }; diff = L9.ok(o.diff); sel = null; say = ''; shell().classList.remove('hide'); if (!o.m && !Co.S.lsv) { Co.S.lsv = 1; Co.save(); } if (!o.m && o.pick !== undefined && SO.list()[o.pick]) { sel = SO.list()[o.pick]; U = pre(sel); } draw(); if (sel) X.sel?.(sel, U, o.pick); if (!o.m && !Co.S.soT) guide(0); };
 // 같은 정규 작전에서 두 번 이상 졌을 때의 도움말. 이기면 사라지고, 메뉴의 것은 지원 작전을 열어 보면 사라진다

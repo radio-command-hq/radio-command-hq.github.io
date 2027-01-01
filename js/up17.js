@@ -2,10 +2,10 @@
 (function (G) {
 const S = G.Sim.prototype, M = G.M, hyp = Math.hypot, near = (a, b) => hyp(a.x - b.x, a.z - b.z), KN = { pz: '판처파우스트', dr: '공격 드론', c4: 'C4', he: '고폭탄', sm: '연막탄' }, un = { pz: '발', dr: '대', c4: '개', he: '0발', sm: '0발' };
 const SUP9 = { id: 'hq', sup: 1, name: '보급 트럭', men: [], steps: [], said: {}, n0: 0, skill: 1 };
-const cargo = L => { const c = {}; for (const k of L) c[k] = (c[k] || 0) + 1; return Object.entries(c).map(([k, n]) => `${KN[k]} ${n}${un[k]}`).join(', ') || '특수무기 없음'; };
+const cargo = L => { const c = {}; for (const k of L) c[k] = (c[k] || 0) + (G.TK.PK29[k] || 1); return Object.entries(c).map(([k, n]) => `${KN[k]} ${n}${un[k]}`).join(', ') || '특수무기 없음'; };
 // ---------- 수류탄 던지기 ----------
 S.nadeAt = function (s, q, c) {
-  if (s.hv || s.id === 'mt') { this.fail(s, '수류탄을 던질 수 있는 부대가 아닙니다. 소총 분대에 명령해 주십시오'); return null; } if (!this.ok(s).some(m => m.nade > 0)) { this.fail(s, '남은 수류탄이 없습니다. 보급 트럭을 부르면 채울 수 있습니다'); return null; }
+  if (s.hv || s.id === 'mt') { this.fail(s, '수류탄을 던질 수 있는 부대가 아닙니다. 소총 분대에 명령해 주십시오'); return null; } if (!this.ok(s).some(m => m.nade > 0)) { this.fail(s, `남은 수류탄이 없습니다. ${this.tk29d() ? '보급 트럭을 부르면' : '전진기지로 가면'} 채울 수 있습니다`); return null; }
   let p = q.place && { x: q.place.x, z: q.place.y, name: q.place.name, no: 0 }; const E = this.view.enemies.filter(e => !e.gone && !e.ar);
   if (p) { const e = E.filter(e => hyp(e.x - p.x, e.y - p.z) < (q.place.r || 10) + 8).sort((a, b) => hyp(a.x - c.x, a.y - c.z) - hyp(b.x - c.x, b.y - c.z))[0]; if (e) { p.e = e.n; p.x = e.x; p.z = e.y; } }
   else { const e = E.filter(e => this.t - e.lt < 60 && hyp(e.x - c.x, e.y - c.z) < 90).sort((a, b) => hyp(a.x - c.x, a.y - c.z) - hyp(b.x - c.x, b.y - c.z))[0]; if (e) p = { x: e.x, z: e.y, name: '표적 ' + e.n, e: e.n }; }
@@ -41,7 +41,7 @@ const why0 = S.whyNot; S.whyNot = function (g, text) {
 };
 // 물자 고르기: 본진에 있으면 바로 싣고, 나가 있으면 불러들여 싣는다
 S.tkLoadNow = function (q, g, T) {
-  const L = (q.L?.length ? q.L : this.tkLoad).slice(0, G.TK.SLOT), out = T.filter(k => ['go', 'park', 'wait'].includes(k.st)); if (L.length < G.TK.SLOT && q.L) for (const k of this.tkLoad) if (L.length < G.TK.SLOT) L.push(k); this.tkSet(L); for (const k of T) if (k.st !== 'base') k.nl = L.slice(); if (out.length && out.length === T.length) { for (const k of out) { this.tkHalt(k); k.fol = null; k.stay = 0; k.st = 'back'; } this.tq = []; }
+  const N29 = {}, L = (q.L?.length ? q.L.filter(k => !G.TK.PK29[k] || (N29[k] = (N29[k] || 0) + 1) % 2) /* 부른 수를 칸으로 */ : this.tkLoad).slice(0, G.TK.SLOT), out = T.filter(k => ['go', 'park', 'wait'].includes(k.st)); if (L.length < G.TK.SLOT && q.L) for (const k of this.tkLoad) if (L.length < G.TK.SLOT) L.push(k); this.tkSet(L); for (const k of T) if (k.st !== 'base') k.nl = L.slice(); if (out.length && out.length === T.length) { for (const k of out) { this.tkHalt(k); k.fol = null; k.stay = 0; k.st = 'back'; } this.tq = []; }
   this.ser('tkload'); this.rec(null, '적용', `트럭에 실을 물자: 총알, ${cargo(L)}${T.some(k => k.st === 'base') ? '. 적재 완료' : '. 본진에서 실음'}`, g.R);
 };
 const back0 = S.truckBack; S.truckBack = function () { const T = this.trucks.filter(k => k.st !== 'dead' && k.st !== 'burn'); if (T.length && T.every(k => k.st === 'base' || k.st === 'load')) return this.ser('tkhome'); if (T.length && T.every(k => ['base', 'load', 'back'].includes(k.st))) return this.ser('tkback'); return back0.call(this); };

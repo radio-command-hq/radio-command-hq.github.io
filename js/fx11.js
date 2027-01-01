@@ -41,7 +41,7 @@ G.FX = class extends F0 {
   // 색 보정이 끝난 화면 위에 예광탄을 그린다
   trace(ren, rt, cam, to = null) { if (!this.tG.instanceCount) return; const u = this.tU; u.d.value = rt.depthTexture; if (to) u.r.value.set(to.width, to.height); else ren.getDrawingBufferSize(u.r.value); const a = ren.autoClear; ren.autoClear = false; ren.setRenderTarget(to); ren.render(this.tS, cam); ren.setRenderTarget(null); ren.autoClear = a; }
   update(dt, cam, sim) {
-    if (!G.mini9 && G.GearFit?.drone) { const q = G.GearFit, d0 = q.drone; G.mini9 = 1; q.drone = (fx, i, d) => { const o = d0(fx, i, d); if (o?.kd === 'drr') o.scale.setScalar(d.mini ? 1.05 : 1.9); return o; }; } // 시에라의 드론은 작다
+    if (!G.mini9 && G.GearFit?.drone) { const q = G.GearFit, d0 = q.drone; G.mini9 = 1; q.drone = (fx, i, d) => { const o = d0(fx, i, d); if (o?.kd === 'drr') { o.scale.setScalar(d.mini ? .62 : .8); d.z29d = 1.5; } else if (o?.kd === 'drs') { if (d.z29d) d.z29d = Math.min(2.5, d.z29d + .03); o.scale.setScalar(d.z29d || 2.5); } return o; }; } // 정찰 드론은 공격 드론의 60% 크기, 시에라의 것은 더 작다. 정찰하다 공격으로 바뀌면 서서히 커진다
     const tr = this.trs, one = { p: this.p, trs: tr }; // fx.js의 그리기 부분은 빈 목록을 보게 하고 드론, 로켓, 파편만 맡긴다
     this.hold9 = 1; this.p = []; this.trs = []; const add0 = []; this.add9 = add0; F0.prototype.update.call(this, dt, cam, sim); const born = this.p; this.p = one.p; for (const o of born) { if (o.one) o.one = 1; /* 한 장만 그리는 것(날아가는 유탄과 수류탄)이 그리기 전에 지워지지 않게 */ this.p.push(o); } this.trs = tr.concat(this.trs); this.g.instanceCount = 0;
     const c = cam.position, L = this.p, S = this.sA, F = this.fA, SaP = S.aP.array, SaC = S.aC.array, SaR = S.aR.array, FaP = F.aP.array, FaC = F.aC.array, FaR = F.aR.array, FaV = F.aV.array; let n = 0, f = 0;

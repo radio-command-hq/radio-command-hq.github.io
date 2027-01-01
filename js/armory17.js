@@ -12,7 +12,7 @@ const list = N => N.map(k => `<li class="${unit(k) ? 'u' : ''}"><img src="${img(
 // 결과 화면: 한 줄씩 따로 나오던 안내를 그림과 함께 한곳에 모은다
 const h0 = Co.html; Co.html = R => { if (!R.new17) return h0(R); const { sup, gear, am } = R; R.sup = R.gear = R.am = undefined; let h; try { h = h0(R); } finally { Object.assign(R, { sup, gear, am }); } return `<h3>${T.h}</h3><ul class="nw17">${list(R.new17)}</ul>` + h; };
 // ---------- 설명 창의 글: 용도, 효과, 횟수, 잠긴 까닭 ----------
-const tipOf = (k, no) => { const S = Co.S, q = unit(k) ? null : ['pz', 'c4', 'dr'].includes(k) ? [TX.kit[k][0], TX.kit[k][2]] : TX.aux[k]; if (!q) return ''; const [a, b] = two(q[1]), n = T.n[k]?.(), us = TX.use22(k).split(': ')[1]; return `${q[0]}|${T.t[0]}: ${a}${b ? `\n${T.t[1]}: ${b}` : ''}${us ? `\n사용 부대: ${us}` : ''}${n ? `\n${T.t[2]}: ${n}` : ''}${no ? `\n${T.t[3]}: ${no}` : ''}`; };
+const tipOf = (k, no) => { const S = Co.S, q = unit(k) ? null : ['pz', 'c4', 'dr'].includes(k) ? [TX.kit[k][0], TX.kit[k][2]] : TX.aux[k]; if (!q) return ''; const [a, b] = T.d29?.[k] || two(q[1]), n = T.n[k]?.(), us = TX.use22(k).split(': ')[1]; return `${q[0]}|${T.t[0]}: ${a}${b ? `\n${T.t[1]}: ${b}` : ''}${us ? `\n사용 부대: ${us}` : ''}${n ? `\n${T.t[2]}: ${n}` : ''}${no ? `\n${T.t[3]}: ${no}` : ''}`; };
 Co.tip17 = tipOf;
 // 총은 용도와 비교 창 안내
 Co.gun17 = (h, d) => `${h}|${T.t[0]}: ${d}\n${T.cmp}`;
@@ -24,6 +24,8 @@ const v0 = Co.view; Co.view = (el, st) => {
   const here = N.filter(k => TAB(k) === (st.tab || 'men')); for (const k of N) { const b = el.querySelector(`nav [data-t="${TAB(k)}"]`); if (b && !b.querySelector('.dot17')) b.insertAdjacentHTML('beforeend', '<i class="dot17"></i>'); }
   // 새 장비를 눌러 보면 그 표시를 지운다. 모두 보면 탭의 점도 사라지고 다시 켜도 뜨지 않는다
   const seen = k => { if (!S.nw17?.includes(k)) return false; S.nw17 = S.nw17.filter(q => q !== k); Co.save(); return true; }, c0 = el.onclick;
+  // 마우스를 올리기만 해도 본 것으로 친다. 화면을 다시 그리지 않고 그 자리에서 표시만 지운다
+  el.onmouseover = e => { const k = e.target.closest?.('.hqc[data-c]')?.dataset.c; if (!k || !seen(k)) return; const li = el.querySelector(`.hqc[data-c="${k}"]`), m = li?.querySelector('.ph mark'); li?.classList.remove('new'); if (m) m.textContent = TX.shop19.can; const q = el.querySelector(`.st17 [data-see="${k}"]`); if (q) { q.style.visibility = 'hidden'; if (![...el.querySelectorAll('.st17 [data-see]')].some(b => b.style.visibility !== 'hidden')) q.closest('.st17').style.visibility = 'hidden'; } const L = (S.nw17 || []).filter(x => name(x) && !has(x)); for (const t of ['sup', 'kit']) if (!L.some(x => TAB(x) === t)) el.querySelector(`nav [data-t="${t}"] .dot17`)?.remove(); if (!L.some(x => !unit(x))) el.querySelector('[data-kg="2"] .dot17')?.remove(); };
   el.onclick = e => { const b = e.target.closest('button'), g = b?.dataset.see; if (g) { seen(g); if (!unit(g)) { st.tab = 'kit'; st.kg = 2; st.cg = ''; } Co.view(el, st); const li = el.querySelector(`[data-c="${g}"]`); li?.scrollIntoView({ block: 'nearest', inline: 'center' }); li?.classList.add('pop'); return; } const k = e.target.closest('.hqc[data-c]')?.dataset.c || (b?.dataset.sl || b?.dataset.rg || '').split(':')[1], r = k && seen(k); if (r && !b) return Co.view(el, st); return c0(e); };
   if (!here.length) return; const p = document.createElement('p'); p.className = 'st17'; p.setAttribute('role', 'status'); p.innerHTML = `<b>${T.h}</b>${here.map(k => `<button data-see="${k}"><img src="${img(k)}" alt="">${name(k)}<small>${how(k)}</small></button>`).join('')}`; el.querySelector('.pp')?.before(p);
 };

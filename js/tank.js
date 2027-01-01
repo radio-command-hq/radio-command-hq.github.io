@@ -2,7 +2,7 @@
 (function (G) {
 const M = G.M, S = G.Sim.prototype, hyp = Math.hypot, rnd = (a, b) => a + Math.random() * (b - a), clamp = M.clamp, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), near = (a, b) => hyp(a.x - b.x, a.z - b.z);
 const TK9 = G.TK9V = {
-  pz: { front: .34, side: .5, rear: .5, top: .5 }, // 판처 한 발의 피해: 앞 3발, 옆과 뒤 2발
+  pz: { front: .34, side: 1, rear: 1, top: 1 }, // 판처 한 발의 피해: 앞 3발, 옆과 뒤 1발(11.29)
   drone: .5, // 공격 드론 한 대: 2대
   gun: { first: 3.5, cd: [11, 17], rg: 190, min: 14, er: .022, r: 4.6, s: .95 }, // 주포: 처음 겨누는 시간, 다시 쏘는 시간, 거리, 흔들림, 폭발
   ms: { n: 4, rg: 260, min: 32, cd: [24, 38], aim: 3.2, spd: 118, see: 3.5, r: 4.8, s: .95 }, // 미사일: 발수, 거리, 다시 쏘는 시간, 조준, 속도

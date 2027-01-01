@@ -1,7 +1,7 @@
 // 전투 규칙 덧붙임: 무전 순서, 무기 사용 방침, 재정비와 재편성, 전사자 장비, 탄약, 투항, 킬로 포격, 점수
 (function (G) {
 const M = G.M, S = G.Sim.prototype, { clamp, mix } = M, hyp = Math.hypot, rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0], gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) * 1.15, near = (a, b) => hyp(a.x - b.x, a.z - b.z), Y = m => M.h(m.x, m.z) + (m.up || 0);
-const WN = { pz: '판처파우스트', dr: '드론', gl: '유탄', nd: '수류탄', th: '열상 장비', c4: 'C4' }, dry = m => m.mag <= 0 && m.mags <= 0, light = m => m.w.g === 'rifle' || m.w.g === 'gl' || m.w.g === 'smg', K9 = { id: 'hq', name: '킬로', men: [], steps: [], said: {}, n0: 0, skill: 1 };
+const WN = { pz: '판처파우스트', dr: '공격 드론', gl: '유탄', nd: '수류탄', th: '열상 장비', c4: 'C4' }, dry = m => m.mag <= 0 && m.mags <= 0, light = m => m.w.g === 'rifle' || m.w.g === 'gl' || m.w.g === 'smg', K9 = { id: 'hq', name: '킬로', men: [], steps: [], said: {}, n0: 0, skill: 1 };
 G.SOFT = new Set(['hug', 'pol1', 'pol0', 'qclear', 'pzfree', 'holdfire', 'firefree', 'aid', 'thermal', 'dback']);
 // ---------- 무전 ----------
 // 글은 말하는 순간 바로 뜨고, 목소리만 차례를 기다린다. 급한 보고가 먼저이고, 때를 놓친 말은 소리 내지 않는다
@@ -67,7 +67,7 @@ S.merge = function (s, u) {
 };
 // ---------- 탄약 ----------
 S.supply = function (s, l, c, hot) {
-  const t = this.t; if (s.id === 'mt' || this.over) return; if (l.every(m => !m.task) || !hot) for (const m of l) if (light(m) && m.mags <= 0 && m.mag < 10 && !m.task && !m.panic) { const g = l.find(o => o !== m && light(o) && o.mags >= 3 && near(o, m) < 14); if (g) { g.mags -= 1; m.mags += 1; m.dry = 0; if (!s.side) this.note(m, `${G.josa(g.name, '이', '가')} 탄창을 나눠 주었다`); } }
+  const t = this.t; if (s.id === 'mt' || this.over) return; if (l.every(m => !m.task) || !hot) for (const m of l) if (light(m) && m.mags <= 0 && m.mag < 10 && !m.task && !m.panic) { const g = l.find(o => o !== m && light(o) && !o.own29 && o.mags >= 3 && near(o, m) < 14); if (g) { g.mags -= 1; m.mags += 1; m.dry = 0; if (!s.side) this.note(m, `${G.josa(g.name, '이', '가')} 탄창을 나눠 주었다`); } }
   if (s.side || s.step?.act === 'resup') return; const a = this.ammo(s); if (a < .24 && a > .03) this.say(s, ['low'], 1, 'low', 1e9); if (!l.every(dry)) { s.dryA = 0; return; } if (s.dryA) return; if (!hot && this.lootPlan(s, l, 40)) return; s.dryA = 1; const at = { act: 'defend', x: c.x, z: c.z, r: 12, name: '있던 자리' }, keep = [s.step, ...s.steps].filter(k => k && !k.sub);
   this.propose(s, '탄약이 다 떨어졌습니다. 뒤로 빠져서 채우고 와도 되겠습니까?', [{ n: '보충', re: /보충|보급|채우|다녀|갔다/, v: 'resup', f: () => this.goBase(s, keep.length ? keep : [at]) }, ...(this.trucks.some(k => k.st !== 'dead') ? [{ n: '트럭 호출', re: /트럭/, v: 0, f: () => { this.callTruck(s); } }] : []), { n: '유지', re: /지켜|버텨|자리/, v: 'yes', f: () => { s.bayo = 1; this.rec(s, '적용', '탄약 없이 숨어 있다가 가까운 적에게만 총검을 씀'); } }], 'mag0', () => this.ok(s).every(dry));
 };
