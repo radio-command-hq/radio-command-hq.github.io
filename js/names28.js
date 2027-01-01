@@ -1,0 +1,60 @@
+// 분대 이름: 중대 관리에서 정하고, 마이크 시험으로 소리를 익힌다. 게임 안에서는 늘 원래 이름(알파 등)으로 다루고, 들어오는 말과 보이는 글만 바꾼다
+(function (G) {
+const Co = G.Co, U0 = { p1: '알파', p2: '브라보', p3: '찰리', p4: '델타', rc: '시에라', mt: '빅터' }, PL0 = { p1: '1분대', p2: '2분대', p3: '3분대', p4: '4분대', rc: '수색조', mt: '박격포반' };
+const all = () => Co?.S?.nm28 || {}, ids = () => Object.keys(all()).filter(u => U0[u] && all()[u]?.n), hg = s => String(s || '').replace(/[^가-힣]/g, ''), bat = w => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return c >= 0 && c < 11172 ? c % 28 : 0; }, E = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// 이름 뒤의 토씨를 받침에 맞춘다
+const J = [['은', '는'], ['이', '가'], ['을', '를'], ['과', '와'], ['아', '야'], ['이랑', '랑'], ['으로', '로'], ['이나', '나']], fit = (w, j) => { if (!j) return w; const b = bat(w), q = J.find(q => q.includes(j)); return w + (q ? q[j === '으로' || j === '로' ? (b && b !== 8 ? 0 : 1) : b ? 0 : 1] : j); };
+const TS = '이랑|랑|은|는|이|가|을|를|과|와|아|야|으로|로|에게|한테|하고|도|만|의|부터|까지|처럼|보다|에서|에|이나|나', END = '(?=$|[^가-힣]|입니다|이다)';
+const R1 = new RegExp(`(^|[^가-힣])(${Object.values(U0).join('|')})(${TS}|)${END}`, 'g'), inv = Object.fromEntries(Object.entries(U0).map(([u, n]) => [n, u]));
+// 새 이름과 익힌 소리를 원래 이름으로
+const norm = text => { let t = String(text ?? ''); const L = ids().flatMap(u => [all()[u].n, ...(all()[u].v || [])].map(w => [w, u])).sort((a, b) => b[0].length - a[0].length); for (const [w, u] of L) t = t.replace(new RegExp(`(^|[^가-힣])${[...w].map(E).join('\\s*')}(?:\\s*분대)?(${TS}|)(?=$|[^가-힣])`, 'g'), (_, a, j) => a + fit(U0[u], j)); return t; };
+const show = text => { const A = all(); return String(text ?? '').replace(R1, (m, a, n, j) => A[inv[n]]?.n ? a + fit(A[inv[n]].n, j) : m); };
+// 목소리로 나가는 말: 새 이름은 녹음이 없으니 1분대, 수색조처럼 부른다
+const said = text => { const A = all(); return String(text ?? '').replace(R1, (m, a, n, j) => A[inv[n]]?.n ? a + fit(PL0[inv[n]], j) : m); };
+G.N28 = { U0, PL0, all, ids, norm, show, said, fit, has: u => !!all()[u]?.n, name: u => all()[u]?.n || U0[u] };
+// ---------- 다른 말과 비슷한 이름 ----------
+const PLC = '초소 벙커 파출소 축사 창고 교회 학교 참호 기와집 샛말 읍내 주유소 정류장 시장 앞산 뒷산 느티나무 철길 다리 묘지 급수탑 비닐하우스 물류단지 요금소 고지 마을회관 표적 버들못 둑길 수문 관리소 낚시터 솔숲 사과골 과수원 선별장 정자나무 돌담길 고갯길 지휘소 본부 도로 시청 광장 병원 부두 등대 갱도 광산 터널 도서관 소방서 지하철역 공사장 헬기장 약수터 감나무집'.split(' ');
+const ACT = '이동 공격 엄호 정찰 점령 방어 후퇴 사격 대기 정지 보급 폭격 포격 연막 연막탄 수류탄 드론 저격 돌격 전진 매복 치료 복귀 합류 기습 엎드려 숨어 진입 수색 중지 취소 보고 총공격 앞으로 뒤로 왼쪽 오른쪽 북쪽 남쪽 동쪽 서쪽 유탄 판처 지뢰 철조망 장갑차 같이 다시 빨리 먼저 계속 지금 바로 즉시 천천히 조용히 거기 저기 여기 우리 너희 혼자 함께 이제 그냥 다음 마지막 하나 둘이 가지 가서 이쪽 저쪽 그쪽 근처 주변 건물 전원 모두 전부 중대 분대 소대 중대장 행보관 대대 나머지'.split(' ');
+const OTH = '알파 브라보 찰리 델타 시에라 빅터 마이크 골프 로미오 백호 킬로 에코 수색조 박격포반 박격포 일분대 이분대 삼분대 사분대'.split(' ');
+const near = (w, L) => { let b = [9, '']; for (const q of L) { if (!q) continue; const d = w === q ? 0 : G.soundLike ? G.soundLike(w, q) : 9; if (d < b[0]) b = [d, q]; } return b; };
+// { no: 쓸 수 없는 까닭 } 또는 { warn: 비슷한 말 }
+G.N28.check = (u, w) => {
+  if (!/^[가-힣]{2,6}$/.test(w)) return { no: '한글 2~6자로 정하십시오.' }; if (w === U0[u]) return {}; const own = [U0[u], PL0[u]], O = [...OTH.filter(x => !own.includes(x)), ...ids().filter(x => x !== u).map(x => all()[x].n)], M = Object.values(Co.S.men || {}).flat().filter(Boolean).flatMap(m => [m.n, m.n.slice(1)]);
+  if (O.includes(w)) return { no: `다른 부대가 쓰는 이름입니다.` }; if (ACT.includes(w)) return { no: '명령에 쓰는 말은 이름으로 쓸 수 없습니다.' }; if (PLC.includes(w)) return { no: '전장의 장소 이름입니다. 다른 이름을 정하십시오.' }; if (M.includes(w)) return { no: '중대원의 이름과 같습니다. 다른 이름을 정하십시오.' };
+  const q = near(w, [...O, ...PLC, ...ACT, ...M.filter(n => n.length > 2)]); return q[0] < .3 ? { warn: q[1] } : {};
+};
+// 시험에서 들린 글에서 이름 부분만 꺼낸다
+G.N28.part = h => hg((/^(.*?)\s*(?:앞\s*으로|압\s*으로|아프로|앞|이동)/.exec(String(h)) || [0, ''])[1]);
+G.N28.fits = (u, w, v, V = []) => v.length > 1 && v.length < 9 && !OTH.includes(v) && !ACT.includes(v) && !PLC.includes(v) && (G.soundLike(v, w) < .42 || V.some(x => G.soundLike(v, x) < .2)) && !ids().some(x => x !== u && [all()[x].n, ...(all()[x].v || [])].some(n => G.soundLike(v, n) < .15));
+if (!Co) return;
+// ---------- 이름 창 ----------
+const css = document.createElement('style'); css.textContent = `#cobox h3 button.nb28,.nb28{font:inherit;font-size:14px;font-weight:500;letter-spacing:0;padding:3px 10px;margin:0 0 0 10px;background:none;border:1px solid #55513a;color:#b9b394;box-shadow:none;cursor:pointer;white-space:nowrap}#cobox h3 button.nb28:hover{border-color:var(--gold);color:#fff}
+.nm28{position:fixed;inset:0;z-index:60;background:rgba(8,9,6,.78);display:grid;place-items:center}.nm28>div{width:min(520px,92vw);box-sizing:border-box;background:#14150f;border:1px solid var(--gold);padding:24px 28px;color:#e9e6d4;font-size:16px;line-height:1.5}.nm28 h3{margin:0 0 14px;font-size:22px}.nm28 input{width:100%;box-sizing:border-box;font:inherit;font-size:20px;padding:10px 12px;background:#0b0c08;border:1px solid #6d6848;color:#fff}.nm28 p{margin:12px 0 0;min-height:24px}.nm28 .er{color:#ff9a84}.nm28 .wa{color:#ffd27a}.nm28 .ok{color:#a9d98b}.nm28 .qt{font-size:22px;font-weight:700;color:#fff}.nm28 ol{display:flex;gap:8px;list-style:none;margin:14px 0 0;padding:0}.nm28 li{flex:1;min-width:0;border:1px solid #4b4833;padding:8px 10px;text-align:center;overflow-wrap:anywhere}.nm28 li.g{border-color:#7fae62;color:#a9d98b}.nm28 li.b{border-color:#a4553f;color:#ff9a84}.nm28 footer{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.nm28 footer button{flex:1 1 auto;font:inherit;padding:10px 14px;background:#23241a;border:1px solid #6d6848;color:#e9e6d4;cursor:pointer;white-space:nowrap}.nm28 footer button.go{background:var(--gold);border-color:var(--gold);color:#14150f;font-weight:700}.nm28 footer button:disabled{opacity:.45;cursor:default}`; document.head.append(css);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const dlg = (u, done) => {
+  const b = document.createElement('div'); b.className = 'nm28'; b.setAttribute('role', 'dialog'); b.dataset.raw28 = ''; document.body.append(b); let w = all()[u]?.n || '', V = [], T = [], st = 'name', msg = '', cls = '', live = true;
+  const end = () => { live = false; if (st === 'mic') G.Code?.leave(); b.remove(); removeEventListener('keydown', key, true); done(); }, key = e => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); end(); } else if (e.target.closest?.('.nm28')) e.stopPropagation(); }; addEventListener('keydown', key, true);
+  const put = ok => { (Co.S.nm28 ||= {})[u] = { n: w, v: [...new Set(V)].filter(v => v !== w).slice(0, 6), ok: ok ? 1 : 0 }; Co.save(); }, good = () => T.filter(t => t.g).length;
+  const draw = () => {
+    const tag = `${U0[u]}(${PL0[u]})`;
+    if (st === 'name') { b.firstChild?.remove(); b.innerHTML = `<div><h3>${tag} 이름 바꾸기</h3><input maxlength="6" value="${esc(w)}" placeholder="한글 2~6자" aria-label="새 이름"><p class="${cls}">${esc(msg)}</p><footer><button data-n="next" class="go">다음</button>${all()[u]?.n ? `<button data-n="old">${U0[u]}로 되돌리기</button>` : ''}<button data-n="x">취소</button></footer></div>`; const i = b.querySelector('input'); i.focus(); i.select(); let c = false; i.addEventListener('compositionstart', () => { c = true; }); i.addEventListener('compositionend', () => { c = false; see(); }); const see = () => { w = i.value.trim(); const k = w.length > 1 ? G.N28.check(u, w) : {}; const p = b.querySelector('p'); p.className = k.no ? 'er' : k.warn ? 'wa' : ''; p.textContent = k.no || (k.warn ? `"${k.warn}"${G.N28.fit(k.warn, '과').slice(k.warn.length)} 소리가 비슷합니다. 잘못 알아들을 수 있습니다.` : ''); }; i.addEventListener('input', () => { if (!c) see(); }); i.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) next(); }); if (!msg) see(); return; }
+    const n = good(), fin = n >= 2, bad = !fin && T.length >= 4;
+    b.innerHTML = `<div><h3>마이크 시험</h3><span>아래 명령을 말씀하십시오.</span><p class="qt">${esc(w)}, 앞으로 이동</p><ol>${[0, 1, 2, 3].slice(0, Math.max(2, Math.min(4, T.length + (fin ? 0 : 1)))).map(i => `<li class="${T[i] ? T[i].g ? 'g' : 'b' : ''}">${T[i] ? esc(T[i].h || '들리지 않음') : i + 1 + '회'}</li>`).join('')}</ol><p class="${fin ? 'ok' : bad ? 'er' : cls}" role="status">${fin ? '이름을 알아들었습니다.' : bad ? '마이크가 이 이름을 잘 알아듣지 못합니다. 다른 이름을 권합니다.' : esc(msg)}</p><footer>${fin ? '<button data-n="save" class="go">이 이름으로 결정</button>' : bad ? '<button data-n="back" class="go">다른 이름 정하기</button><button data-n="late">그대로 사용</button>' : st === 'mic' ? '<button data-n="stop" class="go">말하기 끝</button>' : '<button data-n="talk" class="go">말하기</button><button data-n="late">시험은 나중에</button>'}${bad || fin ? '' : '<button data-n="back">이름 고치기</button>'}<button data-n="x">취소</button></footer></div>`; b.querySelector('.go')?.focus();
+  };
+  const next = () => { w = (b.querySelector('input')?.value || w).trim(); if (w === U0[u]) return back0(); const k = G.N28.check(u, w); if (k.no) { msg = k.no; cls = 'er'; return draw(); } V = []; T = []; st = 'test'; msg = ''; cls = ''; draw(); }, back0 = () => { if (Co.S.nm28) delete Co.S.nm28[u]; Co.save(); end(); };
+  const talk = () => {
+    st = 'mic'; msg = '마이크를 여는 중입니다.'; cls = ''; draw(); let fin = false; const close = () => { fin = true; G.Code.leave(); st = 'test'; };
+    G.Code.grab((k, h) => { if (!live || fin) return; if (k === 'on') msg = '듣고 있습니다.'; else if (k === 'think') msg = '확인하고 있습니다.'; else if (k === 'ok') { close(); const v = G.N28.part(h), g = G.N28.fits(u, w, v, V); if (g) V.push(v); T.push({ h, g }); msg = g ? '잘 들었습니다. 한 번 더 말씀하십시오.' : '다르게 들렸습니다. 다시 말씀하십시오.'; cls = g ? 'ok' : 'wa'; } else if (k === 'none') { close(); msg = '들리지 않았습니다. 다시 말씀하십시오.'; cls = 'wa'; } else if (k === 'fail') { close(); msg = h || '마이크를 쓸 수 없습니다.'; cls = 'er'; } else return; draw(); }, () => { });
+  };
+  b.addEventListener('click', e => { const k = e.target.closest('button')?.dataset.n; if (!k) return; if (k === 'x') end(); else if (k === 'old') back0(); else if (k === 'next') next(); else if (k === 'talk') talk(); else if (k === 'stop') { try { G.Asr?.v?.up(); } catch { } } else if (k === 'back') { if (st === 'mic') G.Code.leave(); st = 'name'; msg = ''; cls = ''; draw(); } else if (k === 'save') { put(true); end(); } else if (k === 'late') { if (st === 'mic') G.Code.leave(); put(false); end(); } }); draw();
+};
+G.N28.dlg = dlg;
+const v0 = Co.view; Co.view = (el, st) => { v0(el, st); if (st.first || st.tab !== 'men') return; for (const h of el.querySelectorAll('section>h3')) { const s = h.parentElement, m = s.querySelector('.mr [data-m]'), u = m && Object.keys(U0).find(u => (Co.S.men[u] || []).some(x => x && x.id === +m.dataset.m)); if (!u) continue; const n = document.createElement('button'); n.className = 'nb28'; n.type = 'button'; n.textContent = Co.S.nm28?.[u]?.n && !Co.S.nm28[u].ok ? '마이크 시험' : '이름 바꾸기'; n.addEventListener('click', e => { e.stopPropagation(); dlg(u, () => Co.view(el, st)); }); h.querySelector('em')?.after(n); } };
+// ---------- 보이는 글 ----------
+// 말로 나가는 글(무전 내용, 이야기)은 목소리와 같아야 하므로 바꾸지 않는다. 훈련은 원래 이름으로 한다
+const SKIP = '#sty,#st9,#tn9,#intro,#tut,[data-raw28],script,style,textarea,#log .m:not(.CO) p', on = () => ids().length > 0 && !(G.sim && !G.sim.over && (G.sim.learn || G.M?.isC));
+const RX = new RegExp(Object.values(U0).join('|')), fixN = n => { const t = n.nodeValue; if (!t || !RX.test(t)) return; const p = n.parentElement; if (!p || p.closest(SKIP)) return; const x = show(t); if (x !== t) n.nodeValue = x; };
+const walk = r => { if (r.nodeType === 3) return fixN(r); if (r.nodeType !== 1 || !RX.test(r.textContent)) return; const w = document.createTreeWalker(r, 4); let n; while (n = w.nextNode()) fixN(n); };
+new MutationObserver(L => { if (!on()) return; for (const m of L) { if (m.type === 'characterData') fixN(m.target); else for (const n of m.addedNodes) walk(n); } }).observe(document.body, { childList: true, subtree: true, characterData: true });
+const C = CanvasRenderingContext2D.prototype; for (const k of ['fillText', 'strokeText', 'measureText']) { const f = C[k]; C[k] = function (t, ...a) { return f.call(this, typeof t === 'string' && RX.test(t) && !document.getElementById('st9') && on() ? show(t) : t, ...a); }; }
+})(window);

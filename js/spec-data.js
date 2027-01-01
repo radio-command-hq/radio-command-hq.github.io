@@ -3,7 +3,7 @@
 (function (G) {
 const SP = G.Spec = {};
 // 해금: 몇 단계를 이기면 열리는가(훈련이 0단계). 그 단계의 전장이 아직 없으면 준비 화면에 아예 나오지 않는다
-SP.unlock = { sf: 6, kt: 8, dg: 7 };
+SP.unlock = { sf: 'dike', kt: 'mine', dg: 'pass' }; // 작전 이름. 작전을 끼워 넣어도 밀리지 않는다
 SP.cost = { sf: 200, kt: 230, dg: 90 }; // 전공
 // 무전 이름과 갈래 이름. kn은 명령을 읽을 때 글 속에서 쓰는 이름이다
 SP.UN = { sf: { name: '줄루', kn: '특전조', col: '#5b6b3a', nm: '줄' }, kt: { name: '오스카', kn: '전차조', col: '#8a6f3c', nm: '오' } };
@@ -49,7 +49,7 @@ SP.map9 = () => G.M?.N9?.SP || null;
 SP.SEAT = { raid: 'detour', snipe: 'sniper', jam: 'jam', swarm: 'drone', elite: 'sof', tunnel: 'hole', fake: 'guise' };
 SP.seat = (S, k) => { const L = SP.map9()?.[SP.SEAT[k]]; if (!L?.length) return null; const M = G.M, H = M.OP.hq, O = S.T.objective, F = S.men.filter(m => !m.side && m.state === 'ok'), P = (k === 'fake' ? L.map(l => l[0]) : L).map(q => { if (Array.isArray(q)) return q; const b = q.b && M.buildings?.find(b => b.nm === q.b); return b ? [b.x, b.z] : q.x === undefined ? null : [q.x, q.z]; }).filter(Boolean), D = q => Math.min(999, ...F.map(m => Math.hypot(m.x - q[0], m.z - q[1])));
   const far = { raid: 70, fake: 60, snipe: 60, jam: 40, swarm: 50, elite: 40, tunnel: 18 }[k]; let A = P.filter(q => D(q) > far); if (k === 'raid') { A = A.sort((a, b) => D(a) - D(b)).slice(0, 2); } if (k === 'tunnel') A = A.filter(q => { const d = Math.hypot(q[0] - O.x, q[1] - O.y) - 12; return F.filter(m => m.s.id !== 'mt' && Math.hypot(m.x - O.x, m.z - O.y) < d).length > 2; }); return A.length ? A[Math.random() * A.length | 0] : null; };
-SP.opAt = n => G.Co?.OPS?.[n]?.id || null;
+SP.opAt = n => typeof n === 'string' ? n : G.Co?.OPS?.[n]?.id || null;
 SP.stage = op => G.Co?.OPS?.findIndex(o => o.id === op) ?? -1;
 SP.list = op => (SP.map[op] || SP.map[SP.stage(op)] || []).filter(q => q.on !== false);
 // ---------- 하나씩 불러 보기 ----------
@@ -64,7 +64,7 @@ SP.shown = k => !!SP.opAt(SP.unlock[k]);
 SP.supL = pick => (pick ? ['sf'] : ['sf', 'kt']).filter(SP.shown); /* pick: 지원부대 두 자리에 들어가는 부대만. K2는 자리를 쓰지 않고 K9 대신 고른다 */
 SP.picked = () => ['sf', 'kt'].filter(k => SP.tried(k) || SP.own(k) && (k === 'kt' ? G.Co.S.fs === 'kt' : G.Co.S.sup.includes(k)));
 // 드론 방어총은 다른 특수장비와 같은 표에 넣는다. 전장이 있을 때만 들어간다
-SP.gear = OPS => { const id = OPS[SP.unlock.dg]?.id; return id ? { dg: ['dgun', id, SP.cost.dg] } : {}; };
+SP.gear = OPS => { const id = SP.opAt(SP.unlock.dg); return id ? { dg: ['dgun', id, SP.cost.dg] } : {}; };
 // 화면에서 숨길 병사: 아직 오지 않은 특전사와 전차 승무원, 후송 중인 부상자
 SP.hide = m => m.state === 'off' || m.state === 'evac';
 // 도중에 나타나는 병사의 모델 자리. 새 상황이 없는 작전에서는 그대로 둔다

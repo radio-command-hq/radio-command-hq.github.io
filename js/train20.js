@@ -1,7 +1,7 @@
 // 훈련: 무전기 작동 테스트로 시작해 점령까지 한 번에 이어진다(11.22에서 기본과 심화를 다시 하나로 합쳤다). train141.js 뒤에 덧붙는다
 (function (G) {
 const M = G.M, $ = i => document.getElementById(i), T0 = G.Tutor, X = G.TX.rt20, D = G.TX.dr20, nm = s => String(s || '').replace(/[^가-힣a-z0-9]/gi, ''), esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
-const STG = { '-1': '무전기', 0: '점검', 1: '이동', 2: '지도', 3: '사격', 4: '집결', 5: '보급', 6: '정찰', 7: '포격', 8: '점령' };
+const STG = G.STG20 = { '-1': '무전기', 0: '점검', 1: '이동', 2: '지도', 3: '사격', 4: '집결', 5: '보급', 6: '정찰', 7: '포격', 8: '점령' };
 // 지도와 배속처럼 꼭 필요하지 않은 것(DROP)은 조작법 페이지에 적는다. 마이크 연습은 무전기 작동 테스트가 대신한다
 const DROP = ['s2v', 's1', 's2b', 's2d', 's2c', 's3', 's3c', 's3d', 's3b', 's3e', 's4g', 's5c'];
 { const e = document.createElement('style'); e.textContent = `
@@ -46,7 +46,7 @@ G.Tutor = class extends T0 {
   run20() {
     const R = this.R20, V = G.Asr, st = V?.st; if (R.i >= R.end) return; if (!R.lk) { R.lk = 1; setTimeout(() => { if (this.on?.k === 'rt20' && !R.r.length) this.look20(); }, 700); }
     if (!R.r.length && !R.tr) { const m = st === 'load' ? X.wait(V.text) : st === 'fail' ? X.fail : ''; if (m !== R.msg && (m || R.w)) { R.w = m; R.msg = m; R.c = st === 'fail' ? 'no' : ''; this.draw20(); } }
-    if (R.go && performance.now() > R.go) { R.go = 0; R.i++; R.tr = 0; R.msg = R.c = ''; if (R.i >= R.end) { const n = R.r.filter(x => x).length; R.fin = this.u.sim.vc; if (R.end === X.L.length) this.ser20(n > 1 ? 'rtA' : 'rtB'); } else this.look20(); this.draw20(); }
+    if (R.go && performance.now() > R.go) { R.go = 0; R.i++; R.tr = 0; R.msg = R.c = ''; if (R.i >= R.end) { const n = R.r.filter(x => x).length; R.fin = this.u.sim.vc; if (R.end === X.L.length) { this.ser20(n > 1 ? 'rtA' : 'rtB'); this.ser20('rtL'); } } else this.look20(); this.draw20(); }
   }
   // 들린 말이 지금 부를 말과 맞는지 본다. 두 번 어긋나면 그 발음을 배우고 넘어간다
   in20(t, raw) {
