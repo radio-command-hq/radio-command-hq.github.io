@@ -57,11 +57,14 @@ Y.scene = async id => {
   requestAnimationFrame(() => requestAnimationFrame(() => B.classList.add('on'))); const nap = ms => new Promise(r => setTimeout(r, ms)), quit = new Promise(r => { const n = setInterval(() => { if (all) { clearInterval(n); r(); } else if (!Y.on) clearInterval(n); }, 50); });
   try {
     // 소리와 화면을 함께 받는다. 화면이 늦으면 12초까지만 기다리고, 못 받은 화면은 비워 둔 채 이야기를 잇는다
-    const A = []; await Promise.race([quit, nap(12000), Promise.all([Promise.race([nap(6000), Promise.all(L.map(async (q, i) => { A[i] = await Y.clip(X.pk[q.w], q.s); }))]), loadB().then(() => G.Brief.load(id, L)), nap(500)])]);
+    const A = [], KT = () => { let q = 0; const K = L.map((l, i) => { const f = i && L[i - 1].w === l.w ? .16 : .45, d = A[i]?.duration || 1 + l.s.length * .075, a = q, t = a + (i ? f : .7), z = t + d; q = z + (i === L.length - 1 ? 1.3 : L[i + 1].w === l.w ? .22 : .5); return { a, t, z, e: q }; }); return [K, q]; };
+    // 화면을 받는 대로 열고 장면마다 한 번 그려 둔다. 처음 0.5초를 쉬는 동안 함께 한다
+    let late = false; const open = () => { const b = G.Brief; b.open(id, X.path[X.path.indexOf(id) - 1], cv, L); R = b; }, prep = async () => { await loadB(); await G.Brief.load(id, L); if (all || late || !L.length) return; try { open(); if (R.prime) await Promise.race([nap(4000), R.prime(KT()[0])]); } catch (e) { console.warn('brief', e); } };
+    await Promise.race([quit, nap(12000), Promise.all([Promise.race([nap(6000), Promise.all(L.map(async (q, i) => { A[i] = await Y.clip(X.pk[q.w], q.s); }))]), prep(), nap(500)])]); late = true;
     // 시간표: a 문장의 자리, t 말이 시작하는 때, z 끝나는 때, e 다음 문장으로 넘어가는 때
-    let q = 0; const K = L.map((l, i) => { const f = i && L[i - 1].w === l.w ? .16 : .45, d = A[i]?.duration || 1 + l.s.length * .075, a = q, t = a + (i ? f : .7), z = t + d; q = z + (i === L.length - 1 ? 1.3 : L[i + 1].w === l.w ? .22 : .5); return { a, t, z, e: q }; });
+    const [K, q] = KT();
     if (!all && L.length) {
-      try { R = G.Brief; R.open(id, X.path[X.path.indexOf(id) - 1], cv, L); } catch (e) { console.warn('brief', e); R = null; } nx = false;
+      if (!R) try { open(); } catch (e) { console.warn('brief', e); R = null; } nx = false;
       await new Promise(done => { let t = 0, p = performance.now(), i = -1, aw = false, sp = -1; const step = n => {
         if (all || t >= q) return done(); const w = away(); if (w !== aw) { aw = w; R?.hold(w); } if (!w) t += Math.min(n - p, 200) / 1000; p = n;
         if (nx) { nx = false; const k = K.findIndex(k => k.a > t); if (k < 0) return done(); t = K[k].a; if (R) R.jump = 1; T.classList.remove('on'); }
