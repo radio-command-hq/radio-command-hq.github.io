@@ -33,18 +33,18 @@ const pen = (sim, g, e, x = g.x, z = g.z) => sim.pen27(g.w, x, M.h(x, z) + (x ==
 // 벽 너머로 쏠 적: 방금 확인됐고, 말한 표적 둘레에 있고, 곁에 아군이 없다
 S.wall27 = function (s, q, g) { let b = null, bs = -1e9; const t = this.t;
   for (const e of this.men) { if (!e.side || e.state !== 'ok' || !e.known || !stay(this, e, N.known)) continue; const d = near(e, g); if (d > g.w.rg - 4 || d < 12 || !q.any && hyp(e.x - q.x, e.z - q.z) > 42) continue;
-    const v = (e.cm9 ? 200 : e.mg || e.lead || e.rpg ? 25 : 0) - d * .3 + (e === g.w27 ? 15 : 0); if (v <= bs || this.men.some(o => !o.side && o.state !== 'dead' && near(o, e) < 4)) continue; const k = pen(this, g, e); if (k > 0 && k < 1) { bs = v; b = e; } }
+    const v = (e.cm9 ? 200 : e.mg || e.lead || e.rpg ? 25 : 0) - d * .3 + (e === g.wal27 ? 15 : 0); if (v <= bs || this.men.some(o => !o.side && o.state !== 'dead' && near(o, e) < 4)) continue; const k = pen(this, g, e); if (k > 0 && k < 1) { bs = v; b = e; } }
   return b; };
 const sn0 = S.snNow; S.snNow = function (s, q, g) { return sn0.call(this, s, q, g) || this.wall27(s, q, g); };
 // 명령받은 저격수가 바로 보이는 적이 없으면, 벽 너머의 적을 겨눈다
-const pc0 = S.perceive; S.perceive = function (m) { pc0.call(this, m); if (m.side || m.w.g !== 'sr') return; m.w27 = null; const s = m.s, q = s.snipe; if (!q || this.learn || m.goal || s.id !== 'rc' || !s.fo) return;
+const pc0 = S.perceive; S.perceive = function (m) { pc0.call(this, m); if (m.side || m.w.g !== 'sr') return; m.wal27 = null; const s = m.s, q = s.snipe; if (!q || this.learn || m.goal || s.id !== 'rc' || !s.fo) return;
   for (const [e, d] of m.vis) if (e.state === 'ok' && d < m.w.rg && this.scoutFire(s, e)) return;
   // 이미 보고된 적이 가리지 않고 서 있으면 조준경으로 다시 찾아낸다: 그 자리에 있으면 1초, 옮겼으면 3초쯤
   { const t = this.t; let n = 0; for (const e of this.men) { if (!e.side || e.state !== 'ok' || !e.known || t - (e.spotT ?? -99) > N.back || hyp(e.x - q.x, e.z - q.z) > 44) continue; const d = near(e, m); if (d > m.w.rg - 4 || d < 8 || pen(this, m, e) < 1) continue; n++; if (t - (m.lk27 ??= t) > (stay(this, e, N.back) ? 1.2 : 3)) { m.vis.set(e, d); e.spotT = t; e.seen = true; if (s.step?.act === 'snipe') s.step.t1 = t; return; } } if (!n) m.lk27 = undefined; else return; }
-  const e = this.wall27(s, { x: q.x, z: q.z }, m); if (e) { m.w27 = e; m.vis.set(e, near(e, m)); if (s.step?.act === 'snipe') s.step.t1 = this.t; if (!s.wl27 || this.t - s.wl27 > 60) { s.wl27 = this.t; this.rec(s, '자체 판단', `벽 너머의 적을 ${m.w.am ? '대물저격총' : 'K14'}로 관통 사격`); } } };
+  const e = this.wall27(s, { x: q.x, z: q.z }, m); if (e) { m.wal27 = e; m.vis.set(e, near(e, m)); if (s.step?.act === 'snipe') s.step.t1 = this.t; if (!s.wl27 || this.t - s.wl27 > 60) { s.wl27 = this.t; this.rec(s, '자체 판단', `벽 너머의 적을 ${m.w.am ? '대물저격총' : 'K14'}로 관통 사격`); } } };
 S.penHit27 = function (m, T) { const k = pen(this, m, T); return k === 1 ? .3 : k || .1; };
 // 겨눈 적이 몸을 낮춰 가려도, 벽을 뚫거나 머리 위를 스칠 수 있으면 사격을 그만두지 않는다
-S.thru27 = function (m, T) { if (m.side || m.w.g !== 'sr' || !m.s.snipe) return false; if (pen(this, m, T) > 0) { m.w27 = T; return true; } return false; };
+S.thru27 = function (m, T) { if (m.side || m.w.g !== 'sr' || !m.s.snipe) return false; if (pen(this, m, T) > 0) { m.wal27 = T; return true; } return false; };
 S.escOk27 = function (s, u) { return !s.side && !this.learn && INF.test(s.id) && !s.hv && INF.test(u.id) && !u.hv; };
 // 쏠 자리를 찾을 때: 알려진 적이 정말 보이는(또는 벽을 뚫을 수 있는) 자리를 먼저 고른다.
 // 가까이(45m) 없으면 85m까지 넓혀 보되, 적에게서 멀어지는 쪽이나 적 곁으로는 가지 않는다. 11.26은 적이 안 보이는 자리로 두 번 옮기고 끝났다
