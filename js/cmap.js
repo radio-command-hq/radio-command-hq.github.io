@@ -19,6 +19,7 @@ function paint(P, dark) {
   if (M.rail) { ln(M.rail, '#1d1b18', 2.6); g.lineCap = 'butt'; g.setLineDash([3, 3]); ln(M.rail, '#fff', 1.5); g.setLineDash([]); g.lineCap = 'round'; }
   for (const b of M.decks) { g.save(); g.translate(b.x, b.z); g.rotate(-b.r); g.strokeStyle = dark ? '#f1e9cf' : '#222'; g.lineWidth = .9; for (const k of [-1, 1]) { g.beginPath(); g.moveTo(-b.l, k * (b.w - 1)); g.lineTo(b.l, k * (b.w - 1)); g.stroke(); } g.restore(); }
   for (const b of M.buildings) { g.save(); g.translate(b.x, b.z); g.rotate(-b.rot); g.fillStyle = b.st === 'ok' ? (dark ? '#1f1e1c' : '#33302c') : (dark ? '#5d3b30' : '#8d6a5c'); g.fillRect(-b.w / 2, -b.d / 2, b.w, b.d); g.restore(); }
+  for (const l of M.N9?.old9 || []) { g.save(); g.translate(l.x, l.z); g.fillStyle = dark ? '#1f1e1c' : '#33302c'; g.beginPath(); g.moveTo(-3.8, 3.4); g.lineTo(-3.8, -.6); g.arc(0, -.6, 3.8, Math.PI, 0); g.lineTo(3.8, 3.4); g.fill(); g.strokeStyle = dark ? '#c9c2ad' : '#fffaf0'; g.lineWidth = 1; g.beginPath(); g.moveTo(-1.9, -2); g.lineTo(1.9, 1.8); g.moveTo(1.9, -2); g.lineTo(-1.9, 1.8); g.stroke(); g.restore(); } // 막힌 갱도: 가위표를 한 아치. 브리핑 지도와 같은 모양
   return c;
 }
 // 전장 바깥: 낮은 해상도로 넓게 그려 지도를 돌려도 모서리가 비지 않는다. 길과 물길, 철길도 끝까지 잇는다

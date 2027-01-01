@@ -28,7 +28,7 @@ if (FLOW) {
 // ---------- 이겼는데 추가 목표가 남았을 때: 끝낼지 계속할지 고른다. 계속해도 승리는 그대로다 ----------
 const EN = [4, 6, 8], end0 = S.end; S.end = function (win, text, abort) {
   const w = this.won17, g = this.op16; if (w) { if (w.fin) return end0.call(this, win, text, abort); return this.fin17(); }
-  if (!win || abort || M.isC || G.SO9 || this.over || g?.st !== 'on' || window.auto17) return end0.call(this, win, text, abort);
+  if (!win || abort || M.isC || G.SO9 || this.over || g?.st !== 'on' || window.auto17 || M.op === 'city' && this.ms?.ph === 1 /* 시청을 차지한 뒤 역습까지 막아야 본 임무가 끝난다. 여기서 물으면 역습이 시작되지 않는다 */) return end0.call(this, win, text, abort);
   this.won17 = { t: this.t, text, ph: 'ask', lose: G.HQ.lose }; this.zone = null; for (const s of this.squads) if (s.side && !s.x16) s.x17 = 1; this.hq(H.ask); this.rec(null, '상황', '본 임무 완수. 추가 목표를 계속할지 묻는 중');
 };
 S.fin17 = function () { const w = this.won17; if (!w || w.fin || this.over) return; w.fin = 1; this.end(true, w.text); };

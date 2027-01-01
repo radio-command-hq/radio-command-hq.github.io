@@ -50,8 +50,8 @@ const blow = (sim, text, k, by) => { if (sim.over) return; [-13, -4, 5, 13].forE
 // 해체: 다리에 적이 없으면 가까운 분대가 스스로, 또는 명령을 받고 폭약을 뗀다
 const CUT = (sim, dt) => {
   const d = sim.df, t = sim.t; if (d.ph !== 'take' || d.ds.men.some(m => m.state === 'ok') && inn(foes(sim), O.x, O.z, 24)) { if (d.c) { d.c.m.anim = null; d.c.m.hold = 0; d.c = null; } return; } const b = left(d).sort((a, c) => c.p - a.p)[0]; if (!b) return; if (inn(foes(sim), b.x, b.z, 16)) return;
-  let c = d.c; if (!c || c.m.state !== 'ok' || c.m.panic) { const F = mine(sim).filter(m => inf(m.s) && !m.task && !m.panic && !m.mg && m.sup < .4 && hyp(m.x - b.x, m.z - b.z) < 34).sort((a, q) => hyp(a.x - b.x, a.z - b.z) - hyp(q.x - b.x, q.z - b.z)); if (!F[0]) return; c = d.c = { m: F.find(m => !m.lead) || F[0], q: 0 }; }
-  const m = c.m; if (hyp(m.x - b.wx, m.z - b.wz) > 2.4) { m.hold = 0; if (!m.goal || hyp(m.goal.x - b.wx, m.goal.z - b.wz) > 2) { m.goal = null; sim.go(m, b.wx, b.wz, 2, '폭약 해체하러 가는 중'); } return; }
+  let c = d.c; if (!c || c.m.state !== 'ok' || c.m.panic) { const F = mine(sim).filter(m => inf(m.s) && !m.task && !m.panic && !m.mg && !(m.noC > t) && m.sup < .4 && hyp(m.x - b.x, m.z - b.z) < 34).sort((a, q) => hyp(a.x - b.x, a.z - b.z) - hyp(q.x - b.x, q.z - b.z)); if (!F[0]) return; c = d.c = { m: F.find(m => !m.lead) || F[0], q: 0, t }; }
+  const m = c.m; if (hyp(m.x - b.wx, m.z - b.wz) > 2.4) { if (t - c.t > 25) { m.noC = t + 60; d.c = null; return; } /* 길이 막혀 못 가는 병사 대신 다른 병사를 보낸다 */ m.hold = 0; if (!m.goal || hyp(m.goal.x - b.wx, m.goal.z - b.wz) > 2) { m.goal = null; sim.go(m, b.wx, b.wz, 2, '폭약 해체하러 가는 중'); } return; }
   m.goal = m.path = null; m.hold = t + 1; m.st = 1; m.anim = 'loot'; m.animT = t; m.face = Math.atan2(b.x - m.x, b.z - m.z); m.act = '폭약 해체 중'; c.q += dt; if (c.q < 5) return; c.q = 0; b.cut = 1; b.set = 1; if (!left(d).length) { m.anim = null; m.hold = 0; d.c = null; sim.say(m.s, ['brcut'], 2); sim.rec(m.s, '완료', '다리의 폭약을 모두 해체'); }
 };
 // ---------- 2단계 역습 ----------
