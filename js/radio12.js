@@ -11,7 +11,7 @@ G.Tutor = class extends T0 {
   constructor(u) {
     super(u); this.p12 = {}; this.r12 = u.last(); const F = f => this.L.find(f), set = (q, o) => { if (q) Object.assign(q, o); else console.warn('radio12: 단계 없음', o); };
     const v = F(q => q.mic9), k = F(q => q.say === 's2');
-    set(v, { say: 's2n', cmd: T12.first, t: v?.t.replace(/ 짧고 또렷하게 말하면 됩니다\.$/, '') + T12.rule, bad12: T12.bad.who }); set(k, { cmd: T12.first, t: k?.t + T12.rule, bad12: T12.bad.who });
+    set(v, { say: 's2n', cmd: T12.first, t: v?.t.replace(/ 짧고 또렷하게 말하면 됩니다\.$/, '') + T12.rule }); set(k, { cmd: T12.first, t: k?.t + T12.rule });
     set(F(q => q.say === 's4'), { bad12: T12.bad.where }); set(F(q => q.say === 's8c'), { bad12: T12.bad.long, last12: 1 });
   }
   say12(k) { if (this.p12[k]) return; this.p12[k] = 1; this.u.sim.hq(G.SER['r_' + k], { name: '행정보급관', vo: 'ser' }); this.tell(); }

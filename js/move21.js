@@ -10,9 +10,9 @@ D.head.insertAdjacentHTML('beforeend', `<style>
 .pay21>b{display:block;font-size:34px;line-height:1.15;color:var(--gold);font-variant-numeric:tabular-nums}.pay21 .cut21{right:24px;bottom:auto;top:11px;font-size:19px}
 </style>`);
 // 숫자를 a에서 b로 옮긴다. 끝에서 천천히 멎고, 화면에서 사라지면 그만둔다
-const run = (e, a, b, ms, done) => { let t0 = 0; const f = t => { if (!e.isConnected) return; t0 ||= t; const k = Math.min(1, (t - t0) / ms), v = k < 1 ? Math.round(a + (b - a) * (1 - (1 - k) ** 3)) : b; e.textContent = v; k < 1 ? requestAnimationFrame(f) : done?.(); }; e.textContent = a; requestAnimationFrame(f); };
+const run = (e, a, b, ms, done) => { let t0 = 0; const f = t => { if (!e.isConnected) return; t0 ||= t; const k = Math.min(1, (t - t0) / ms), v = k < 1 ? Math.round(a + (b - a) * (1 - (1 - k) ** 3)) : b; e.textContent = v; if (ms === UP && k < 1) G.snd?.count26?.(k); k < 1 ? requestAnimationFrame(f) : done?.(); }; e.textContent = a; requestAnimationFrame(f); };
 // 멎는 순간 한 번 눌러 찍는다
-const stamp = e => e.animate([{ transform: 'scale(1.16)', filter: 'brightness(1.5)' }, { transform: 'none', filter: 'none' }], { duration: 200, easing: 'cubic-bezier(.2,.8,.2,1)' });
+const stamp = e => { G.snd?.stamp26?.(); e.animate([{ transform: 'scale(1.16)', filter: 'brightness(1.5)' }, { transform: 'none', filter: 'none' }], { duration: 200, easing: 'cubic-bezier(.2,.8,.2,1)' }); };
 // ---------- 작전 결과: 받은 전공은 0부터, 보유 전공은 작전 전의 값부터 올라간다 ----------
 let was = null; const s0 = Co.settle; Co.settle = (sim, ...a) => { if (!sim.co9) was = Co.S.pt; return s0(sim, ...a); };
 const tally = () => {
