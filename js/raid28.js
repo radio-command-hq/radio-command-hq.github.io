@@ -7,7 +7,7 @@ Object.assign(G.DF8.normal, { pond: { md: 0, mix: [1, 0], k: .5 }, apple: { md: 
 
 // ---------- 숨어서 시작: 분대마다 시작선 가까이의 나무, 덤불, 둔덕 뒤에 엎드리거나 앉아 있다 ----------
 S.hide28 = function () {
-  const P30 = M.N9?.SP?.start30h; if (P30) { /* 30h 갈매포: 부두의 컨테이너와 모래주머니 벽 뒤에 나뉘어 있다 */ for (const id in P30) { const s = this.byId[id], [x, z, g] = P30[id]; if (!s) continue; s.men.forEach((m, i) => { const w = M.nearWalk(x + (i & 1) * 1.5, z + (i - (s.men.length - 1) / 2) * g); m.x = w[0]; m.z = w[1]; m.goal = m.path = null; m.st = 1; m.dir = m.face = -Math.PI / 2; m.act = '엄폐하고 대기'; }); const c = this.mid(s); s.ax = c.x; s.az = c.z; s.hid28 = 1; } return; }
+  const P30 = M.N9?.SP?.start30h; if (P30) { /* 30h 갈매포: 부두의 컨테이너와 모래주머니 벽 뒤에 나뉘어 있다 */ for (const id in P30) { const s = this.byId[id], [x, z, g, E] = P30[id]; if (!s) continue; s.men.forEach((m, i) => { const w = M.nearWalk(x + (i & 1) * (E ? -1.5 : 1.5), z + (i - (s.men.length - 1) / 2) * g); m.x = w[0]; m.z = w[1]; m.goal = m.path = null; m.st = 1; m.dir = m.face = E ? Math.PI / 2 : -Math.PI / 2; m.act = '엄폐하고 대기'; }); const c = this.mid(s); s.ax = c.x; s.az = c.z; s.hid28 = 1; } return; }
   const O = this.T.objective, U = []; for (const [id, r] of [['p1', -17], ['p2', -2], ['p3', 21], ['rc', -31], ['p4', 34]]) {
     const s = this.byId[id]; if (!s) continue; const [cx, cz] = M.hl(0, r), L = [];
     for (let f = -9; f <= 9; f++) for (let k = -10; k <= 10; k++) { const x = cx + f, z = cz + k, q = M.ci(x, z); if (!M.walk[q] || M.wet[q] || M.trenchG[q] || M.pavD(x, z) < 4 || this.inb({ x, z }) >= 0) continue; L.push([x, z, M.coverAt(x, z, O.x, O.y) * 7 - hyp(f, k) * .45 + Math.random()]); }

@@ -63,8 +63,8 @@ if (OP === 'port' && !G.SO9) {
   const g0 = S.gearUp; S.gearUp = function (...a) { const r = g0.apply(this, a); this.squads = this.squads.filter(s => { if (!s.side || s.x16) return true; delete this.byId[s.id]; return false; }); this.men = this.men.filter(m => !m.side || m.s.x16); this.men.forEach((m, i) => { m.i = i; }); this.res = this.res2 = null; if (this.atgm) this.atgm = []; if (this.ms) this.ms.cars = this.armor.filter(o => !o.dummy); this.armor = this.armor.filter(o => o.dummy); for (const m of this.op16?.s.men || []) m.state = 'ride'; return r; };
   const c0 = S.command; S.command = function () { c0.call(this); const g = this.op16; if (g && g.st !== 'hid' && !g.in17) { g.in17 = 1; for (const m of g.s.men) if (m.state === 'ride') m.state = 'ok'; } };
   // 탑승 지점: 땅의 고리, 화면 이름표, 지도 표시
-  const SP = M.N9.SP, W = M.nearWalk(...SP.gang), on = sim => sim.ms?.cm && !sim.over, l0 = G.msLab, m0 = G.msMap, d0 = G.clayDraw; let ring;
+  const SP = M.N9.SP, W = [SP.bz.x, SP.bz.z], on = sim => sim.ms?.cm && !sim.over, l0 = G.msLab, m0 = G.msMap, d0 = G.clayDraw;
   G.msLab = (label, rig, sim) => { l0?.(label, rig, sim); if (on(sim)) label('sq tk', `<b>${X.port.gate}</b><small>${X.port.gateS}</small>`, W[0], M.h(...W) + 2.4 + rig.d * .012, W[1]); }; G.msMap = (sim, box) => { m0?.(sim, box); if (on(sim)) box(W[0], W[1], '#4aa8ff', 0, X.port.gate); };
-  G.clayDraw = (sim, scene) => { d0?.(sim, scene); if (!on(sim)) { if (ring) ring.visible = false; return; } if (!ring) { const T = G.THREE; ring = new T.Mesh(new T.RingGeometry(2.6, 3.2, 48).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: 0x4aa8ff, transparent: true, opacity: .85, depthWrite: false })); ring.position.set(W[0], M.h(...W) + .12, W[1]); ring.renderOrder = 3; scene.add(ring); } ring.visible = true; const k = 1 + .12 * Math.sin(performance.now() * .004); ring.scale.set(k, 1, k); };
+  G.clayDraw = (sim, scene) => { d0?.(sim, scene); G.P120?.ring(sim, scene); }; /* p120 탑승 구역은 port120.js가 그린다 */
 }
 })(window);
