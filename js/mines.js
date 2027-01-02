@@ -40,7 +40,7 @@ S.mineLay = function (s, k) {
 // 병사가 걸어가 설치하고 돌아온다. 크레모아와 같은 일감(clay)을 써서 새 명령을 받으면 똑같이 멈춘다
 const put0 = S.clayPut; S.clayPut = function (m) {
   const k = m.task, mk = k.mk; if (!mk) return put0.call(this, m);
-  const q = k.q, t = this.t, s = m.s, nm = B[mk].nm, key = B[mk].key, stop = () => { m.task = m.anim = null; }; m.tgt = null; if (t - s.contactT < 2.5 || t - k.t > 55 || !(s[key] > 0)) { stop(); return; }
+  const q = k.q, t = this.t, s = m.s, nm = B[mk].nm, key = B[mk].key, stop = () => { m.task = m.anim = null; }; m.tgt = null; if (t - s.contactT < 2.5 || t - k.t > (q.far40t ? 130 : 55) || !(s[key] > 0)) { stop(); return; }
   if (!k.st) { m.st = 0; m.act = nm + ' 설치하러 가는 중'; if (near(m, q) > 1.4) { if (!m.goal) { if ((k.tr = (k.tr || 0) + 1) > 10) { stop(); return; } this.go(m, q.x - Math.sin(q.dir) * .7, q.z - Math.cos(q.dir) * .7, 2, m.act); } return; } m.goal = m.path = null; k.st = 1; k.t1 = t; return; }
   m.st = 1; m.anim = 'loot'; m.animT = t; m.face = q.dir; m.act = nm + (mk === 'at' ? ' 묻는 중' : ' 설치 중'); if (t - k.t1 < (mk === 'at' ? B.at.put || 6 : 4)) return;
   s[key]--; this.mines.push({ ...q, k: mk, s, by: m, t }); stop(); this.note(m, `${G.josa(nm, '을', '를')} 설치했다`); if (s.ax !== undefined) this.go(m, s.ax, s.az, 2, '제자리로');
@@ -85,7 +85,7 @@ S.mineTick = function () {
   for (const s of this.squads) {
     if (!P4(s) || !(s.fl0 || s.tm0)) continue; const k = s.fl0 ? 'fl' : 'at', d = this.df, dep = d && (d.ph === 'dep' || d.ph === 'rest');
     // 다리 방어의 배치와 재정비 때는 크레모아처럼 스스로 설치한다
-    if (dep && left(s, k) > 0 && s.R) { const c = this.mid(s); if (hyp(c.x - this.T.objective.x, c.z - this.T.objective.y) < 105) s.mnW ||= t; }
+    if (0) { /* 12.1 스스로 설치하는 것은 mine40t.js */ const c = this.mid(s); if (hyp(c.x - this.T.objective.x, c.z - this.T.objective.y) < 105) s.mnW ||= t; }
     if (s.mnW && left(s, k) > 0 && !s.men.some(m => m.task?.k === 'clay') && settled(this, s)) { s.mnS = (s.mnS || 0) + 1; if (s.mnS > 6) { s.mnS = 0; if (!this.mineLay(s, k) && (s.mnN = (s.mnN || 0) + 1) > 3) { s.mnN = 0; s.mnW = 0; if (!dep) this.fail(s, k === 'at' ? '가까이에 차량이 지날 길이 없습니다. 길목을 정해 주십시오' : '설치할 자리까지 갈 수 없습니다'); } } } else s.mnS = 0;
   }
 };

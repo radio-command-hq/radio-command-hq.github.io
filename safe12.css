@@ -11,3 +11,6 @@ body.map12:not(.map)::after{content:"3D 화면이 꺼져 있습니다. M 키로 
 
 /* 끊긴 동안 뒤가 하얗게 비지 않게 */
 html:has(#gl12), html:has(#gl12) body { background: #0b0c08 !important; }
+
+#cut12 .x40u{margin-left:8px;font-weight:500}#cobox footer span.r12{align-self:center;margin-left:auto;padding:0 6px;color:var(--gold);font-size:15px;font-weight:600}
+#pst40u{margin:14px 0 4px}#pst40u.hide{display:none}#pst40u p{margin:0 0 8px;font-weight:600}#pst40u button{display:block;width:100%;margin:6px 0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

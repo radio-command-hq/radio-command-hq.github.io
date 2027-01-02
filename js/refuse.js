@@ -39,7 +39,7 @@ const ff0 = S.friendlyHit; S.friendlyHit = function (e, by) {
 };
 // ---------- 좌표에 쏘라는 명령: 민간인이나 아군 차량이 있으면 아군이 가까울 때처럼 묻는다. 그래도 쏘라면 쏜다 ----------
 const dst = (a, x, z) => Math.hypot(a.x - x, a.z - z), CIVS = sim => (sim.civ || []).filter(c => !c.sol && !c.hid && (c.st === 'ok' || c.st === 'hurt'));
-const VEH = sim => [...(sim.trucks || []).filter(k => k.st !== 'dead' && k.st !== 'burn' && k.st !== 'base').map(k => ['보급 트럭', k]), ...(sim.conv || []).filter(k => k.st !== 'dead' && !(k.hp <= 0)).map(k => ['호송 차량', k]), ...(sim.col || []).filter(k => k.st !== 'dead').map(k => ['기갑 부대', k]), ...(sim.tks || []).filter(k => k.st === 'ok').map(k => ['아군 전차', k])].filter(q => q[1].x !== undefined);
+const VEH = sim => [...(sim.trucks || []).filter(k => k.st !== 'dead' && k.st !== 'burn' && k.st !== 'base').map(k => [G.tkNm40(k, sim), k]), ...(sim.conv || []).filter(k => k.st !== 'dead' && !(k.hp <= 0)).map(k => ['호송 차량', k]), ...(sim.col || []).filter(k => k.st !== 'dead').map(k => ['기갑 부대', k]), ...(sim.tks || []).filter(k => k.st === 'ok').map(k => ['아군 전차', k])].filter(q => q[1].x !== undefined);
 const id0 = S.inDanger; S.inDanger = function (x, z, r) {
   const L = id0.call(this, x, z, r); this.dg9 = null; if (M?.isC) return L; const n = CIVS(this).filter(c => dst(c, x, z) < r).length, V = new Map(); for (const [nm, k] of VEH(this)) if (dst(k, x, z) < r * .7) V.set(nm, (V.get(nm) || 0) + 1);
   if (n) L.push({ s: { id: 'civ', name: `민간인 ${n}명`, men: [], v9: 1 }, n, h: 0, go: 0 }); for (const [nm, k] of V) L.push({ s: { id: 'veh', name: nm, men: [], v9: 1 }, n: k, h: 0, go: 0 }); if (n || V.size) this.dg9 = { t: this.t, k: n ? 'wciv' : L.some(o => !o.s.v9) ? null : 'wcar' }; return L;

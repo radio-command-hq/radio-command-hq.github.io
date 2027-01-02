@@ -76,7 +76,7 @@ S.dfRest = function () { const d = this.df; d.ph = 'rest'; d.restT = B.rest; thi
 S.dfCommand = function () {
   const d = this.df, t = this.t, dt = Math.min(1, t - (d.lt ?? t)); d.lt = t; if (this.k9T && !this.k9S && t >= this.k9T && !this.over) { this.k9S = 1; this.k9('aready'); } this.foeLaunch(); this.nin = [0, 0]; this.need = 5; this.stale(); if (this.over) return; this.dfGone();
   const fr = mine(this), en = foes(this), f = inn(fr, O.x, O.z, 22), e = inn(en.filter(m => !m.s.flee), O.x, O.z, 22); d.f = f; d.e = e;
-  if (fr.filter(m => m.s.id !== 'mt' && !m.s.hv).length <= 4) return this.end(false, '중대가 전투력을 잃었습니다.');
+  if (!/^(?:safe|ctr|adv)$/.test(d.x || '') && fr.filter(m => m.s.id !== 'mt' && !m.s.hv).length <= 4) return this.end(false, '중대가 전투력을 잃었습니다.');
   if (d.ph === 'take') { if (f >= 4 && !e && !left(d).length && !inn(en, O.x, O.z, 30)) { d.tk = t; this.hq(H.brtake); this.dfFlee(); d.broke = 0; this.dfRest(); } return; }
   if (d.ph === 'rest') { d.restT -= dt; if (!d.rk && d.restT < 14 && (d.w === 0 || D(this) > 1)) { d.rk = 1; const q = this.rzBest?.(); this.rocketStrike?.(q ? { x: q.x, z: q.z } : { x: O.x + 28, z: O.z + 8 }); /* 적 방사포(mrl.js): 첫 역습 직전, 어려움은 두 번째 역습 직전에도. 다리는 무너지지 않는다 */ } if (d.restT <= 0) this.dfWave(); return; }
   if (d.ph === 'cross') return this.crTick(dt); if (d.ph !== 'wave') return;
@@ -87,7 +87,7 @@ S.dfCommand = function () {
   if (d.broke && !d.held && !inn(en, O.x, O.z, 26) && t - d.broke > 3) { if (d.w >= B.cars.length) return this.crInit(); this.dfRest(); this.hq(H.dfrest); }
 };
 // ---------- 3단계 기갑 부대 도하 ----------
-let RD = null, CL = null, SE = 0; const road = () => { RD = M.drive(388, 173, 92, 124).map(p => p[0] > 200 && p[0] < 217 ? [p[0], 151.2] : p); CL = [0]; for (let i = 1; i < RD.length; i++) CL.push(CL[i - 1] + hyp(RD[i][0] - RD[i - 1][0], RD[i][1] - RD[i - 1][1])); SE = arc(134, 135); };
+let RD = null, CL = null, SE = 0; const road = () => { RD = [...M.drive(388, 173, 92, 124), [60, 118], [30, 114.6], [6, 113]] /* 40m 서쪽 맵 끝까지 */.map(p => p[0] > 200 && p[0] < 217 ? [p[0], 151.2] : p); CL = [0]; for (let i = 1; i < RD.length; i++) CL.push(CL[i - 1] + hyp(RD[i][0] - RD[i - 1][0], RD[i][1] - RD[i - 1][1])); SE = arc(134, 135); };
 const P = s => { let i = 1; while (i < RD.length - 1 && CL[i] < s) i++; const u = clamp((s - CL[i - 1]) / (CL[i] - CL[i - 1] || 1), 0, 1); return [mix(RD[i - 1][0], RD[i][0], u), mix(RD[i - 1][1], RD[i][1], u)]; }, hd = s => { const a = P(s - 2.5), b = P(s + 2.5); return Math.atan2(b[0] - a[0], b[1] - a[1]); }, arc = (x, z) => { let b = 0, bd = 1e9; for (let s = 0; s < CL[CL.length - 1]; s += 1.5) { const p = P(s), d = hyp(p[0] - x, p[1] - z); if (d < bd) { bd = d; b = s; } } return b; };
 G.brRoad = () => { if (!RD) road(); return { RD, SE, P, len: CL[CL.length - 1] }; };
 const LIVE = k => k.st !== 'dead', GO = d => d.go > 0;
@@ -109,14 +109,16 @@ S.crTick = function (dt) {
   if (d.go < 1 && t > d.nag && L.every(k => k.v < .1)) { d.nag = t + 110; if (t - this.ordT > 8) this.hq(H.brnag); }
 };
 const hit = (sim, k, v, by, how) => {
-  if (k.st === 'dead' || sim.over) return; const d = sim.df, t = sim.t; k.hp -= v; k.hT = d.hotT = t; if (k.hp > .02) { sim.rec(null, '피해', `기갑 부대 ${k.nm} 피격 (${how}). 계속 이동 가능`); return; }
-  k.st = 'dead'; k.dT = t; k.v = 0; sim.fx.push({ k: 'armdead', a: k }); sim.rec(null, '피해', `기갑 부대 ${k.kd === 'k2' ? '전차' : '장갑차'} ${k.nm} 파괴 (${how})`); if (!d.hs) { d.hs = 1; sim.hq(H.brhit); }
+  if (k.st === 'dead' || sim.over) return; const d = sim.df, t = sim.t; k.hp -= v; k.hT = d.hotT = t; if (k.hp > .02) { sim.rec(null, '피해', `${G.ear40o.nmOf(k)} 피격 (${how}). 계속 이동 가능`); return; }
+  k.st = 'dead'; k.dT = t; k.v = 0; sim.fx.push({ k: 'armdead', a: k }); sim.rec(null, '피해', `${G.ear40o.nmOf(k)} 파괴 (${how})`); if (!d.hs) { d.hs = 1; sim.hq(H.brhit); }
 };
+G.BR40m = { B, O, D, P, hd, arc, road, fin, squad, place, mine, foes, inn, at, pt, near, hit, inf, rnd, wrap, LIVE, end: () => SE, len: () => CL[CL.length - 1], EDGE };
 const bv0 = S.blastVeh; S.blastVeh = function (x, z, r, by, s, pz) { bv0.call(this, x, z, r, by, s, pz); const d = this.df; if (!d) return;
   if (s > 3 && !by?.side && M.deckAt?.(x, z)) { d.hp -= .17; if (!d.k9w) { d.k9w = 1; this.info({ id: 'ro', name: '행정보급관', men: [] }, T.k9hit); } if (d.hp <= 0) blow(this, T.fell, 'brfell', by); }
-  for (const k of this.col || []) if (LIVE(k) && k.s > k.sw - 30) { const q = hyp(k.x - x, k.z - z), k2 = k.kd === 'k2'; if (s > 3 && !by?.side ? q < 5 : false) hit(this, k, 1, by, 'K9 포탄'); else if (!by?.side) continue; else if (pz === 1 && q < 3.6) hit(this, k, 1, by, '대전차 미사일'); else if (s > .6 && q < 3) hit(this, k, k2 ? .2 : .45, by, '대전차 로켓'); }
+  for (const k of this.col || []) if (LIVE(k) && k.s > k.sw - 30) { const q = hyp(k.x - x, k.z - z), k2 = k.kd === 'k2'; if (s > 3 && !by?.side ? q < 5 : false) hit(this, k, 1, by, 'K9 포탄'); else if (!by?.side) continue; else if (pz === 1 && q < 3.6) hit(this, k, 1, by, '대전차 미사일'); else if (s > .6 && q < 3) this.bw === '전차포' ? hit(this, k, k2 ? .42 : 1, by, '전차포') : hit(this, k, k2 ? .2 : .45, by, '대전차 로켓'); }
 };
 const COL = (sim, dt) => {
+  if (G.X40m) return G.X40m.col(sim, dt); // 40m 기갑 부대의 움직임과 사격은 cross40m.js
   const d = sim.df, t = sim.t; let front = null; for (const k of sim.col) {
     if (k.st === 'dead') continue; let want = GO(d) ? B.spd : k.s < k.sw ? 6.5 : 0; if (GO(d) && k.s > Math.min(CL[CL.length - 1] - 2, SE + 38) - (k.no - 1) * 10.5) want = 0; if (!GO(d) && k.s > k.sw + 1) want = 0; if (front) want = Math.min(want, Math.max(0, (front.s - k.s - 10.5) * 1.1)); let side = 0;
     for (const f of [5, 9, 13]) { const p = P(k.s + f), h = hd(k.s + f); for (const o of sim.armor) if (o.state === 'ok' && !o.bk && hyp(o.x - p[0], o.z - p[1]) < 7) want = 0; for (const o of sim.col) if (o !== k && o.st === 'dead' && hyp(o.x - p[0], o.z - p[1]) < 5.5) side = (o.lat || 0) > 0 ? -2.4 : 2.4; for (const m of sim.men) if (f < 10 && m.state === 'ok' && !m.side && k.v > .3 && hyp(m.x - p[0], m.z - p[1]) < 2.8 && t > (m.cv9 || 0)) { m.cv9 = t + 3; const c = Math.cos(h), s = Math.sin(h), q = (m.x - p[0]) * c - (m.z - p[1]) * s < 0 ? -1 : 1, w = M.nearWalk(m.x + c * q * 4, m.z - s * q * 4); m.hold = 0; sim.go(m, w[0], w[1], 2, '차량을 비켜 주는 중'); } }
@@ -145,8 +147,8 @@ const named = (t, W) => W.squads.filter(s => !s.side && (t.includes(s.kn) || t.i
 const send0 = S.send; S.send = function (text, via, H9) {
   const d = this.df; if (!d || this.over) return send0.call(this, text, via, H9); const t = G.canon(text), log = () => { this.log('CO', '중대장', text); this.fx.push({ k: 'radio' }); this.stats.orders++; this.ordT = this.t; const R = this.cR = { n: this.hist.length + 1, t: this.t, text, via, g: [], log: [] }; this.hist.push(R); return R; };
   if (d.ph === 'rest' && /(?:준비|배치)\s*(?:를|가)?\s*(?:다\s*)?(?:완료|끝|됐|되었|마쳤)/.test(text)) { log(); return void this.dfReady(); }
-  if (ARM.test(t) && (AGO.test(t) || AST.test(t)) && !NOT.test(t) && !NUM.test(t) && (/기갑/.test(t) || !named(t, this).length)) {
-    const R = log(), ro = { id: 'ro', name: '통신병', men: [] }; if (d.ph !== 'cross') return this.fail(null, T.no); const stop = AST.test(t); if (stop ? d.go < 1 : d.go > 0) return this.info(ro, stop ? T.off : T.on); d.go = stop ? 0 : 1; if (stop) d.nag = this.t + 70; R.g.push({ ids: ['hq'], steps: [{ act: stop ? 'brstop' : 'brgo' }] }); this.later(.6, () => !this.over && this.hq(stop ? H.brstop : H.brgo)); return;
+  if (ARM.test(t) && (AGO.test(t) || AST.test(t)) && !NOT.test(t) && !NUM.test(t) && (/기갑(?!조)/.test(t) || !named(t, this).length)) {
+    const R = log(), ro = { id: 'ro', name: '통신병', men: [] }; if (d.ph !== 'cross') return this.fail(null, T.no); const stop = AST.test(t); if (stop ? d.go < 1 : d.go > 0) return this.info(ro, stop ? T.off : T.on); if (!stop && this.gate40m?.()) return; d.go = stop ? 0 : 1; if (stop) d.nag = this.t + 70; R.g.push({ ids: ['hq'], steps: [{ act: stop ? 'brstop' : 'brgo' }] }); this.later(.6, () => !this.over && this.hq(stop ? H.brstop : H.brgo)); return;
   }
   if (CH.test(t) && CU.test(t) && !named(t, this).length) { const s = this.squads.filter(s => inf(s) && this.ok(s).length > 1).sort((a, b) => near(this.mid(a), O) - near(this.mid(b), O))[0]; if (s) text = s.name + ' ' + text; } return send0.call(this, text, via, H9);
 };
@@ -184,7 +186,7 @@ let rb = null; G.dfHud = (sim, $, set, dome) => {
   set(C, 'className', 'df ' + X[0]); set($('capt'), 'textContent', X[1]); set($('caps'), 'textContent', X[2]); $('capb').style.width = Math.round((X[3] || 0) * 100) + '%'; set($('capn'), 'textContent', ''); dome.material.uniforms.p.value = d.held ? d.loseT / B.lose : 0; dome.material.uniforms.m.value = d.held ? 2 : d.ph === 'wave' ? 1 : 0;
 };
 G.msLab = (label, rig, sim) => { const d = sim.df; if (!d || sim.over) return; if (d.know && d.ph === 'take') for (const b of left(d)) label('sq tk', `<b>${T.charge}</b>`, b.x, M.h(b.x, b.z) + 1.6 + rig.d * .008, b.z); for (const k of sim.col || []) if (LIVE(k) && k.kd === 'apc') label('sq tk', `<b>${T.apc(k.nm)}</b>`, k.x, M.h(k.x, k.z) + 3.4 + rig.d * .012, k.z); };
-G.msMap = (sim, box) => { const d = sim.df; if (!d) return; if (d.know && d.ph === 'take') for (const b of left(d)) box(b.x, b.z, '#e2571b', 0, ''); for (const k of sim.col || []) if (LIVE(k)) box(k.x, k.z, '#4f9be8', 0, k.kd === 'k2' ? '전' : '장'); };
+G.msMap = (sim, box) => { const d = sim.df; if (!d) return; if (d.know && d.ph === 'take') for (const b of left(d)) box(b.x, b.z, '#e2571b', 0, ''); for (const k of sim.col || []) if (LIVE(k)) box(k.x, k.z, '#4f9be8', 0, '아군'); };
 // ---------- 그림: 폭약, 장갑차. 전차는 오스카 전차를 그리는 곳에 넘긴다 ----------
 const sd0 = G.specDraw; if (sd0) G.specDraw = (sim, scene, cam, label) => { const K = (sim.col || []).filter(k => k.kd === 'k2'); if (!K.length) return sd0(sim, scene, cam, label); const t0 = sim.tks, u = G.Spec?.UN?.kt, n0 = u?.name; sim.tks = [...(t0 || []), ...K]; if (u && !t0?.length) u.name = '전차'; try { return sd0(sim, scene, cam, label); } finally { sim.tks = t0; if (u) u.name = n0; } };
 const ap = new Map(), cd0 = G.clayDraw; G.clayDraw = (sim, scene) => {

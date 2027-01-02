@@ -1,7 +1,7 @@
 // 소리: 총성과 폭발은 CC0 실제 녹음(sfx 폴더), 나머지는 코드로 만든다. 시작 화면에서도 쓰므로 다른 파일에 기대지 않는다
 (function (G) {
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), rnd = (a, b) => a + Math.random() * (b - a);
-const SET = { ar: 2, arf: 2, ak: 4, akf: 4, mg: 5, mo: 2, pp: 3, sr: 2, gl: 2, gl29d: 2, clk: 6, boom: 3, mor: 2, inc: 2, whi: 2, how: 2 }, GUN = { 'K2C1': ['ar', 1, .8], 'K2': ['ar', .97, .8], 'K3': ['ar', .92, 1], 'K2 + K201': ['ar', 1.02, .8], 'K15': ['ar', .88, 1], 'K14': ['sr', .95, 1.25], '12.7mm 대물저격총': ['sr', .7, 1.7], '모신나강': ['mo', 1, 1], 'PPSh-41': ['pp', 1, .7], '백두산 권총': ['pp', 1.12, .55], 'DP-28': ['mg', .9, .95], '88식 계열': ['ak', 1, .8], '73식': ['mg', .97, 1] };
+const SET = { ar: 2, arf: 2, ak: 4, akf: 4, mg: 5, mo: 2, pp: 3, sr: 2, gl: 2, gl29d: 2, clk: 6, boom: 3, mor: 2, inc: 2, whi: 2, how: 2 }, GUN = { 'K2C1': ['ar', 1, .8], 'K2': ['ar', .97, .8], 'K3': ['ar', .92, 1], 'K2 + K201': ['ar', 1.02, .8], 'K15': ['ar', .88, 1], 'K14': ['sr', .95, 1.25], '12.7mm 대물저격총': ['sr', .7, 1.7], '모신나강': ['mo', 1, 1], 'PPSh-41': ['pp', 1, .7], '백두산 권총': ['pp', 1.12, .55], 'K5 권총': ['pp', 1.12, .55], 'DP-28': ['mg', .9, .95], '88식 계열': ['ak', 1, .8], '73식': ['mg', .97, 1] };
 const SHOTS = new Set(['ar', 'arf', 'ak', 'akf', 'mo', 'pp', 'mg']), FAR = { ar: 'arf', ak: 'akf', mg: 'akf', mo: 'akf', pp: 'akf' };
 G.Sound = class {
   constructor() { this.n = 0; this.v = { fx: 70, mu: 40, vo: 56, n: 2 }; try { const o = JSON.parse(localStorage.getItem('vol') || '{}'); if (!o.n && o.vo === 45) delete o.vo; delete o.n; Object.assign(this.v, o); } catch { } } // 목소리 기본값을 45에서 56으로 올렸다. 직접 고른 값은 그대로 둔다

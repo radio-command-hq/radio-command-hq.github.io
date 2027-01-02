@@ -36,20 +36,20 @@ S.clayBoom = function (c, by, how) {
   this.bw = '크레모아'; for (const [e, d] of E) { e.sup = Math.min(1, e.sup + .7); e.shock = this.t + 2; if (Math.random() < killP(c, e, d) * (d > REACH ? .3 : 1)) { const w = e.state === 'ok'; this.hurt(e, by, true); if (w && e.state !== 'ok' && e.side) n++; } } this.bw = ''; this.rec(c.s, '결과', `크레모아 격발 (${how}), ${n}명 쓰러뜨림`); return n;
 };
 const friendIn = (sim, c) => sim.men.some(m => !m.side && (m.state === 'ok' || m.state === 'down') && (inArc(c, m, REACH + 4, HALF + .15) >= 0 || hyp(m.x - c.x, m.z - c.z) < BACK));
-const oper = (sim, c) => sim.ok(c.s).filter(m => !m.panic && hyp(m.x - c.x, m.z - c.z) < 50).sort((a, b) => near(a, c) - near(b, c))[0];
+const oper = (sim, c) => (c.a40t ? sim.men.filter(m => m.state === 'ok' && P4(m.s)) : sim.ok(c.s)).filter(m => !m.panic && hyp(m.x - c.x, m.z - c.z) < 50).sort((a, b) => near(a, c) - near(b, c))[0];
 S.clayOk = function (s) { return this.clays.some(c => c.s === s && !friendIn(this, c) && oper(this, c)); };
 S.clayTick = function () {
   const t = this.t; if (this.over) return;
   for (const c of this.clays.slice()) {
     if (t < (c.s.clT || 0)) continue; const E = this.men.filter(e => e.side && e.state === 'ok').map(e => [e, inArc(c, e, REACH, HALF)]).filter(q => q[1] >= 0); if (!E.length || !E.some(q => q[0].seen || q[1] < 12)) continue;
     // 지금 터뜨리면 쓰러질 만한 수를 어림한다. 적이 코앞까지 오면 적은 수라도 터뜨린다
-    const v = E.reduce((a, [e, d]) => a + killP(c, e, d), 0), close = E.some(q => q[1] < 6), more = E.length < 3 && this.men.some(e => e.side && e.state === 'ok' && e.goal && !E.some(q => q[0] === e) && hyp(e.x - c.x, e.z - c.z) < REACH + 14); if (!(v >= 1.6 || v >= 1.15 && !more || close && v > .5)) continue; if (friendIn(this, c)) continue; const by = oper(this, c); if (!by) continue;
+    const v = E.reduce((a, [e, d]) => a + killP(c, e, d), 0), close = E.some(q => q[1] < (c.a40t ? 12 : 6)), more = E.length < 3 && this.men.some(e => e.side && e.state === 'ok' && e.goal && !E.some(q => q[0] === e) && hyp(e.x - c.x, e.z - c.z) < REACH + 14); if (!(v >= 1.6 || v >= 1.15 && !more || close && v > .5)) continue; if (friendIn(this, c)) continue; const by = oper(this, c); if (!by) continue;
     c.s.clT = t + 1.6; this.shout(by, '크레모아!', 1); this.clayBoom(c, by, '분대 판단'); this.say(c.s, ['clayfire'], 1, 'clayfire', 8);
   }
   for (const s of this.squads) {
     if (!P4(s) || !s.cl0) continue; const d = this.df, dep = d && d.ph === 'rest', c = this.mid(s);
     // 배치와 재정비 때는 자리를 옮기면 거두어 새 자리에 다시 설치한다
-    if (dep) { const far = this.clays.filter(q => q.s === s && hyp(q.x - c.x, q.z - c.z) > 46); if (far.length && settled(this, s)) { this.clays = this.clays.filter(q => !far.includes(q)); s.cl += far.length; } if (s.cl > 0 && s.R && hyp(c.x - this.T.objective.x, c.z - this.T.objective.y) < 105) s.clW ||= t; }
+    if (dep) { const far = this.clays.filter(q => q.s === s && hyp(q.x - c.x, q.z - c.z) > 46); if (far.length && settled(this, s)) { this.clays = this.clays.filter(q => !far.includes(q)); s.cl += far.length; } /* 12.1 새 자리에 설치하는 것은 mine40t.js */ }
     if (s.clW && s.cl > 0 && !s.men.some(m => m.task?.k === 'clay') && settled(this, s)) { s.clS = (s.clS || 0) + 1; if (s.clS > 6) { s.clS = 0; if (!this.clayLay(s) && (s.clN = (s.clN || 0) + 1) > 3) { s.clN = 0; s.clW = 0; if (!dep) this.fail(s, G.TX.clay.far); } } } else s.clS = 0;
   }
 };

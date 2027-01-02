@@ -23,7 +23,7 @@ X.boom = function (e, cam) {
   // 여러 발이 잇달아 터지면 뒤따르는 발의 연기를 조금 줄여 느려지지 않게 한다
   const now = G.sim?.t || 0, Z = this.b13 = (this.b13 || []).filter(t => now - t < 4 && now >= t); if (k9) Z.push(now); const Q = (D > 230 ? .55 : D > 130 ? .8 : 1) * (G.lite ? .5 : 1), many = k9 && Z.length > 2, Qs = Q / Math.sqrt(1 + Math.max(0, Z.length - 2) * .2), N = (n, f, q = Q) => { n = Math.max(1, Math.round(n * q)); for (let i = 0; i < n; i++) this.add(f(i, n)); };
   const dirt = wet ? [.62, .68, .7] : pv ? [.2, .19, .18] : [.17, .13, .092], dust = wet ? [.74, .79, .81] : pv ? [.46, .445, .42] : [.45, .4, .325], wa = this.wa13 ??= rnd(TAU), wx = Math.cos(wa), wz = Math.sin(wa);
-  if (e.s > 1) this.world.crater(x, z, k9 ? 3.8 : 1.7); if (k9) this.wh = 0; this.light(x, y + p.L[0], z, p.L[1] * 1.15, p.L[2]); this.shk = Math.min(1.5, (this.shk || 0) + p.L[3] / (D + 14));
+  if (e.s > 1) this.world.crater(x, z, M.crS(e.s, e.pz)); if (k9) this.wh = 0; this.light(x, y + p.L[0], z, p.L[1] * 1.15, p.L[2]); this.shk = Math.min(1.5, (this.shk || 0) + p.L[3] / (D + 14));
   // 섬광: 짧고 세다
   { const [s, l, h] = p.fl; this.add({ x, y: y + h, z, s, g: s * 3.4, l, c: [3.6, 2.4, 1.1], a: 1, k: 2 }); this.add({ x, y: y + h, z, s: s * .5, g: s, l: l * 1.1, c: [7.4, 5.8, 3.6], a: 1, k: 2 }); }
   // 불덩이: 안에서 밖으로 부풀고 곧 검은 연기로 식는다. 불꽃 갈래가 삐죽삐죽 뻗는다

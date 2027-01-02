@@ -48,7 +48,7 @@ const shelter = (W, s, A) => {
 // ---------- 3. 무엇으로 부술지 묻기 ----------
 const have = (W, s) => { const l = W.ok(s); return [s.c4 > 0 && 'c4', l.some(m => m.nade > 0) && 'nd', l.some(m => m.pz > 0) && 'pz'].filter(Boolean); };
 const LN = G.LN29a; Object.assign(LN, { bk29a: 'C4로 합니까, 수류탄으로 합니까?', bp29a: 'C4로 합니까, 판처로 합니까?', ba29a: 'C4, 판처, 수류탄 가운데 무엇으로 합니까?', sb29a: '벙커 때문에 쏠 자리가 없습니다. 보이면 바로 쏘겠습니다.' });
-const go = (W, s, e, k) => { const q = W.read9(`${s.name} ${CMD[k](e.n)}`)?.[0]?.steps; s.bw29a = null; if (!q?.length) return W.fail(s, '벙커가 이미 멈췄습니다'); q[0].bk19 = k; q[0].bn19 = e.n; s.hold = 0; W.give(s, q); };
+const go = (W, s, e, k) => { const q = W.read9(`${s.name} ${CMD[k](e.n)}`)?.[0]?.steps; s.bw29a = null; if (!q?.length) return W.fail(s, '벙커가 이미 멈췄습니다'); q[0].bk19 = k; q[0].bn19 = e.n; s.hold = 0; W.give(s, q); /* 40o: 함께 부른 부대도 같은 벙커를 친다. C4는 한 부대만 쓰고 나머지는 판처로 치거나 그 부대를 엄호 */ const B = s.bg40 || []; s.bg40 = null; for (const i of B) { const o = W.byId[i], H = o && W.ok(o).length ? have(W, o) : [], w = k !== 'c4' && H.includes(k) ? k : H.includes('pz') ? 'pz' : 0, r = o && W.read9(w ? `${o.name} ${CMD[w](e.n)}` : `${o.name} ${s.name} 엄호`)?.[0]?.steps; if (!r?.length) continue; if (w) { r[0].bk19 = w; r[0].bn19 = e.n; } o.hold = 0; W.give(o, r); } };
 const ask = (W, s, e, O, B) => {
   const old = B?.old || [s.step, ...s.steps].filter(Boolean), key = O.length > 2 ? 'ba29a' : O.includes('nd') ? 'bk29a' : 'bp29a'; s.kp29a = null; s.bko = null;
   if (!B) { s.step = s.path = null; s.steps = []; }
@@ -56,8 +56,8 @@ const ask = (W, s, e, O, B) => {
   W.prop.bk29a = { s, O }; s.bw29a = { e, O, old, P: W.prop, t: W.t, n: (B?.n || 0) + 1 }; if (!B) shelter(W, s, [e.ar]); s.wait = 0;
 };
 const tk0 = S.take; S.take = function (text, v, fz, lost) {
-  if (!this.learn && !M.isC && !/\?[1-6]/.test(text)) { const t = G.nick(G.canon(text)), P = HIT.test(t) && /벙커|토치카|총안|표적/.test(t) && this.read9(text), g = P?.length === 1 && P[0], q = g && g.steps?.length === 1 && g.steps[0];
-    if (q?.bk19 && !(v && !t.match(UN) && !this.last?.length)) { const s = this.byId[g.ids[0]], e = this.view.enemies.find(e => e.n === q.bn19), O = s && e?.ar ? have(this, s) : []; if (O[0] === 'c4' && O.length > 1) { this.last = [s.id]; if (this.cR) this.cR.qz = 1; return ask(this, s, e, O); } } }
+  if (!this.learn && !M.isC && !/\?[1-6]/.test(text)) { const t = G.nick(G.canon(text)), P = HIT.test(t) && /벙커|토치카|총안|표적/.test(t) && this.read9(text), g = (P?.length === 1 || P?.length > 1 && P.every(o => o.ids?.length === 1 && o.steps?.length === 1 && o.steps[0].bk19 && o.steps[0].bn19 === P[0].steps[0].bn19)) && P[0], q = g && g.steps?.length === 1 && g.steps[0];
+    if (q?.bk19 && !(v && !t.match(UN) && !this.last?.length)) { const s = this.byId[g.ids[0]], e = this.view.enemies.find(e => e.n === q.bn19), O = s && e?.ar ? have(this, s) : []; if (O[0] === 'c4' && O.length > 1) { this.last = P.map(o => o.ids[0]); s.bg40 = this.last.slice(1); if (this.cR) this.cR.qz = 1; return ask(this, s, e, O); } } }
   return tk0.call(this, text, v, fz, lost);
 };
 const an0 = S.answer; S.answer = function (text, via) { const i = reply(text, this.prop); return i >= 0 && this.t - this.prop.t <= 75 ? this.choose(i, text, via) : an0.call(this, text, via); };

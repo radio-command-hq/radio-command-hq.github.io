@@ -2,7 +2,7 @@
 (function (G) {
 const S = G.Sim.prototype, M = G.M, hyp = Math.hypot, near = (a, b) => hyp(a.x - b.x, a.z - b.z), KN = { pz: '판처파우스트', dr: '공격 드론', c4: 'C4', he: '고폭탄', sm: '연막탄' }, un = { pz: '발', dr: '대', c4: '개', he: '0발', sm: '0발' };
 const SUP9 = { id: 'hq', sup: 1, name: '보급 트럭', men: [], steps: [], said: {}, n0: 0, skill: 1 };
-const cargo = L => { const c = {}; for (const k of L) c[k] = (c[k] || 0) + (G.TK.PK29[k] || 1); return Object.entries(c).map(([k, n]) => `${KN[k]} ${n}${un[k]}`).join(', ') || '특수무기 없음'; };
+const cargo = L => L.length ? `특수 장비 ${L.length}/${G.TK.SLOT}` : '특수 장비 없음';
 // ---------- 수류탄 던지기 ----------
 S.nadeAt = function (s, q, c) {
   if (s.hv || s.id === 'mt') { this.fail(s, '수류탄을 던질 수 있는 부대가 아닙니다. 소총 분대에 명령해 주십시오'); return null; } if (!this.ok(s).some(m => m.nade > 0)) { this.fail(s, `남은 수류탄이 없습니다. ${this.tk29d() ? '보급 트럭을 부르면' : '전진기지로 가면'} 채울 수 있습니다`); return null; }
@@ -37,7 +37,7 @@ const place9 = (S9, k) => G.where ? G.where(k.x, k.z) : '전장';
 S.tkState = function (k) { const u = k.who?.name || k.fol && this.byId[k.fol]?.name, at = place9(this, k); return ({ base: '본진에서 대기 중', load: `본진에서 물자 싣는 중, ${Math.max(1, Math.ceil(18 - (this.t - k.t0)))}초 남음`, go: u ? `${u}에게 가는 중` : `${k.to ? k.to + '로 ' : ''}이동 중`, park: u ? `${u}에게 보급하려고 ${at}에 정차` : `${at}에 정차`, wait: `${at}에서 대기 중`, back: '본진으로 돌아가는 중' })[k.st] || ''; };
 const why0 = S.whyNot; S.whyNot = function (g, text) {
   if (g.why !== 'truck') return why0.call(this, g, text); const T = this.trucks.filter(k => k.st !== 'dead' && k.st !== 'burn'); this.stats.orders = Math.max(0, this.stats.orders - 1); if (!T.length) { this.ser('tkdead'); return; }
-  this.info(SUP9, T.map((k, i) => `보급 트럭${T.length > 1 ? ' ' + (i + 1) + '호차' : ''}: ${this.tkState(k)}. ${k.st === 'load' ? '실을 물자' : '실은 물자'}: 총알 ${k.am > .05 || k.st === 'load' ? Math.max(1, Math.round((k.st === 'load' ? G.TK.CAP : k.am) * 9)) + '명분' : '없음'}, ${cargo(k.st === 'load' ? k.nl || this.tkLoad : k.sp)}`).join('. '));
+  this.info(SUP9, T.map((k, i) => `${G.tkNm40(k, this)}: ${this.tkState(k)}. ${k.st === 'load' ? '실을 물자' : '실은 물자'}: 총알 ${k.am > .05 || k.st === 'load' ? Math.max(1, Math.round((k.st === 'load' ? G.TK.CAP : k.am) * 9)) + '명분' : '없음'}, ${cargo(k.st === 'load' ? this.tkLoad : k.sp)}`).join('. '));
 };
 // 물자 고르기: 본진에 있으면 바로 싣고, 나가 있으면 불러들여 싣는다
 S.tkLoadNow = function (q, g, T) {

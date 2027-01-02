@@ -29,14 +29,14 @@ const aim0 = S.aimed; S.aimed = function (s, q, l, c) {
 };
 // ---------- 보급 트럭: 박격포반까지 끝까지 가고, 못 하면 까닭을 말한다 ----------
 const note8 = (o, s, x) => (o.sup8 ||= []).push({ t: o.t, n: s?.name || '보급 트럭', x });
-const send0 = S.sendTruck; S.sendTruck = function (k, s, c, safe, quiet) { send0.call(this, k, s, c, safe, quiet); if (s && !s.sup && k.who === s && k.st === 'go') { s.tk8 = { k, t: this.t }; note8(this, s, '트럭 출발'); } };
+const send0 = S.sendTruck; S.sendTruck = function (k, s, c, safe, quiet) { send0.call(this, k, s, c, safe, quiet); if (s && !s.sup && k.who === s && k.st === 'go') { s.tk8 = { k, t: this.t }; note8(this, s, `${this.tn40 > 1 ? G.tkNm40(k, this) : '트럭'} 출발`); } };
 const halt0 = S.tkHalt; S.tkHalt = function (k, stay) { const s = k.who; halt0.call(this, k, stay); if (s?.tk8?.k === k) s.tk8 = { ...s.tk8, off: 1 }; };
 const full0 = S.filledUp; S.filledUp = function (s, L, k) {
   full0.call(this, s, L, k); s.tk8 = null; const R = s.pR || s.R || this.R0, e = [...R.log].reverse().find(l => l.kind === '완료' && /^(?:트럭|전진기지) 보급/.test(l.text));
   if (s.id === 'mt' && e) e.text = `${k ? '트럭' : '전진기지'} 보급: ${L.length ? L.join(', ') : '받은 포탄 없음'}. 지금 고폭탄 ${s.he}발, 연막탄 ${s.sm}발`; note8(this, s, e ? '보급 완료. ' + e.text.replace(/^\S+ 보급: /, '받은 것: ') : '보급 완료');
 };
 const tr0 = S.trucksTick; S.trucksTick = function (dt) {
-  const was = this.trucks.map(k => k.st); tr0.call(this, dt); this.trucks.forEach((k, i) => { if (k.st === was[i]) return; if (k.st === 'park' && k.who) note8(this, k.who, '트럭 도착'); if (k.st === 'load' && was[i] === 'back') note8(this, null, '본진 복귀'); });
+  const was = this.trucks.map(k => k.st); tr0.call(this, dt); this.trucks.forEach((k, i) => { if (k.st === was[i]) return; if (k.st === 'park' && k.who) note8(this, k.who, `${this.tn40 > 1 ? G.tkNm40(k, this) : '트럭'} 도착`); if (k.st === 'load' && was[i] === 'back') note8(this, { name: G.tkNm40(k, this) }, '본진 복귀'); });
   if (this.t < (this.tk8T || 0)) return; this.tk8T = this.t + 1;
   for (const s of this.squads) { const o = s.tk8; if (!o) continue; const k = o.k;
     if (['dead', 'burn'].includes(k.st)) { s.tk8 = null; note8(this, s, '받지 못함. 트럭이 부서짐'); this.info(s, '트럭이 부서져 보급을 받지 못했습니다.'); continue; }

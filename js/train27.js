@@ -81,7 +81,7 @@ G.Tutor = class extends T0 {
     add('s4d', () => { this.two27 = 0; });
     { const q = F('s4d'), r0 = q.run; q.run = () => { r0?.call(q); if (!this.two27 && G9[1].dr && G9[1].state === 'ok' && !s.drones.some(d => !d.foe)) { this.two27 = 1; this.more27('명중. 한 대 더 필요합니다', `장갑차가 아직 움직입니다. 부서질 때까지 ${B('같은 명령')}을 다시 말하십시오.`); this.ser20('s4d2'); } }; q.more = () => G9[1].state === 'ok' && G9[1].dr ? { go: '한 대 명중, 한 대 더 필요합니다.' } : ''; }
     { const q = F('s4p'), b0 = q.busy; q.busy = () => { const x = b0.call(q); if (!x && G9[0].state === 'ok' && u.last() !== this.o0 && s.hist.length && this.shot27) this.more27('한 발 더 필요합니다', `장갑차가 부서질 때까지 ${B('같은 명령')}을 다시 말하십시오.`); if (s.rockets.length) this.shot27 = 1; return x; }; add('s4p', () => { this.shot27 = 0; }); }
-    set('s6', { t: `모두 안전한 ${B('아군 참호')}로 모으십시오.` }); set('s7', { t: '총알과 특수무기를 채웁니다. 받는 동안은 쏠 수 없습니다.' });
+    set('s6', { t: `모두 안전한 ${B('아군 참호')}로 모으십시오.` }); set('s7', { t: '총알과 특수 장비를 채웁니다. 받는 동안은 쏠 수 없습니다.' });
     set('s5', { t: '들키지 않게 다가가 적의 위치와 수를 확인합니다.' });
     // 열상을 마치면 시에라는 포격이 떨어질 마을에서 조금 더 떨어져 감시한다. 참호까지 되돌아가지는 않는다
     const back = () => { const q = s.byId.rc, c = s.mid(q), d = hyp(c.x - O.x, c.z - O.y); if (d < 72 && d > 1) go('rc', ...M.nearWalk(O.x + (c.x - O.x) / d * 82, O.y + (c.z - O.y) / d * 82)); };

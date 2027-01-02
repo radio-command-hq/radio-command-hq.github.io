@@ -52,7 +52,7 @@ if (OP === 'valley') {
   };
   const show = p => { if (p.st !== 'hid') return; p.st = 'seen'; p.m.state = 'ok'; p.m.st = 1; }, drop = (q, p, st) => { const s = p.by; if (s) { s.men = s.men.filter(m => m !== p.m); s.n0--; if (s.cur === p.m) s.cur = null; } p.by = null; p.m.s = q.sq; if (!q.sq.men.includes(p.m)) q.sq.men.push(p.m); p.m.goal = p.m.path = null; p.st = st; };
   const mark = (sim, q, p) => { p.hint = 1; const o = q.sp.find(o => o.n === p.n); if (o) o.mk = 1; };
-  const home = (sim, s) => { s.pb = 0; go(sim, s, pt('본부'), 'move'); };
+  const home = (sim, s) => { s.pb = 0; go(sim, s, G.EVP40 || pt('본부'), 'move'); };
   TICK.valley = (sim, q) => {
     const t = sim.t, F = foot(sim), hid = q.pil.filter(p => p.st === 'hid'), dr = (sim.drones || []).filter(d => !d.foe);
     if (!q.crash) { const m = inn(F, 312, 122, 20)[0]; if (m) { q.crash = t; const p = hid.find(p => !p.hint); if (p) { mark(sim, q, p); sim.say(m.s, [['pcrash', p.n]], 1); sim.rec(m.s, '보고', `추락한 헬기 확인. 발자국이 ${p.n} 쪽으로 이어짐`); } } }
@@ -63,7 +63,7 @@ if (OP === 'valley') {
       const m = p.m; if (p.st === 'safe' || p.st === 'dead' || p.st === 'hid') continue; if (m.state === 'dead') { const s = p.by; drop(q, p, 'dead'); const w = s || inn(F, m.x, m.z, 60)[0]?.s; if (w) sim.say(w, ['pdown'], 0); if (LEFT(q).length) sim.later(2, () => !sim.over && sim.hq(H.pvdead)); continue; }
       if (p.st === 'seen') { const f = inn(F, m.x, m.z, 10).filter(f => !f.panic)[0]; if (f) { const s = f.s; p.st = 'with'; p.by = s; q.sq.men = q.sq.men.filter(o => o !== m); m.s = s; s.men.push(m); s.n0++; m.hold = 0; sim.say(s, ['pfound'], 0); sim.rec(s, '결과', '조종사를 찾아 함께 움직임'); if (!q.ch) { q.ch = t; sim.later(5, () => !sim.over && sim.hq(H.pvchase)); } if (s.pb) sim.later(2.5, () => p.st === 'with' && home(sim, s)); } }
       else if (!sim.ok(p.by).some(o => !o.pl)) { drop(q, p, 'seen'); continue; }
-      { const s = p.by; if (s && p.st === 'with') { if ((!s.step || s.step.act === 'defend') && !s.steps.length && !busy(sim, s)) { s.hmT ??= t; if (t - s.hmT > 20) { s.hmT = undefined; sim.rec(s, '자체 판단', '조종사를 데리고 본부로 이동'); home(sim, s); } } else s.hmT = undefined; } } if (near(m, HQ) < 25) { drop(q, p, 'safe'); sim.go(m, HQ.x, HQ.z, 1, '본부 도착'); if (LEFT(q).length) sim.hq(H.pvsafe); }
+      { const s = p.by; if (s && p.st === 'with') { if ((!s.step || s.step.act === 'defend') && !s.steps.length && !busy(sim, s)) { s.hmT ??= t; if (t - s.hmT > 20) { s.hmT = undefined; sim.rec(s, '자체 판단', '조종사를 데리고 퇴출 구역으로 이동'); home(sim, s); } } else s.hmT = undefined; } } if (near(m, HQ) < 25) { drop(q, p, 'safe'); sim.go(m, HQ.x, HQ.z, 1, '퇴출 구역 도착'); if (LEFT(q).length) sim.hq(H.pvsafe); }
     }
     // 쫓아오는 적: 조종사를 데리고 있는 분대를 따라간다
     if (q.ch && !q.wv && t - q.ch > 22) { q.wv = 1; const C = LEFT(q)[0]?.m || HQ, P = N9.rein.P.slice().sort((a, b) => hyp(b[0] - C.x, b[1] - C.z) - hyp(a[0] - C.x, a[1] - C.z)).slice(0, 2); wave(sim, P, N9.rein.N[D(sim)], () => [[C.x, C.z]]); q.cT = t + 15; }
@@ -75,26 +75,26 @@ if (OP === 'valley') {
   const die0 = S.die; S.die = function (e, why) { if (!e.pl) return die0.call(this, e, why); if (this.over) return; e.state = 'dead'; e.act = '전사'; e.hp = 0; e.goal = e.path = e.lock = e.cl = null; e.fallT = this.t; this.note(e, why); };
   const lead0 = S.leader; S.leader = function (s) { const m = lead0.call(this, s); return m?.pl ? this.ok(s).find(o => !o.pl) || m : m; };
   // 명령
-  const BACK = /데리|데려|데꼬|복귀|후송|호송|모시|모셔|본부|기지|빠져|철수|옮겨|후퇴|돌아|이송/, FIND = /찾|수색|정찰|구해|구출|구조|확인|가서|이동|가$|가라|만나|확보/;
+  const BACK = /데리|데려|데꼬|복귀|후송|호송|모시|모셔|본부|기지|퇴출|탈출|빠져|철수|옮겨|후퇴|돌아|이송/, FIND = /찾|수색|정찰|구해|구출|구조|확인|가서|이동|가$|가라|만나|확보/;
   const seen = sim => sim.ms.pil.filter(p => p.st === 'seen');
   ORD.valley = (t, W, last) => {
-    if (!/조종사|조정사|조종수|파일럿|기장|생존자/.test(t)) return null; const back = BACK.test(t), P = G.placesOf(t, W).filter(p => !p.rel && p.name !== '본부')[0]; if (!back && !FIND.test(t)) return null;
+    if (!/조종사|조정사|조종수|파일럿|기장|생존자/.test(t)) return null; const back = BACK.test(t), P = G.placesOf(t, W).filter(p => !p.rel && p.t !== 'hq' && p.name !== '퇴출 구역')[0]; if (!back && !FIND.test(t)) return null;
     const L = W.squads.filter(s => inf(s) && W.ok(s).length), H9 = L.filter(s => HOLD(W, s).length), tgt = seen(W)[0]?.m, nr = tgt && L.filter(s => s.id !== 'rc').sort((a, b) => near(W.mid(a), tgt) - near(W.mid(b), tgt))[0], def = back && H9.length ? H9 : lastOf(W, last).length ? lastOf(W, last) : nr ? [nr] : []; const ids = named(t, W, def); return mk(ids, back ? 'pback' : 'pfind', { at9: P || null });
   };
   asg0 = S.assign; S.assign = function (s, st, app, force) {
     const q = st[0]; if (q?.act !== 'pback' && q?.act !== 'pfind') { if (!app) s.pb = 0; return asg0.call(this, s, st, app, force); } if (this.over) return; if (!inf(s)) return this.fail(s, '이 부대는 조종사를 데려올 수 없습니다');
-    if (q.act === 'pback' && HOLD(this, s).length) return go(this, s, pt('본부'), 'move', app); if (!LEFT(this.ms).length) return this.fail(s, T.all); const c = this.mid(s), R = seen(this).sort((a, b) => near(a.m, c) - near(b.m, c))[0]; s.pb = q.act === 'pback' ? 1 : 0;
+    if (q.act === 'pback' && HOLD(this, s).length) return go(this, s, G.EVP40 || pt('본부'), 'move', app); if (!LEFT(this.ms).length) return this.fail(s, T.all); const c = this.mid(s), R = seen(this).sort((a, b) => near(a.m, c) - near(b.m, c))[0]; s.pb = q.act === 'pback' ? 1 : 0;
     if (R) return go(this, s, { name: '조종사 위치', x: R.m.x, y: R.m.z, r: 8 }, 'move', app); if (q.at9) return go(this, s, q.at9, s.id === 'rc' ? 'recon' : 'attack', app); if (q.act === 'pback') return this.fail(s, T.none);
     const o = this.ms.sp.filter(o => !o.chk).sort((a, b) => (b.mk || 0) - (a.mk || 0) || near(a, c) - near(b, c))[0]; if (!o) return this.fail(s, T.none); go(this, s, pt(o.n), s.id === 'rc' ? 'recon' : 'attack', app);
   };
-  const say0 = G.sayStep; G.sayStep = (s, W) => s.act === 'pback' ? '조종사를 데리고 본부로 복귀' : s.act === 'pfind' ? (s.at9 ? s.at9.name + '에서 ' : '') + '조종사 수색' : say0(s, W);
+  const say0 = G.sayStep; G.sayStep = (s, W) => s.act === 'pback' ? '조종사를 데리고 퇴출 구역으로 복귀' : s.act === 'pfind' ? (s.at9 ? s.at9.name + '에서 ' : '') + '조종사 수색' : say0(s, W);
   TIPS.valley = (sim, q) => {
-    const L = [], U = sim.squads.filter(s => inf(s) && sim.ok(s).length > 2), idle = s => (!s.step || s.step.act === 'defend') && !busy(sim, s); for (const s of sim.squads) if (HOLD(sim, s).length && !(s.step?.act === 'move' && hyp(s.step.x - HQ.x, s.step.z - HQ.z) < 30)) L.push({ p: 98, text: `${s.name} 조종사 데리고 복귀`, why: '본부까지 데려오면 구출이다' });
+    const L = [], U = sim.squads.filter(s => inf(s) && sim.ok(s).length > 2), stay = s => !s || !s.step || s.step.act === 'defend', idle = s => (stay(s) || s.step.act === 'follow' && !s.steps.length && stay(sim.byId[s.step.u])) && !busy(sim, s); /* 서 있는 부대를 따라가며 함께 선 부대도 쉬는 것으로 본다 */ for (const s of sim.squads) if (HOLD(sim, s).length && !(s.step?.act === 'move' && hyp(s.step.x - HQ.x, s.step.z - HQ.z) < 30)) L.push({ p: 98, text: `${s.name} 조종사 데리고 복귀`, why: '퇴출 구역까지 데려오면 구출이다' });
     for (const p of seen(sim)) { const s = U.filter(s => s.id !== 'rc' && !busy(sim, s) && !HOLD(sim, s).length).sort((a, b) => near(sim.mid(a), p.m) - near(sim.mid(b), p.m))[0]; if (s && !U.some(s => s.pb)) L.push({ p: 94, text: `${s.name} 조종사 데리고 복귀`, why: `${p.n}에서 발견됐다` }); }
     if (q.crash || sim.t > 200) q.sp.filter(o => !o.chk).sort((a, b) => (b.mk || 0) - (a.mk || 0)).forEach((o, i) => { if (q.pil.some(p => p.st === 'hid') && !U.some(s => s.step && hyp((s.step.x ?? 0) - o.x, (s.step.z ?? 0) - o.z) < 26)) { const s = U.filter(s => idle(s) && !HOLD(sim, s).length && !L.some(l => l.text.startsWith(s.name))).sort((a, b) => near(sim.mid(a), o) - near(sim.mid(b), o))[0]; if (s) L.push({ p: o.mk ? 90 : 73 - i, text: s.id === 'rc' ? `${s.name} ${o.n} 은밀히 정찰` : `${s.name} ${o.n} 공격`, why: '조종사가 숨어 있을 만한 곳' }); } });
     return L;
   }; TIPS.drop = (o, sim, q) => (q.crash || q.pil.some(p => p.st === 'with' || p.st === 'seen')) && /추락 지점/.test(o.text);
-  HUD.valley = (sim, q) => { const n = k => q.pil.filter(p => p.st === k).length, a = n('safe'), w = n('with'); return w ? ['go', T.go, `${T.goS}. ${T.cnt(a, LEFT(q).length)}`, a / 2] : ['few', T.find, `${T.findS(q.sp.filter(o => !o.chk).length)}. ${T.cnt(a, LEFT(q).length)}`, a / 2]; };
+  const far40 = (sim, q) => { const z = { ...HQ, r: 25 }, p = q.pil.filter(p => p.st === 'with').sort((a, b) => near(a.m, HQ) - near(b.m, HQ))[0]; return p && G.evacFar ? G.evacFar(sim, p.m, z) : ''; }; HUD.valley = (sim, q) => { const n = k => q.pil.filter(p => p.st === k).length, a = n('safe'), w = n('with'); return w ? ['go', T.go, `${T.goS(far40(sim, q))}, ${T.cnt(a, LEFT(q).length)}`, a / 2] : ['few', T.find, `${T.findS(q.sp.filter(o => !o.chk).length)}. ${T.cnt(a, LEFT(q).length)}`, a / 2]; };
   G.msLab = (label, rig, sim) => { for (const p of sim.ms?.pil || []) if (p.st === 'seen' || p.st === 'with') label('sq tk', `<b>${T.mark}</b><small>${T.st[p.st]}</small>`, p.m.x, M.h(p.m.x, p.m.z) + 2.8 + rig.d * .012, p.m.z); };
   G.msMap = (sim, box) => { for (const p of sim.ms?.pil || []) if (p.st === 'seen' || p.st === 'with') box(p.m.x, p.m.z, '#f0c23c', 0, T.mark); for (const o of sim.ms?.sp || []) if (o.mk && !o.chk) box(o.x, o.z, '#f3ecd8', 0, T.hint); };
 }

@@ -34,7 +34,7 @@ const pit = (g, o) => { const K = kit(), r = seed(9), c = Math.cos(g.o.rotation.
   o.add(many(K.bag, K.mb, wall(P, 5, y, r))); const B = [], S = []; for (const [x, z, h] of [[-.75, -1.75, 3], [.5, -1.8, 2]]) for (let q = 0; q < h; q++) for (let j = 0; j < 2; j++) B.push([x + (r() - .5) * .04, y(x, z) + .16 + q * .32, z + (j - .5) * .43, (r() - .5) * .06, 1, .8 + r() * .3]); B.push([1.95, y(1.95, .4) + .16, .4, 1.4, 1, 1]); for (let i = 0; i < 7; i++) S.push([-2.1 + (i % 2) * .16, y(-2.1, .3), .1 + (i >> 1) * .16, r() * 6, 1, .9 + r() * .2]); const b = many(K.box, K.mw(), B), s = many(K.shell, K.ms(), S), mk = new T.Mesh(new T.BoxGeometry(2.3, .95, .85)); mk.position.set(-.15, .48, -1.77); mk.visible = false; mk.mk17 = 1; o.add(b, s, mk); };
 // 221고지 박격포 진지를 가리는 나무 몇 그루만 뺀다
 if (G.OPT16?.m === 'mortar' && M.trees) for (let i = M.trees.length; i--;) if (hyp(M.trees[i].x - 309, M.trees[i].z - 83) < 6.5) M.trees.splice(i, 1);
-G.Prop17 = { ammo, pit, stacks: ST, wall: [4.2, 3.1, .75] };
+G.Prop17 = { ammo, pit, stacks: ST, wall: [4.2, 3.1, .75], kit40s: () => ({ K: kit(), many, wall }) };
 // ---------- 목표 모형 바꾸기와 외곽선 ----------
 const D = G.OPT16, open = g => g && g.st === 'on' && !g.dead, cd0 = G.clayDraw; G.clayDraw = (sim, scene) => {
   const g = sim.op16, K = G.Mark; if (g && D?.m === 'ammo' && !g.o) { g.a = Math.atan2(g.p.x - g.x, g.p.z - g.z); g.o = ammo(g); g.o.position.set(g.x, M.h(g.x, g.z), g.z); g.o.rotation.y = g.a; scene.add(g.o); g.w9 = 1; }

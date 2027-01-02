@@ -45,7 +45,7 @@ const truck = (t, W, last) => {
   if (!u.length && /멈춰|멈추|정지|서라|대기|세워|거기\s*있/.test(r)) return hq('tkstop'); if (u.length && /따라|동행|붙어/.test(r)) return hq('tkfol', { unit: u[0] });
   if (/보급|채워|불러|호출|받아|받게|받으/.test(t.replace(/보급\s*(?:트럭|차)/, ''))) { const p = u.length ? null : spot(r, W), I = u.length ? u : p ? FOOT.concat('rc').filter(i => ok(W, i)).sort((a, b) => dst(W, a, p) - dst(W, b, p)).slice(0, 1) : (last || []).filter(i => W.byId[i]); if (I.length) return [grp(I, [{ act: 'resup', truck: 1, place: null, force: 0 }])]; }
   if (u.length) return hq('tkgo', { unit: u[0] }); const p = spot(r, W); if (p) return hq('tkgo', { place: p });
-  return need([], '보급 트럭이 할 일을 듣지 못했습니다. 예: 트럭 본진 복귀, 트럭 드론 2대 실어, 트럭 알파에게 보급');
+  return need([], '보급 트럭이 할 일을 듣지 못했습니다. 예: 트럭 본진 복귀, 트럭 알파에게 보급');
 };
 // ---------- 수류탄: 던지라는 말이면 던지기만 한다 ----------
 const nade = (t, W, last) => { if (!/수류탄/.test(t) || /아껴|아끼|금지|(?:던지|쓰|사용하)지\s*(?:마|말)|필요|자유|알아서|마음껏|허가|보급|채워|채우|받아|챙겨|몇|남았/.test(t) || /드론|판처|유탄\s|C4/.test(t.replace(/수류탄/g, ''))) return null; let u = inT(t).filter(i => FOOT.includes(i) || i === 'rc'); if (!u.length) u = (last || []).filter(i => FOOT.includes(i) || i === 'rc'); if (!u.length) u = FOOT.filter(i => ok(W, i)).slice(0, 1); return [grp(u, [{ act: 'nade', place: spot(t.replace(/수류탄/g, ' '), W) }])]; };
