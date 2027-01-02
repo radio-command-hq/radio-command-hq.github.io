@@ -28,7 +28,7 @@ G.ord30g = { geo: GE, mat: MT };
 G.hand30g = (self, m, k, pr) => { const q = k === 'frag' ? m.side ? 'stick' : 'nd' : k === 'stun' || k === 'smoke' ? k : null; return q && pr(self, 'h30' + q, () => { const o = new T.Group(), a = new T.Mesh(GE(q), MT()); if (q === 'stick') a.position.y = .09; a.castShadow = true; o.add(a); return o; }); };
 // ---------- 날아가는 탄 ----------
 // px: 화면 높이 1080에서 가장 작게 보일 길이, len: 모형의 긴 쪽, s: 가까이에서 키우는 배수, tr: 연기 선 [길이(m), 진하기, 굵기]
-const K = { /* 12.1 수류탄, 섬광탄, 연막탄은 11.30의 절반 크기. 아주 가까이에서도 실제 크기보다 작아지지는 않는다 */ nd: { len: .09, s: 1, px: 10.5, tr: [1.7, .5, 1] }, stick: { len: .31, s: 1, px: 21, tr: [1.7, .5, 1] }, gl: { len: .08, s: 1.8, px: 23, tr: [9, .85, 1.25] }, vog: { len: .087, s: 1.8, px: 24, tr: [9, .85, 1.25] }, stun: { len: .13, s: 1, px: 12, tr: [1.2, .35, .9] }, smoke: { len: .14, s: 1, px: 12.5, tr: [1.7, .6, 1.2] } }; G.ord30g.K = K;
+const K = { /* 12.1 수류탄, 섬광탄, 연막탄은 11.30의 절반 크기. 아주 가까이에서도 실제 크기보다 작아지지는 않는다 */ nd: { len: .09, s: 1, px: 10.5, tr: [1.7, .5, 1] }, stick: { len: .31, s: 1, px: 21, tr: [1.7, .5, 1] }, gl: { len: .08, s: 1, px: 9.5, tr: [9, .85, .8] }, vog: { len: .087, s: 1, px: 10, tr: [9, .85, .8] }, stun: { len: .13, s: 1, px: 12, tr: [1.2, .35, .9] }, smoke: { len: .14, s: 1, px: 12.5, tr: [1.7, .6, 1.2] } }; G.ord30g.K = K;
 const arc = (n, q, c) => { const k = clamp(q, 0, 1), x = mix(n.x, n.tx, k), z = mix(n.z, n.tz, k);
   if (c) return [x, M.h(n.x, n.z) * (1 - k) + M.h(n.tx, n.tz) * k + .03 + 1.5 * (1 - k) + sin(k * PI) * 2.2, z];
   if (n.gl) { const D = hypot(n.tx - n.x, n.tz - n.z); return [x, mix(M.h(n.x, n.z) + 1.4, M.h(n.tx, n.tz) + .1, k) + 4 * k * (1 - k) * (3 + D * .2), z]; }
