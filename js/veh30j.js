@@ -7,7 +7,7 @@ const T = TX.veh30j = {
   nm: { ap: 'K808 장갑차', kt: 'K2 전차' }, hp: '체력', sh: '포탄', mg: '기관총 탄', sl: '연막탄 발사', weak: '약한 쪽', no: '없음', wk: { ap: ['옆, 뒤, 위', '뒤, 위'], kt: '옆, 뒤, 위' },
   st: { dead: '파괴됨', fill: n => `보급 중 ${n}초`, back: '연막 치고 후퇴 중', mv: '이동 중', bad: '손상, 기동 가능', ok: '기동 가능', wait: '출동 대기' }, see: '보기',
   smoke: '피격. 연막을 치고 잠시 물러나겠습니다.', smokeM: '피격. 연막을 치고 부상자 후송을 계속하겠습니다.', again: '다시 임무를 이어가겠습니다.', walk: '병력은 태우지 않습니다. 보병은 걸어서 이동하고, 저희가 함께 가며 엄호하겠습니다.', no30: '저희는 병력을 태우지 않습니다. 기관총 엄호와 부상자 후송을 맡습니다.', no30x: '로미오는 병력을 태우지 않습니다',
-  far: '전진기지까지 가지 못했습니다.', fill: { ap: '기관총 탄과 연막탄', kt: '포탄과 기관총 탄' }, full: '탄약이 이미 가득 차 있습니다.', sh0: ['1호차 포탄이 떨어졌습니다. 전진기지에서 보급해야 합니다.', '2호차 포탄이 떨어졌습니다. 전진기지에서 보급해야 합니다.'], mg0: ['1호차 기관총 탄이 떨어졌습니다. 전진기지에서 보급해야 합니다.', '2호차 기관총 탄이 떨어졌습니다. 전진기지에서 보급해야 합니다.']
+  far: '전진기지까지 가지 못했습니다.', fill: { ap: '기관총 탄과 연막탄', kt: '포탄, 기관총 탄, 방호장치' }, full: '탄약이 이미 가득 차 있습니다.', sh0: ['1호차 포탄이 떨어졌습니다. 전진기지에서 보급해야 합니다.', '2호차 포탄이 떨어졌습니다. 전진기지에서 보급해야 합니다.'], mg0: ['1호차 기관총 탄이 떨어졌습니다. 전진기지에서 보급해야 합니다.', '2호차 기관총 탄이 떨어졌습니다. 전진기지에서 보급해야 합니다.']
 };
 // 무전으로 말하는 글. 화면 글과 녹음이 같은 문장을 쓴다
 const LN = { v30smoke: T.smoke, v30smokem: T.smokeM, v30again: T.again, v30walk: T.walk, v30no: T.no30, v30far: T.far, v30full: T.full, v30sh0: T.sh0[0], v30sh1: T.sh0[1], v30mg0: T.mg0[0], v30mg1: T.mg0[1] }, ln0 = G.line, hl0 = G.hasLine; G.hasLine = k => !!LN[k] || hl0(k); G.line = (key, k, a) => LN[key] || ln0(key, k, a);
@@ -35,10 +35,10 @@ const ad0 = S.apDrive; S.apDrive = function (s, g, dt) {
   else if (t - q.w > B.hold) { g.bk30j = null; g.path = null; if (s.step) s.step.t0 = t; if (s.step || s.steps.length) { this.rec(s, '자체 판단', '원래 명령을 이어 감'); this.say(s, ['v30again'], 1); } }
 };
 // ---------- 전진기지에서 탄약을 채운다 ----------
-const full = s => s.id === 'ap' ? s.hw.am >= s.hw.am0 * .98 && !(s.t19 > 2 && s.hw.sl30j < B.sl) : !s.sim30j.tkOk().some(k => k.shells < V.kt.shells || mgOf(k) < B.mg * .98), mgOf = k => k.mg30j ?? B.mg;
+const full = s => s.id === 'ap' ? s.hw.am >= s.hw.am0 * .98 && !(s.t19 > 2 && s.hw.sl30j < B.sl) : !s.sim30j.tkOk().some(k => k.shells < V.kt.shells || mgOf(k) < B.mg * .98 || G.aps12?.low(k)), mgOf = k => k.mg30j ?? B.mg;
 S.vFill30j = function (s, K) {
   const t = this.t, q = s.step, b = this.base0, hot = t - s.contactT < 6 && (s.avg || 0) > .2; if (!q.t1) { if (K.every(k => hyp(k.x - b[0], k.z - b[1]) < 20 || !k.to && hyp(k.x - b[0], k.z - b[1]) < 30)) { q.t1 = t; q.need = B.need; this.rec(s, '시작', `전진기지에서 보급 중. ${q.need}초`); } else if (t - q.t0 > 200) { s.step = null; this.rec(s, '실패', T.far); this.say(s, ['v30far'], 1); } return; }
-  for (const k of K) { k.to = null; k.path = null; } if (t - q.t1 < q.need) return; if (s.id === 'ap') { s.hw.am = s.hw.am0; s.hw.dry = 0; if (s.t19 > 2) s.hw.sl30j = B.sl; } else for (const k of K) { k.shells = V.kt.shells; k.mg30j = B.mg; k.sh0j = k.mg0j = 0; }
+  for (const k of K) { k.to = null; k.path = null; } if (t - q.t1 < q.need) return; if (s.id === 'ap') { s.hw.am = s.hw.am0; s.hw.dry = 0; if (s.t19 > 2) s.hw.sl30j = B.sl; } else for (const k of K) { k.shells = V.kt.shells; k.mg30j = B.mg; k.sh0j = k.mg0j = 0; G.aps12?.fill(k); }
   this.stats.sup = (this.stats.sup || 0) + 1; this.fx.push({ k: 'filled', s, tk: false }); this.rec(s, '완료', `전진기지 보급: ${G.josa(T.fill[s.id], '을', '를')} 처음 양까지 채움`); this.say(s, ['filled'], 1); s.step = null; if (s.hw) s.hw.path = null;
 };
 const ab0 = S.apBrain; S.apBrain = function (s) {
@@ -68,11 +68,11 @@ G.ride30j = (t, k, W) => {
 };
 const po0 = G.parseOrder; G.parseOrder = (text, W, last) => (W?.byId?.ap && G.ride30j(G.canon(text), '(?:기갑조|로미오)', W)) || po0(text, W, last);
 // ---------- 차량 정보 칸 ----------
-const pick = {}, list = (s, sim) => s.id === 'ap' ? [{ o: s.hw, n: T.nm.ap, hp: s.hw.st === 'dead' ? 0 : s.hw.hp, L: [[T.mg, s.hw.am, s.hw.am0], ...(s.t19 > 2 ? [[T.sl, s.hw.sl30j || 0, B.sl]] : [])], w: T.wk.ap[hd(s) ? 1 : 0] }] : sim.tks.length ? sim.tks.map(k => ({ o: k, n: `${T.nm.kt} ${k.nm}`, hp: k.st === 'ok' ? k.hp : 0, L: [[T.sh, k.shells, V.kt.shells], [T.mg, Math.max(0, mgOf(k)), B.mg]], w: T.wk.kt })) : Array.from({ length: V.kt.n }, (_, i) => ({ o: null, n: `${T.nm.kt} ${i + 1}호차`, hp: 1, L: [[T.sh, V.kt.shells, V.kt.shells], [T.mg, B.mg, B.mg]], w: T.wk.kt }));
+const pick = {}, list = (s, sim) => s.id === 'ap' ? [{ o: s.hw, n: T.nm.ap, hp: s.hw.st === 'dead' ? 0 : s.hw.hp, L: [[T.mg, s.hw.am, s.hw.am0], ...(s.t19 > 2 ? [[T.sl, s.hw.sl30j || 0, B.sl]] : [])], w: T.wk.ap[hd(s) ? 1 : 0] }] : sim.tks.length ? sim.tks.map(k => ({ o: k, n: `${T.nm.kt} ${k.nm}`, hp: k.st === 'ok' ? k.hp : 0, L: [[T.sh, k.shells, V.kt.shells], [T.mg, Math.max(0, mgOf(k)), B.mg], ...(G.aps12?.row(k) || [])], w: T.wk.kt })) : Array.from({ length: V.kt.n }, (_, i) => ({ o: null, n: `${T.nm.kt} ${i + 1}호차`, hp: 1, L: [[T.sh, V.kt.shells, V.kt.shells], [T.mg, B.mg, B.mg], ...(G.aps12?.row() || [])], w: T.wk.kt }));
 const stat = (v, s, sim) => { const o = v.o, q = s.step; return !o ? T.st.wait : o.st === 'dead' ? T.st.dead : q?.act === 'resup' && q.t1 ? T.st.fill(Math.max(0, Math.ceil(q.need - sim.t + q.t1))) : o.bk30j ? T.st.back : v.hp < .5 ? T.st.bad : o.v > .5 ? T.st.mv : T.st.ok; };
 const bar = (n, v, m, tx) => `<div class="vb"><span>${n}</span><i><s class="${v / m < .34 ? 'lo' : ''}" style="width:${clamp(v / m, 0, 1) * 100}%"></s></i><em>${tx}</em></div>`, pc = v => Math.max(v > 0 ? 1 : 0, Math.round(v * 100)) + '%';
 const html = (s, sim) => {
-  const A = list(s, sim), f = Math.min(pick[s.id] || 0, A.length - 1), v = A[f], dead = v.o?.st === 'dead'; return `<div class="v30j${dead ? ' x' : ''}"><img src="img/card/${s.id}.webp" alt="" draggable="false"><h4>${v.n}<em class="${dead || v.hp < .5 ? 'lo' : ''}">${stat(v, s, sim)}</em></h4>${bar(T.hp, v.hp, 1, pc(v.hp))}${dead ? '' : v.L.map(([n, a, m]) => bar(n, a, m, `${a}/${m}`)).join('') + `<p><span>${T.weak}</span><b>${v.w}</b></p>`}</div>${A.map((o, i) => i === f ? '' : `<button data-v30j="${s.id}:${i}" class="v30k${o.o?.st === 'dead' ? ' x' : ''}"><b>${o.n}</b><em>${o.o?.st === 'dead' ? T.st.dead : `${T.hp} ${pc(o.hp)}, ${T.sh} ${o.L[0][1]}/${o.L[0][2]}`}</em></button>`).join('')}`;
+  const A = list(s, sim), f = Math.min(pick[s.id] || 0, A.length - 1), v = A[f], dead = v.o?.st === 'dead'; return `<div class="v30j${dead ? ' x' : ''}"><img src="img/card/${s.id}.webp" alt="" draggable="false"><h4>${v.n}<em class="${dead || v.hp < .5 ? 'lo' : ''}">${stat(v, s, sim)}</em></h4>${bar(T.hp, v.hp, 1, pc(v.hp))}${dead ? '' : v.L.map(([n, a, m, x]) => bar(n, a, m, x || `${a}/${m}`)).join('') + `<p><span>${T.weak}</span><b>${v.w}</b></p>`}</div>${A.map((o, i) => i === f ? '' : `<button data-v30j="${s.id}:${i}" class="v30k${o.o?.st === 'dead' ? ' x' : ''}"><b>${o.n}</b><em>${o.o?.st === 'dead' ? T.st.dead : `${T.hp} ${pc(o.hp)}, ${T.sh} ${o.L[0][1]}/${o.L[0][2]}`}</em></button>`).join('')}`;
 };
 G.veh30j = {
   is: isV, list, html, pips: (s, sim) => list(s, sim).map(v => `<s class="${v.o?.st === 'dead' ? 'x' : v.hp < .5 ? 'w' : ''}"></s>`).join(''),

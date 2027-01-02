@@ -12,14 +12,14 @@ const away = (sim, x, z, r) => { for (const m of sim.men) if (m.state !== 'dead'
 const gear0 = S.gearUp; S.gearUp = function () {
   gear0.call(this);
   for (const [x, z, fx, fz] of BK) { const d = Math.atan2(fx - x, fz - z), p = fit(x, z, d, 2.3, 2.3); if (!p) continue; away(this, p[0], p[1], 4); this.addArmor(p[0], p[1], Math.atan2(fx - p[0], fz - p[1]), { bk: 1 }); }
-  for (const L of CARS) { const d = M.hdg + Math.PI, P = L.map(q => fit(q[0], q[1], d, L.tk ? 3.4 : 3.6, L.tk ? 1.7 : 1.4)).filter(Boolean); if (!P.length) continue; away(this, P[0][0], P[0][1], 5); const a = this.addArmor(P[0][0], P[0][1], d, { tank: L.tk }); a.P = P; a.pi = 0; a.dir0 = d; a.mvT = rnd(20, 45); }
+  for (const L of CARS) { const d = M.hdg + Math.PI, P = L.map(q => fit(q[0], q[1], d, L.tk ? 3.4 : 3.6, L.tk ? 1.7 : 1.4)).filter(Boolean); if (!P.length) continue; away(this, P[0][0], P[0][1], 5); const a = this.addArmor(P[0][0], P[0][1], d, { tank: L.tk, ty: L.ty }); a.P = P; a.pi = 0; a.dir0 = d; a.mvT = rnd(20, 45); }
 };
 // ---------- 적 장갑차: 정해 둔 두세 자리 사이만 오가고, 위협을 받으면 가려진 자리로 물러났다가 돌아온다 ----------
 const go = (a, i) => { a.pi = i; const p = a.P[i]; a.path = M.drive(a.x, a.z, p[0], p[1]); a.path.shift(); a.path.push([p[0], p[1]]); put(a, false); a.v = 0; a.stk = 0; };
 S.carTick = function (a, dt) {
   const t = this.t; if (!a.P || a.state !== 'ok' || t < a.stun) return;
   if (a.path) {
-    const p = a.path[0], d = hyp(p[0] - a.x, p[1] - a.z), q = wrap(Math.atan2(p[0] - a.x, p[1] - a.z) - a.dir), back = Math.abs(q) > 2 && a.path.length < 3, h = back ? wrap(q + Math.PI) : q, w = (a.dmg ? .6 : 1.1) * dt; const X = a.x + (p[0] - a.x) / (d || 1) * 4.6, Z = a.z + (p[1] - a.z) / (d || 1) * 4.6, bl = this.men.some(m => m.state !== 'dead' && hyp(m.x - X, m.z - Z) < 2.2) || this.armor.some(o => o !== a && hyp(o.x - X, o.z - Z) < 4.4);
+    const p = a.path[0], d = hyp(p[0] - a.x, p[1] - a.z), q = wrap(Math.atan2(p[0] - a.x, p[1] - a.z) - a.dir), back = Math.abs(q) > 2 && a.path.length < 3, h = back ? wrap(q + Math.PI) : q, w = (a.dmg ? .6 : 1.1) * dt; const X = a.x + (p[0] - a.x) / (d || 1) * 4.6, Z = a.z + (p[1] - a.z) / (d || 1) * 4.6, bl = this.men.some(m => m.state !== 'dead' && hyp(m.x - X, m.z - Z) < 2.2) || this.armor.some(o => o !== a && hyp(o.x - X, o.z - Z) < (a.tank && o.tank ? 19.5 : 4.4));
     a.v += clamp((bl ? 0 : Math.abs(h) > .5 ? 1 : a.dmg ? 2.2 : 4) - (a.v || 0), -6 * dt, 2 * dt); const s = Math.min(d, a.v * dt); a.dir = wrap(a.dir + clamp(h, -w, w)); a.x += (p[0] - a.x) / (d || 1) * s; a.z += (p[1] - a.z) / (d || 1) * s; if (bl) a.stk += dt; if (d < .5) a.path.shift(); if (!a.path.length || a.stk > 7) { a.path = null; a.v = 0; a.turn = 1; } return;
   }
   if (a.turn) { const h = wrap(a.dir0 - a.dir), w = .9 * dt; a.dir = wrap(a.dir + clamp(h, -w, w)); if (Math.abs(h) > .03) return; a.turn = 0; away(this, a.x, a.z, 2.6); put(a, true); a.mvT = t + (a.pi === 2 ? rnd(13, 20) : rnd(26, 44)); return; }

@@ -3,7 +3,7 @@
 (function (G) {
 const SP = G.Spec = {};
 // 해금: 몇 단계를 이기면 열리는가(훈련이 0단계). 그 단계의 전장이 아직 없으면 준비 화면에 아예 나오지 않는다
-SP.unlock = { sf: 'dike', kt: 'mine', dg: 'pass' }; // 작전 이름. 작전을 끼워 넣어도 밀리지 않는다
+SP.unlock = { sf: 'dike', kt: 'dike', dg: 'pass' }; // 작전 이름. 작전을 끼워 넣어도 밀리지 않는다
 SP.cost = { sf: 200, kt: 230, dg: 90 }; // 전공
 // 무전 이름과 갈래 이름. kn은 명령을 읽을 때 글 속에서 쓰는 이름이다
 SP.UN = { sf: { name: '줄루', kn: '특전조', col: '#5b6b3a', nm: '줄' }, kt: { name: '오스카', kn: '전차조', col: '#8a6f3c', nm: '오' } };

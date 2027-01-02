@@ -21,7 +21,7 @@ const T9 = G.MSB && ({
 if (T9) {
   const B = G.MSB; B.cut = T9.cut; B.eK = T9.eK; if (T9.truck) B.truck = T9.truck;
   B.port.n = [[[4], [4], [5], [4, 4], [4, 4], [5, 4]], [[13], [11, 10], [12, 11], [15, 14], [16, 15], [17, 16]], [[13], [12, 11], [12, 12], [16, 15], [17, 16], [18, 17]]]; B.city.n = [[[4], [4], [4, 4]], [[4], [3, 3], [4, 3]], [[5], [4, 4], [5, 4]]];
-  if (M.op === 'port') B.cap = { CARS: [1, 2, 2] }; if (M.op === 'city') B.pn = 2, B.k[2] = .39, B.cap = Object.assign(B.cap, { CARS: [1, 1, 1], TANKS: [1, 1, 1], SNIP: [2, 3, 3], ATGM: [1, 1, 1] });
+  if (M.op === 'port') B.cap = { CARS: [1, 2, 2] }; if (M.op === 'city') B.pn = 2, B.k[2] = .39, B.cap = Object.assign(B.cap, { CARS: [1, 1, 1], TANKS: [1, 2, 2], SNIP: [2, 3, 3], ATGM: [1, 1, 1] });
   if (M.op !== 'mine' && M.op !== 'port') B.tr = [2, 2, 2]; /* 초소와 참호 한 곳의 인원 */
   const V = G.DF8; if (V) for (const [i, d] of ['easy', 'normal', 'hard'].entries()) if (V[d]) V[d][M.op] = { md: T9.md[i], mix: [[.9, .1], [.8, .2], [.6, .35]][i], k: T9.k[i] };
   // 돌발 상황은 그대로 나오되 한 번에 오는 인원과 솜씨를 낮춘다
