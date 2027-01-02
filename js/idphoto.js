@@ -8,7 +8,7 @@ const js = s => new Promise((ok, no) => { const e = document.createElement('scri
 const crop = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k); // 짧게 깎은 머리
 const stage = () => prep ||= (async () => {
   const T = G.THREE ||= await import('three'); if (!G.men3x) await js('js/men3.js'); await G.men3P;
-  const ren = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); ren.setSize(PW, PH, false); ren.toneMapping = T.ACESFilmicToneMapping; ren.toneMappingExposure = 1.05; ren.shadowMap.enabled = true;
+  const ren = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); ren.domElement.addEventListener('webglcontextlost', () => { prep = ST = null; }); ren.setSize(PW, PH, false); ren.toneMapping = T.ACESFilmicToneMapping; ren.toneMappingExposure = 1.05; ren.shadowMap.enabled = true;
   const sc = new T.Scene(), men = new G.Men3(sc, { men: [] }), K = men.kit(0); if (!K) throw new Error('model');
   // 묶인 자세 그대로 세우고 두 팔만 내린다
   const g = K.rig, I = new T.Matrix4(), B = K.buf, put = (i, M) => { const m = M.elements, o = i * 12; for (let y = 0; y < 3; y++) for (let x = 0; x < 4; x++) B[o + y * 4 + x] = m[x * 4 + y]; };

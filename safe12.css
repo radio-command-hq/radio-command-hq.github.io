@@ -1,0 +1,13 @@
+/* 그래픽 끊김 안내와 지난 전투 기록 */
+#gl12{position:fixed;inset:0;z-index:95;display:grid;place-items:center;background:rgba(10,11,8,.72)}
+#gl12>div{max-width:min(560px,90vw);padding:26px 34px 28px;background:#191a13;border:1px solid var(--gold);text-align:center;color:var(--ink)}
+#gl12 h2{margin:0 0 10px;font-size:calc(24px*var(--fs,1));color:var(--gold)}
+#gl12 p{margin:0;font-size:calc(17px*var(--fs,1));line-height:1.6;word-break:keep-all;text-wrap:balance}
+#gl12 button{margin-top:20px;padding:12px 30px;font-size:calc(18px*var(--fs,1));font-weight:700;background:var(--gold);color:#1a1608}
+#mo12{display:none}body.map12 #bigm header #mo12{display:block;flex:0 0 auto;order:10;color:#ff8a66;font-weight:700;font-size:15px}
+body.map12:not(.map)::after{content:"3D 화면이 꺼져 있습니다. M 키로 전술지도를 여십시오.";position:fixed;left:50%;top:38%;translate:-50% 0;z-index:30;padding:10px 18px;background:#191a13;border:1px solid var(--gold);color:var(--ink);font-size:17px;white-space:nowrap;pointer-events:none}
+#cut12{position:absolute;right:16px;top:16px;z-index:3;padding:14px 18px 16px;background:rgba(16,17,12,.92);border:1px solid var(--gold);text-align:right}#cut12 p{margin:0 0 10px;color:var(--gold);font-size:16px}#cut12 button{font-size:15px;padding:9px 16px;font-weight:700}
+#cobox footer .r12{font-size:14px;padding:11px 14px;font-weight:500}
+
+/* 끊긴 동안 뒤가 하얗게 비지 않게 */
+html:has(#gl12), html:has(#gl12) body { background: #0b0c08 !important; }
