@@ -78,7 +78,7 @@ const fix = (raw, W) => {
 };
 const out = text => ({ text, fz: 0, ok: true, none: false, off: 0, K: [{ c: 'U', id: '' }] });
 const w0 = G.words; G.words = (r, sim) => {
-  if (!r?.free || !sim?.byId || sim.learn || M.isC) return w0(r, sim); let t = r.free; const a = r.free.replace(/[.,!?…·]+(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!r?.free || !sim?.byId || sim.learn || M.isC) return w0(r, sim); const k12 = /(?:적\s*)?(?:폭풍\s*(?:호|우|오|후)|(?:천|전)마\s*(?:-?\s*20|이십|이공|이시|호)?)(?![가-힣]*(?:마을|고지))/g, f12 = r.free.replace(k12, '적 전차').replace(/(^|\s)일본\s*(?=(?:초소|사대|참호|벙커|건물)(?:\s|$|[에로을를으까]))/g, '$11번 '); if (f12 !== r.free) r = { ...r, free: f12, words: [] }; let t = r.free; const a = r.free.replace(/[.,!?…·]+(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim();
   try { t = fix(r.free, sim); const n = norm(t, sim); if (UN.some(u => n.startsWith(u)) || FACE.test(n) && !units(n).length && [].concat(sim.last || []).some(i => i === 'ap' || i === 'kt') || /^전 부대/.test(n)) { const face = FACE.test(n) && sim.read9(n); if (face && face.some(g => g.steps?.some(q => q.act === 'face'))) return out(n); if ((t !== a || n !== t) && good(sim.read9(n)) && !(G.say28?.known(n, sim) || []).length) return out(n); } } catch (e) { G.err32o = e; t = a; }
   return w0(t === a ? r : { ...r, free: t, words: [] }, sim);
 };

@@ -29,6 +29,7 @@ S.ways30c = function (a, e) {
 
 // ---------- 왜 멈췄는지와 할 일. 보고된 적만 말한다 ----------
 S.why30c = function () {
+  if (LITE && this.ms?.pil?.some(p => p.st === 'with' || p.st === 'seen')) return null;
   const O = this.T.objective, F = this.men.filter(m => !m.side && m.state === 'ok' && !m.pl && foot(m.s)), a = this.armor.find(a => live(a) && dO(this, a) < B.r), U = this.squads.filter(s => foot(s) && this.ok(s).length).sort((a, b) => this.ok(b).length - this.ok(a).length); if (!U.length) return null;
   if (a && !LITE) {
     const e = this.view.enemies.find(e => e.ar === a && !e.gone); if (!e) { const s = U.find(s => s.id === 'rc') || U[0], k9 = this.arty1 && !this.noK9 && this.t >= (this.k9T || 0) && !this.men.some(m => !m.side && m.state !== 'dead' && dO(this, m) < B.k9), g = (this.q30c?.sk || 0) > 1 && k9; /* 아무도 못 본 장갑차는 있다고 말하지 않는다 */ return { k: g ? 'k9' : 'seek', text: [g ? X.k9(O.name) : X.seek], cmds: [...(g ? [`킬로 ${O.name}에 포격`] : []), `${s.name} ${O.name} 정찰`, ...U.filter(u => u !== s).slice(0, 1).map(u => `${u.name} ${O.name} 공격`)] }; }

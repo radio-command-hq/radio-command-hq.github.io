@@ -133,7 +133,7 @@ const k2v = k => { let o = K2.get(k); if (o?.parent) return o; const sc = G.S3?.
 G.muz32o = v => { const q = view(v); if (!q) return null; const g = pose(q[0], v, v.pit); if (!g) return null; q[0].g.updateMatrixWorld(true); return tip(g, q[1]); };
 const ev0 = G.FX?.prototype?.event; if (ev0) G.FX.prototype.event = function (e, cam) {
   try {
-    if (e.k === 'shot' && e.m && !e.m.bk && e.m.tur !== undefined && e.m.dir !== undefined) { const p = G.muz32o(e.m); if (p) { e.m.muz = p; e.y0 = p.y; } }
+    if (e.k === 'shot' && e.m && !e.m.bk && e.m.tur !== undefined && e.m.dir !== undefined) { const p = e.m.k12 && e.m.muz || G.muz32o(e.m); /* 새 전차의 기관총은 aps12.js가 잡은 총구에서 나간다 */ if (p) { e.m.muz = p; e.y0 = p.y; } }
     else if ((e.k === 'k2gun' || e.k === 'k2mg') && e.o) { const k = e.o; let p = null; const o = k2v(k); if (o) { const u = o.userData; u.turret.rotation.y = k.tur - k.dir; u.gun.rotation.x = -(k.pit || 0); o.updateMatrixWorld(true); const P = Gear?.pt?.('k2t', 'muzzle'), v = Gear?.m?.k2t?.p.gun[3]; if (P) p = u.gun.localToWorld(vec(o, 0, 0, P[2] - v[2])); } else p = G.muz32o(k); if (p && e.k === 'k2gun') e = { ...e, x: p.x, y: p.y, z: p.z }; }
   } catch (x) { G.err32v = x; }
   return ev0.call(this, e, cam);
