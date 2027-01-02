@@ -26,7 +26,7 @@ S.rzIn = function (m, k = 6) { const Z = this.rz; return Z && hyp(m.x - Z.x, m.z
 S.rzTick = function () {
   const Z = this.rz, t = this.t; if (!Z || Z.done) return;
   while (Z.i < Z.P.length) { const p = Z.P[Z.i]; if (t < p.t) break; Z.i++; this.bw = W; this.blast(p.x, p.z, D.br, this.mrBy, D.bs); this.bw = ''; }
-  for (let i = Z.i; i < Z.P.length && Z.P[i].t < t + 1.1; i++) if (!Z.P[i].air) { Z.P[i].air = 1; this.fx.push({ k: 'mrin', x: Z.P[i].x, z: Z.P[i].z, from: Z.from }); }
+  for (let i = Z.i; i < Z.P.length && Z.P[i].t < t + G.MRL.lead; i++) if (!Z.P[i].air) { Z.P[i].air = 1; this.fx.push({ k: 'mrin', x: Z.P[i].x, z: Z.P[i].z, from: Z.from, hit: Z.P[i].t }); }
   if (t > (Z.nx || 0)) { Z.nx = t + .35; for (const s of this.squads) if (!s.side) this.rzSquad(s, Z); }
   if (t > Z.end || this.over) { Z.done = 1; Z.end = Math.min(Z.end, t); this.rzEnd(Z); }
 };
