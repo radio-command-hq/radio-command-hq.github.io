@@ -35,7 +35,7 @@ const edit = (u, r) => {
   if (r === 'nd') { const [a, b, n] = nds(u), lo = Co.smk0(u); return `<div class="soe">${h}<div class="nq"><figure><img src="${cut('gf')}" alt=""><b>${a}</b><span>${G.TX.nd.he}</span></figure><figure><img src="${cut('gs')}" alt=""><b>${b}</b><span>${G.TX.nd.sm}</span></figure></div><div class="nb"><button data-nd="-1" ${b <= lo ? 'disabled' : ''}>${g.he}</button><button data-nd="1" ${b >= n ? 'disabled' : ''}>${g.sm}</button></div></div>`; }
   return `<div class="soe">${h}<ul>${opts(u, r).map(([v, im, n, d, on, no]) => `<li><button data-ev="${v}" class="${on ? 'on' : ''}" aria-pressed="${!!on}" ${no && !on ? 'disabled' : ''}><img src="${im}" alt=""><span><b>${n}${on ? `<mark>${G.TX.gun.on}</mark>` : ''}${r === 'kit' && sel && T.k[sel.k].f.includes(v) ? `<em class="ft9">${T.fit}</em>` : ''}</b><small>${no && !on ? LK + no : d}</small></span></button></li>`).join('')}</ul></div>`;
 };
-const head2 = u => { const m = Co.S.men[u] || [], c = m.filter(Boolean).length; return [m.length ? Co.skt(Co.skill(u)) : 2, m.length ? `${c}/${m.length}명, ${G.TX.co.skT[Co.skt(Co.skill(u))]}` : '']; };
+const head2 = u => { if (!Co.S.men[u] && Co.lv19) { const v = Co.lv19(u); return [v, `숙련도 ${G.TX.co.skT[v]}`]; } const m = Co.S.men[u] || [], c = m.filter(Boolean).length; return [m.length ? Co.skt(Co.skill(u)) : 2, m.length ? `${c}/${m.length}명, ${G.TX.co.skT[Co.skt(Co.skill(u))]}` : '']; };
 const slot9 = (u, i) => {
   if (!u) return `<section class="sos no">${QX}<b>${T.empty(i + 1)}</b><p>${T.emptyD}</p></section>`;
   const [l, s] = head2(u), R = rows(u), r = ed.startsWith(u + ':') ? ed.slice(u.length + 1) : '', ex = G.TX.ext[u];

@@ -4,7 +4,7 @@ const Co = G.Co, T = G.TX.so.mr, DR = d => G.LV9.ok(d) === 'hard';
 // [전공, 목표 수]. 목표가 1이면 조건을 채운 전투 한 번으로 끝난다. 차례가 화면의 차례다
 const D = { first: [20, 1], ready: [40, 8], hours: [40, 3], all: [100, 8], ops: [50, 8], alive: [30, 3], clean: [50, 1], fast: [40, 1], brief: [40, 1], voice: [50, 3], snipe: [40, 25], mortar: [40, 20], drone: [30, 10], tank: [40, 3], ace: [30, 25], few: [60, 1], hard: [50, 1], top: [100, 8], nok9: [30, 3], aid: [40, 40] };
 const st = () => { const S = Co.S, q = S.mr && typeof S.mr === 'object' ? S.mr : S.mr = {}; for (const k of ['v', 'd']) if (!q[k] || typeof q[k] !== 'object') q[k] = {}; return q; };
-const all = () => Object.values(Co.S.men).flat().concat(Co.S.dead || []).filter(Boolean);
+const all = () => Object.values(Co.S.men).flat().concat(Co.S.rs30j || [], Co.S.dead || []).filter(Boolean);
 // 저장에 이미 있는 기록에서 바로 읽는 것
 const LIVE = { first: () => G.SO.st().n, ready: () => G.SO.st().n, hours: () => Object.keys(G.SO.st().tm).length, all: () => Object.keys(G.SO.st().by).length, ops: () => Co.S.won.length, top: () => (Co.S.hw || []).length, snipe: () => Co.S.snp || 0, ace: () => Math.max(0, ...all().map(m => +m.k || 0)) };
 const val = k => Math.min(D[k][1], Math.round(st().d[k] ? D[k][1] : LIVE[k] ? LIVE[k]() : st().v[k] || 0));

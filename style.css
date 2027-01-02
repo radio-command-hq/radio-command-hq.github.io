@@ -14,7 +14,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 #labels .con{background:rgba(160,26,14,.92);border:1px solid #ff8a70;padding:1px 7px;font-weight:700}#labels .unk{background:rgba(58,55,46,.72);border:1px dashed #c9c1a9;color:#e2dcc8;padding:1px 7px;font-weight:600}#labels .unk b{color:var(--gold);font-size:14px}#labels .clr{background:rgba(40,66,30,.85);border:1px solid #8fbf6a;padding:1px 7px;font-weight:700}#labels .fr{width:0;height:0;border:6px solid transparent;border-top:9px solid #3f9bff;border-bottom:0;filter:drop-shadow(0 0 1px #000)}#labels .nade{width:15px;height:15px;border-radius:50%;border:3px solid #ff9a2e;box-shadow:0 0 0 1px #000,0 0 9px #ff7a1a}
 #labels .nm{color:#e9f0fa;font-size:11px}#labels .nm.on{color:var(--gold);font-weight:700;font-size:13px}
 #labels .sur{background:#f1eee2;color:#22211c;padding:0 6px;font-weight:700;font-size:11px;text-shadow:none}#labels .dn{color:#ff9a84;font-weight:700}#labels .pro{color:var(--gold);font-weight:700;font-size:14px}
-#labels .sur.ret{background:#d9c98f;color:#1d1808}#labels .foe.ret{opacity:.42}#labels .say{background:rgba(14,14,12,.78);padding:2px 8px;border-radius:9px;font-size:12px;text-shadow:none}
+#labels .sur.ret{background:#d9c98f;color:#1d1808}#labels .foe.ret{opacity:.42}#labels .dz30g{background:rgba(20,20,18,.82);border:1px solid #e9e4d2;color:#f4f0e2;padding:0 6px;font-weight:700;font-size:11px}#labels .say{background:rgba(14,14,12,.78);padding:2px 8px;border-radius:9px;font-size:12px;text-shadow:none}
 #hud>*{position:fixed}
 #squads{left:12px;top:12px;display:grid;gap:4px;width:176px}
 #squads button{display:grid;grid-template-columns:1fr auto;gap:0 8px;text-align:left;background:var(--pn);padding:6px 9px}

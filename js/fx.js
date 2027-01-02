@@ -16,7 +16,7 @@ G.FX = class {
   add(o) { if (G.lite && o.l > .3 && Math.random() < .5) return; if (this.p.length >= MAX - 40) this.p.splice(0, 30); o.t = 0; o.r ??= rnd(6.28); o.vr ??= rnd(-.3, .3); this.p.push(o); }
   light(x, y, z, i, d) { const l = this.lights[this.li = (this.li + 1) % 3]; l.position.set(x, y, z); l.intensity = i; l.dec = i / d; }
   // 로켓이 지나간 거리: 판처파우스트 3은 초속 115m쯤으로 튀어 나간 뒤 로켓에 불이 붙어 빨라진다
-  // 날아가는 수류탄과 유탄은 view29d.js가 그린다: 작은 탄, 뒤의 가늘고 하얀 선, 아주 작은 반짝임
+  // 날아가는 수류탄과 유탄은 ord30g.js가 그린다: 실제 모형과 뒤의 하얀 연기 선
   rk(r, t) { const q = Math.min(1, Math.max(0, t / r.T)), d = r.rp || r.d < 34 ? r.d * q : t < .3 ? 113 * t : 34 + 175 * (t - .3), k = Math.min(1, d / r.d), w = r.rp ? Math.min(1, t * 2) * .55 : 0, nx = (r.tz - r.z) / r.d, nz = -(r.tx - r.x) / r.d; return { x: M.mix(r.x, r.tx, k) + nx * Math.sin(t * 11 + r.w) * w, y: M.mix(r.y, r.ty, k) + Math.sin(k * 3.14) * r.d * .014 + Math.cos(t * 13.7 + r.w) * w * .7, z: M.mix(r.z, r.tz, k) + nz * Math.sin(t * 11 + r.w) * w }; }
   big(e, cam) { // 155mm: 땅을 뒤집는 불기둥, 흙기둥, 충격파, 오래 남는 검은 연기
     const { x, z } = e, y = M.h(x, z), P = (n, f) => { for (let i = 0; i < n; i++) this.add(f(i)); }; this.world.crater(x, z, 3.8); this.light(x, y + 6, z, 2600, .55); this.shk = Math.min(1.6, (this.shk || 0) + 90 / (cam.position.distanceTo(V(x, y, z)) + 40)); this.wh = Math.max(this.wh || 0, Math.min(.55, 26 / (cam.position.distanceTo(V(x, y, z)) + 10)));

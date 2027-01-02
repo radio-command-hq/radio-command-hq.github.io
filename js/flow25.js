@@ -28,7 +28,7 @@ const WAITS = s => s.fl17?.ph === 'rest' || s.df && ['rest', 'dep'].includes(s.d
 // 멀리 있는 분대에게 시킨 추가 임무는, 훨씬 가까이 있고 손이 빈 분대가 있으면 그 분대로 바꾼다
 const TASK = /폭파|문서|관측조 공격|구출|회수/;
 const near25 = (s, o) => {
-  if (o.p >= 95 || !TASK.test(o.text) || /표적|판처|드론/.test(o.text)) return o; const q = s.squads.find(q => INF.test(q.id) && o.text.startsWith(q.name + ' ')), g = q && goal(s, o.text), G9 = g?.x !== undefined ? g : s.op16 && !s.op16.dead && !/통신 장비 \d|미사일/.test(o.text) ? s.op16 : null; if (!G9) return o;
+  if (o.p >= 95 || !TASK.test(o.text) || /표적|판처|드론/.test(o.text)) return o; const q = s.squads.find(q => INF.test(q.id) && o.text.startsWith(q.name + ' ')), g = q && goal(s, o.text), G9 = g?.x !== undefined ? g : s.op16 && !s.op16.dead && !/통신 장비 \d|미사일/.test(o.text) ? s.op16 : null; if (!G9 || !q) return o; /* 11.30: 줄루에게 하는 추천 명령에서 멈추던 것 */
   const d = u => { const c = mid(s, u); return hyp(G9.x - c.x, G9.z - c.z); }, d0 = d(q); if (d0 < 90) return o;
   const u = s.squads.filter(u => u !== q && !stay25(s, u) && INF.test(u.id) && s.ok(u).length > 4 && s.t - u.contactT > 8 && !u.dm && !u.dm16 && !u.pb && (!u.step || u.step.act === 'defend') && s.t - (u.ordT ?? -99) > 20 && d(u) < d0 * .6 && d(u) < d0 - 50).sort((a, b) => d(a) - d(b))[0];
   return u ? { ...o, text: u.name + o.text.slice(q.name.length) } : o;

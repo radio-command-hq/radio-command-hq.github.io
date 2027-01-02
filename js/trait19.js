@@ -14,7 +14,7 @@ const bl0 = S.blast; S.blast = function (x, z, r, by, ...a) {
 };
 // 엄폐 제공: 로미오 가까이에서 로미오 뒤에 있는 보병은 덜 맞는다
 const hu0 = S.hurt; S.hurt = function (e, by, blast, sure) {
-  const g = !e.side && by && !blast && this.byId.ap?.t19 > 1 ? this.byId.ap.hw : null;
+  const g = !e.side && by && !blast && this.byId.ap ? this.byId.ap.hw : null;
   if (g && g.st !== 'dead' && e.s.id !== 'ap' && e.state === 'ok' && by.x !== undefined && near(g, e) < 12 && near(g, by) < near(e, by)) { const dx = e.x - by.x, dz = e.z - by.z, L = dx * dx + dz * dz || 1, k = ((g.x - by.x) * dx + (g.z - by.z) * dz) / L, d = hyp(g.x - by.x - dx * k, g.z - by.z - dz * k); if (d < 5 && (d < 2 || Math.random() < B.wall)) { e.sup = Math.min(1, e.sup + .08); this.fx.push({ k: 'ping', x: g.x, z: g.z, y: M.h(g.x, g.z) + 1.4 }); return; } }
   return hu0.call(this, e, by, blast, sure);
 };

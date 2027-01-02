@@ -10,7 +10,7 @@ const BUMP = `#include <normal_fragment_maps>
  { float dB=exp(-length(vViewPosition)*.045); vec3 sx=dFdx(-vViewPosition), sy=dFdy(-vViewPosition), R1=cross(sy,normal), R2=cross(normal,sx); float de=dot(sx,R1)*faceDirection; vec3 gr=sign(de)*(dFdx(bH)*R1+dFdy(bH)*R2)*dB; vec3 nn=abs(de)*normal-gr; if(dot(nn,nn)>1e-18) normal=normalize(nn); }`;
 const wrap = (o, key, head, body, u) => { const m = Gear.newMat({ envMapIntensity: .75, ...o }), f = m.onBeforeCompile; m.envMap = Gear.mat().envMap; m.onBeforeCompile = (s, r) => { f.call(m, s, r); if (u) Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('varying vec3 vR;', 'varying vec3 vR; varying vec3 vO,vS;').replace('vG=position;', 'vG=position; vO=normal; vS=fract(modelMatrix[3].xyz*.137)*23.;'); s.fragmentShader = 'varying vec3 vO,vS; float bH=0.,rW=1.,mW=0.,wK=0.;\n' + head + NS + s.fragmentShader.replace('#include <alphamap_fragment>', body).replace('#include <normal_fragment_maps>', BUMP).replace('float roughnessFactor=', 'float roughnessFactor=wK*rW+(1.-wK)*').replace('float metalnessFactor=vR.y;', 'float metalnessFactor=mix(vR.y,mW,wK);'); }; m.customProgramCacheKey = () => key; return m; };
 // ---------- 멀쩡한 차량: 길 먼지, 빗물 자국, 긁힌 칠, 손과 발이 닿아 닳은 모서리, 거친 철판 ----------
-let vm; W.mat = () => { if (!vm) vm = wrap({}, 'veh13', '', `{ vec3 q=vG+vS*.37, wn=normalize(vO); float id=vR.z, big=n3(q*1.4+3.), mid=n3(q*5.5), fin=n3(q*33.), nr=exp(-length(vViewPosition)*.045), hard=step(.5,vR.x)*step(vR.x,.9); vec3 c=diffuseColor.rgb;
+const VB = `{ vec3 q=vG+vS*.37, wn=normalize(vO); float id=vR.z, big=n3(q*1.4+3.), mid=n3(q*5.5), fin=n3(q*33.), nr=exp(-length(vViewPosition)*.045), hard=step(.5,vR.x)*step(vR.x,.9); vec3 c=diffuseColor.rgb;
  float lo=1.-smoothstep(.35,1.7,vG.y+(mid-.5)*.9), up=smoothstep(.55,.95,wn.y), sd=1.-smoothstep(.3,.7,abs(wn.y));
  c*=.86+.30*big; c=mix(c,vec3(dot(c,vec3(.3,.6,.1)))*vec3(1.12,1.06,.9),.22*big+.08); // 햇볕에 바랜 칠
  float st=smoothstep(.55,.82,n3(vec3(q.x*15.,q.y*.9,q.z*15.)))*sd; c*=1.-.30*st*hard;
@@ -18,9 +18,12 @@ let vm; W.mat = () => { if (!vm) vm = wrap({}, 'veh13', '', `{ vec3 q=vG+vS*.37,
  float sc=smoothstep(.84,.87,n3(vec3(q.x*2.+q.y*3.,q.y*41.,q.z*4.)))*smoothstep(.5,.64,mid)*hard*nr*sd; c=mix(c,vec3(.17,.16,.145),sc*.55);
  float rs=smoothstep(.66,.86,n3(vec3(q.x*21.,q.y*1.3,q.z*21.)+9.))*smoothstep(.58,.70,n3(q*1.9+7.))*sd*hard; c=mix(c,vec3(.15,.062,.026),rs*.55);
  float du=clamp(lo*(.40+.65*big)+up*(.20+.34*mid)+.05,0.,.86); if(vR.x<.12) du*=.4; if(vR.x>.9) du=.26+.44*smoothstep(.35,.7,n3(q*6.));
- c=mix(c,vec3(.225,.178,.116)*(.66+.6*fin),du*.80); diffuseColor.rgb=c; wK=max(du*.9,ch*.6); rW=.96; mW=0.; bH=((fin-.5)*.0022+(n3(q*110.)-.5)*.0009+(mid-.5)*.004-ch*.0018)*step(.3,vR.x); }`); vm.envMap = Gear.mat().envMap; return vm; };
-const reskin = g => { if (g && !G.lite) g.traverse(o => { if (o.isMesh && o.material === Gear.mat()) o.material = W.mat(); }); return g; };
-for (const k of ['armor', 'k808']) { const f0 = F[k]; F[k] = (...a) => { const o = f0(...a); if (o) reskin(o.g); return o; }; } { const f0 = F.truck; F.truck = o => { const r = f0(o); if (r) reskin(o.live); return r; }; } { const v0 = Gear.veh; Gear.veh = (k, ...a) => { const g = v0(k, ...a); return k === 'k2t' ? reskin(g) : g; }; }
+ c=mix(c,vec3(.225,.178,.116)*(.66+.6*fin),du*.80); diffuseColor.rgb=c; wK=max(du*.9,ch*.6); rW=.96; mW=0.; bH=((fin-.5)*.0022+(n3(q*110.)-.5)*.0009+(mid-.5)*.004-ch*.0018)*step(.3,vR.x); }`;
+let vm; W.mat = () => { if (!vm) vm = wrap({}, 'veh13', '', VB); vm.envMap = Gear.mat().envMap; return vm; };
+// K2는 진흙을 아래쪽에 모아 얼룩무늬가 가려지지 않게 한다. 벗겨진 칠, 긁힘, 녹, 빗물 자국은 같다
+let km30f; W.matK2 = () => { if (!km30f) km30f = wrap({}, 'k2v30f', '', VB.replace('smoothstep(.35,1.7,vG.y+(mid-.5)*.9)', 'smoothstep(.30,1.22,vG.y+(mid-.5)*.8)').replace('up*(.20+.34*mid)+.05', 'up*(.06+.34*mid)+.03')); km30f.envMap = Gear.mat().envMap; return km30f; };
+const reskin = (g, mt = W.mat) => { if (g && !G.lite) g.traverse(o => { if (o.isMesh && o.material === Gear.mat()) o.material = mt(); }); return g; };
+for (const k of ['armor', 'k808']) { const f0 = F[k]; F[k] = (...a) => { const o = f0(...a); if (o) reskin(o.g); return o; }; } { const f0 = F.truck; F.truck = o => { const r = f0(o); if (r) reskin(o.live); return r; }; } { const v0 = Gear.veh; Gear.veh = (k, ...a) => { const g = v0(k, ...a); return k === 'k2t' ? reskin(g, W.matK2) : g; }; }
 // ---------- 불탄 차량의 겉면 ----------
 const BURN = `{ vec3 q=vG+vS, wn=normalize(vO); float big=n3(q*1.15), mid=n3(q*4.3), fin=n3(q*27.), gr=n3(q*95.), so=0.;
  for(int i=0;i<8;i++){ if(hl[i].w==0.) continue; vec3 e=vG-hl[i].xyz; float r=abs(hl[i].w), l=length(e); if(hl[i].w>0.? l<r*(.74+.55*n3(vG*(2.2/r)+float(i)*3.)) : l<r) discard; e.y=e.y>0.?e.y*.42:e.y*1.25; so=max(so,1.-smoothstep(r*.9,r*2.4+.8,length(e)+(mid-.5)*.5)); }

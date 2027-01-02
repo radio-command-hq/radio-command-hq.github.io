@@ -25,7 +25,7 @@ const SO = G.SO = {
   list: () => { const q = st(); if (q.L.length !== 3 || !q.L.every(okay)) { roll(); Co.save(); } return q.L; },
   pay: (k, d) => Math.round(KIND[k].pt * Co.MUL[d]),
   // 고를 수 있는 부대: 소총 분대, 시에라, 빅터, 창설한 지원부대
-  units: () => { const S = Co.S, L = ['p1', 'p2', 'p3', 'p4', 'rc', 'mt', 'k6', 'k4', 'ap'].filter(u => S.men[u]?.some(Boolean)); if (G.Spec?.own('sf')) L.push('sf'); return L; },
+  units: () => { const S = Co.S, L = ['p1', 'p2', 'p3', 'p4', 'rc', 'mt', 'k6', 'k4', 'ap'].filter(u => S.men[u]?.some(Boolean) || u === 'ap' && G.Spec?.own('ap')); if (G.Spec?.own('sf')) L.push('sf'); return L; },
   tag: u => /^p/.test(u) ? Co.S.kit[u] : u,
   // 전장을 부르기 전에 이번 임무를 정한다. map.js, sim.js, side.js가 읽는다
   key: o => o ? [o.k, o.op, o.pl, o.hq, o.time, o.wx].join('/') : '',

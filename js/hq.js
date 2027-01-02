@@ -3,7 +3,7 @@
 const Co = G.Co, SP = G.Spec, TX = G.TX, H = TX.hq, T = TX.co, BIG = k => `img/big/${k}.webp`, CARD = k => `img/card/${k}.webp`;
 const LK = '<svg class="lk" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 7V5a3 3 0 0 1 6 0v2h1v7H4V7zm1.5 0h3V5a1.5 1.5 0 0 0-3 0z"/></svg>', CK = '<svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5"/></svg>', AR = d => `<svg viewBox="0 0 10 16" aria-hidden="true"><path d="${d < 0 ? 'M8 2 2 8l6 6' : 'M2 2l6 6-6 6'}"/></svg>`;
 { const t = T.tabs, n = {}; for (const k in t) { n[k] = t[k]; if (k === 'men') n.sup = H.tab; } T.tabs = n; for (const u in G.UFULL) G.UFULL[u] = G.UFULL[u].replace(/(\S)\(/, '$1 ('); }
-Co.emblem = (u, c = '') => G.mark(u, c, Co.S.men[u] ? Co.skt(Co.skill(u)) : 0);
+Co.emblem = (u, c = '') => G.mark(u, c, Co.S.men[u] ? Co.skt(Co.skill(u)) : u === 'ap' ? Co.lv19?.(u) || 0 : 0);
 const em = u => Co.emblem(u), nm = u => G.UFULL[u], el9 = (t, c, h = '') => { const e = document.createElement(t); e.className = c; e.innerHTML = h; return e; };
 // 새로 갖춘 부대와 장비는 큰 그림으로 알린다
 const AX = { rd: 'rdr', sup: 'supr', dg: 'dgun', las: 'las', ghi: 'ghi', mdr: 'mdr', md: 'mdk', cl: 'clay', at: 'atm', fl: 'flr' }, XA = Object.fromEntries(Object.entries(AX).map(([a, b]) => [b, a]));

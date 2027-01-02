@@ -1,32 +1,6 @@
-// 11.29 전투 화면: 날아가는 수류탄과 유탄, 병사 누르기, 보급이 끝날 때까지 남은 초, 작전 결과의 전공 셈. main.js 바로 앞에 온다
+// 11.29 전투 화면: 병사 누르기, 보급이 끝날 때까지 남은 초, 작전 결과의 전공 셈. main.js 바로 앞에 온다
 (function (G) {
 const T = THREE, M = G.M, Co = G.Co, { min, max, sin, cos, hypot, round, ceil } = Math, mix = M.mix, clamp = M.clamp;
-// ---------- 날아가는 탄: 작은 탄, 뒤에 남는 가늘고 하얀 선, 아주 작은 반짝임 ----------
-// 연기 입자를 쓰지 않아 탄 둘레에 안개가 끼지 않는다. 반짝임은 아군 수류탄 노랑, 아군 유탄 초록, 적은 모두 빨강
-const MAXV = 6000, SEG = 14, LEN = 2.6, COL = { nd: [1.9, 1.15, .02], gl: [.1, 1.7, .12], foe: [2.1, .05, .03] };
-const arc = (n, q) => { // 0~1 사이의 자리
-  const k = clamp(q, 0, 1), x = mix(n.x, n.tx, k), z = mix(n.z, n.tz, k); if (n.gl) { const D = hypot(n.tx - n.x, n.tz - n.z); return [x, mix(M.h(n.x, n.z) + 1.4, M.h(n.tx, n.tz) + .1, k) + 4 * k * (1 - k) * (3 + D * .2), z]; }
-  return [x, M.h(x, z) + (n.hy ?? .16) * (n.hy ? k : 1) + 1.5 * (1 - k) + sin(k * 3.14) * (n.lo ?? 5), z];
-};
-G.arc29d = arc;
-G.fly29d = (fx, cam, sim) => {
-  let o = fx.fly29; if (!o) { const g = new T.BufferGeometry(); for (const [k, n] of [['position', 3], ['color', 4]]) { const a = new T.BufferAttribute(new Float32Array(MAXV * n), n); a.setUsage(T.DynamicDrawUsage); g.setAttribute(k, a); } const m = new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: T.DoubleSide, fog: false, toneMapped: false })); m.frustumCulled = false; m.renderOrder = 6; fx.scene.add(m); o = fx.fly29 = { m, g }; }
-  const P = o.g.attributes.position.array, C = o.g.attributes.color.array, c = cam.position, e = cam.matrixWorld.elements, rx = e[0], ry = e[1], rz = e[2], ux = e[4], uy = e[5], uz = e[6]; let v = 0;
-  const pt = (x, y, z, k, a) => { P[v * 3] = x; P[v * 3 + 1] = y; P[v * 3 + 2] = z; C[v * 4] = k[0]; C[v * 4 + 1] = k[1]; C[v * 4 + 2] = k[2]; C[v * 4 + 3] = a; v++; };
-  for (const n of sim.nades) {
-    if (!(sim.t > n.t0) || n.c4 || v > MAXV - 200) continue; const T0 = n.land - n.t0, q = (sim.t - n.t0) / T0, p = arc(n, q), d = hypot(p[0] - c.x, p[1] - c.y, p[2] - c.z), L = max(1, hypot(n.tx - n.x, n.tz - n.z));
-    // 하얀 선: 탄에서 멀수록 가늘고 옅다. 탄이 멎으면 뒤따라 줄어들어 사라진다
-    const W = max(.011, d * .00058), st = min(.4, LEN / L) / SEG; let A = null;
-    for (let i = 0; i <= SEG; i++) { const k = q - i * st; if (k < 0) break; const B = arc(n, k); if (A && hypot(B[0] - A[0], B[1] - A[1], B[2] - A[2]) > 1e-4) {
-      const tx = A[0] - B[0], ty = A[1] - B[1], tz = A[2] - B[2], vx = c.x - A[0], vy = c.y - A[1], vz = c.z - A[2]; let sx = ty * vz - tz * vy, sy = tz * vx - tx * vz, sz = tx * vy - ty * vx; const l = hypot(sx, sy, sz) || 1; sx /= l; sy /= l; sz /= l;
-      const w1 = W * (1 - (i - 1) / SEG * .6), w2 = W * (1 - i / SEG * .6), a1 = .8 * (1 - (i - 1) / SEG), a2 = .8 * (1 - i / SEG), K = [.92, .93, .92];
-      pt(A[0] - sx * w1, A[1] - sy * w1, A[2] - sz * w1, K, a1); pt(A[0] + sx * w1, A[1] + sy * w1, A[2] + sz * w1, K, a1); pt(B[0] + sx * w2, B[1] + sy * w2, B[2] + sz * w2, K, a2); pt(A[0] - sx * w1, A[1] - sy * w1, A[2] - sz * w1, K, a1); pt(B[0] + sx * w2, B[1] + sy * w2, B[2] + sz * w2, K, a2); pt(B[0] - sx * w2, B[1] - sy * w2, B[2] - sz * w2, K, a2); } A = B; }
-    // 반짝임: 네 갈래의 작은 별. 가운데가 탄을 덮는다
-    const K = COL[n.side ? 'foe' : n.gl ? 'gl' : 'nd'], tw = .72 + .28 * sin(sim.t * 23 + n.x * 3), R = max(.085, d * .0052) * tw, r = R * .3, f = min(.14, d * .3) / d, O = [p[0] + (c.x - p[0]) * f, p[1] + (c.y - p[1]) * f, p[2] + (c.z - p[2]) * f] /* 가까이에서는 탄 모형 바로 앞에 놓는다 */, X = (a, b) => [O[0] + rx * a + ux * b, O[1] + ry * a + uy * b, O[2] + rz * a + uz * b], HOT = K.map(k => k * .75 + .75);
-    for (let i = 0; i < 4; i++) { const a = i * 1.5708, A1 = X(cos(a) * R, sin(a) * R), B1 = X(cos(a + .7854) * r, sin(a + .7854) * r), B2 = X(cos(a - .7854) * r, sin(a - .7854) * r); pt(...A1, K, .55); pt(...B1, K, 1); pt(...B2, K, 1); pt(...O, HOT, 1); pt(...B1, K, 1); pt(...B2, K, 1); }
-  }
-  o.g.setDrawRange(0, v); o.m.visible = v > 0; if (v) for (const k of ['position', 'color']) { const a = o.g.attributes[k]; a.clearUpdateRanges(); a.addUpdateRange(0, v * a.itemSize); a.needsUpdate = true; }
-};
 // ---------- 병사 누르기: 보이는 몸 전체가 눌린다. 겹치면 가까운 병사를 고른다 ----------
 const seg = (x, y, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy, t = l ? clamp(((x - a[0]) * dx + (y - a[1]) * dy) / l, 0, 1) : 0; return hypot(x - a[0] - dx * t, y - a[1] - dy * t); };
 G.pick29d = (L, x, y, { proj, gy, cam }) => {

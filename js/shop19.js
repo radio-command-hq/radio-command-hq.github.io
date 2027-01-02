@@ -26,9 +26,9 @@ Co.shop19 = () => {
 };
 // ---------- 지원 부대의 숙련도 ----------
 // 명단이 있는 부대는 병사의 계급으로, 특전사와 K2 전차는 참가한 작전 수로 오른다. S.xn[부대] = 참가한 작전 수
-const XN = [1, 3, 6], xs = u => u === 'sf' || u === 'kt';
+const XN = [1, 3, 6], xs = u => u === 'sf' || u === 'kt' || u === 'ap';
 { const f0 = Co.fix; Co.fix = S => { const v = S?.v || 1, r = f0(S); if (r) { if (!r.xn || typeof r.xn !== 'object') r.xn = {}; if (v < 9) for (const u of r.xs || []) if (xs(u)) r.xn[u] ??= 3; /* 이미 쓰던 부대는 숙련에서 시작한다 */ for (const u in r.xn) if (!xs(u)) delete r.xn[u]; else r.xn[u] = Math.max(0, r.xn[u] | 0); } return r; }; }
 Co.lv19 = u => xs(u) ? XN.filter(n => (Co.S.xn?.[u] || 0) >= n).length : Co.S.men[u] ? Co.skt(Co.skill(u)) : 0;
-Co.tr19 = (u, t = Co.lv19(u)) => { const L = TX.tr19[u]; if (!L) return ''; const nx = xs(u) && XN.find(n => (Co.S.xn?.[u] || 0) < n); return `${L.map(([n, d], i) => `${i === t ? '★' : i > t ? '☆' : ''}${TX.co.skT[i]}: ${n}. ${d}`).join('\n')}\n${xs(u) ? TX.tr19n.xs(nx ? nx - (Co.S.xn?.[u] || 0) : 0) : TX.tr19n.men}`; };
-const s0 = Co.settle; Co.settle = (sim, ...a) => { const nw = !sim.co9, R = s0(sim, ...a); if (nw && sim.over && !G.M?.isC) { const S = Co.S; S.xn ||= {}; let k = 0; for (const u of ['sf', 'kt']) if (SP?.own?.(u) && sim.squads?.some(s => s.id === u && !s.wait9)) { S.xn[u] = (S.xn[u] || 0) + 1; k = 1; } if (k) Co.save(); } return R; };
+Co.tr19 = (u, t = Co.lv19(u)) => { const L = TX.tr19[u]; if (!L) return ''; const nx = xs(u) && XN.find(n => (Co.S.xn?.[u] || 0) < n); return `${L.map(([n, d], i) => `${i === t ? '★' : i > t ? '☆' : ''}${TX.co.skT[i]}: ${n}${d ? '. ' + d : ''}`).join('\n')}\n${xs(u) ? TX.tr19n.xs(nx ? nx - (Co.S.xn?.[u] || 0) : 0) : TX.tr19n.men}`; };
+const s0 = Co.settle; Co.settle = (sim, ...a) => { const nw = !sim.co9, R = s0(sim, ...a); if (nw && sim.over && !G.M?.isC) { const S = Co.S; S.xn ||= {}; let k = 0; for (const u of ['sf', 'kt', 'ap']) if (SP?.own?.(u) && sim.squads?.some(s => s.id === u && !s.wait9)) { S.xn[u] = (S.xn[u] || 0) + 1; k = 1; } if (k) Co.save(); } return R; };
 })(window);

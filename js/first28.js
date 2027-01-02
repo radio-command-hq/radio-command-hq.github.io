@@ -60,7 +60,7 @@ const CMD = {
   c4: (s, L) => L(/C4/), th: (s, L) => L(/열상/)
 };
 // 시킨 일을 실제로 명령했는가
-const ACT = { aid: ['aid'], base: ['resup'], recon: ['recon'], snipe: ['snipe'], fire: ['fire'], smoke: ['smoke'], drone: ['drecon', 'dstrike'], pz: ['pzf'], c4: ['c4'], th: ['thermal'] }, WHO = { recon: 'rc', snipe: 'rc', fire: 'mt', smoke: 'mt' };
+const ACT = { aid: ['aid'], base: ['resup'], recon: ['recon'], snipe: ['snipe'], fire: ['fire'], smoke: ['smoke'], drone: ['drecon', 'dstrike'], pz: ['pzf'], c4: ['c4'], th: ['thermal'], elite: ['fire', 'snipe', 'dstrike', 'pzf', 'arty', 'smoke'] }, WHO = { recon: 'rc', snipe: 'rc', fire: 'mt', smoke: 'mt' };
 const did = (s, k, n) => k === 'k9' ? !s.arty1 : k === 'truck' ? s.trucks.some(t => t.st !== 'base') || !!s.tq?.length : s.hist.slice(n).some(h => k === 'sup' ? h.kind === 'ans' : h.g?.some(g => !g.need && (!WHO[k] || g.ids?.includes(WHO[k])) && g.steps?.some(q => ACT[k].includes(q.act))));
 const A = G.Advisor.prototype, b0 = A.build; let now = null, last = -99, n9 = 0, tk = 0;
 const list = s => { const a = s.adv28 ||= new G.Advisor(s); let L = []; try { L = b0.call(a).slice(); } catch { } return re => L.find(o => re.test(o.text))?.text || ''; };

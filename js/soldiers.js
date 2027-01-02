@@ -119,6 +119,7 @@ const POSE = {
   kaim: [.5, -.06, .1, .15, -.3, .06, 0, -.1, .95, .3, 0, 0, .15, .09, .3, -.14, .13, -.42, 0, 0, 0, 0, 0, 0, 0, .15],
   prone: [.15, -.35, 1.5, -.2, 0, -.05, 0, -.1, .2, .55, 0, .1, .28, .07, -1.16, -.24, .07, -1.18, 0, 0, 0, 0, 0, 0, 0, 1.4],
   cower: [.16, -.3, 1.52, .02, 0, 1.2, 0, -.3, .06, .3, 0, .5, .24, .07, -1.05, -.2, .09, -.95, .13, .22, .46, -.13, .22, .46, 1, 1.4],
+  dz30g: [.4, -.04, .34, .52, 0, .62, 0, 0, 0, 0, 0, 0, .14, .12, .2, -.14, .12, -.34, .1, .93, .47, -.1, .93, .47, 1, .3], // 섬광탄: 한쪽 무릎을 꿇고 두 손으로 눈을 가린다
   aid: [.42, 0, .32, .42, 0, .75, 0, 0, 0, 0, 0, 0, .14, .12, -.36, -.14, .12, -.36, .1, .3, .55, -.1, .28, .55, 1, .35],
   pz: [.5, -.06, .04, .06, -.18, .02, .04, 0, 0, 0, 0, 0, .15, .09, .3, -.14, .13, -.42, -.1, .92, .5, -.2, .88, .16, 1, .15],
   loot: [.4, -.02, .5, .42, 0, .5, 0, 0, 0, 0, 0, 0, .15, .1, .24, -.13, .12, -.4, .16, .2, .62, -.14, .2, .62, 1, .3],
@@ -186,6 +187,7 @@ G.Soldiers = class {
         else if (m.cl) { const c = m.cl, q = (t - c.t0) / c.T, P = (...l) => { let n = l[0]; for (let i = 1; i < l.length; i += 2) if (q >= l[i]) n = l[i + 1]; return POSE[n]; }; rate = 24; T0 = c.win ? c.k === 0 ? P('wind', .42, 'thrust') : c.k === 1 ? P('guard', .14, 'parry', .44, 'wind', .6, 'thrust') : c.k === 2 ? P('bind', .3, 'shove', .5, 'wind', .63, 'stab') : P('bwind', .45, 'butt') : c.k === 0 ? P('guard', .3, 'reel') : c.k === 1 ? P('wind', .08, 'thrust', .22, 'reel') : c.k === 2 ? P('bind', .33, 'reel', .44, 'fallen') : P('guard', .4, 'reel'); }
         else if (m.cl2 && t - m.cl2.t0 < m.cl2.T + .45) T0 = t - m.cl2.t0 < m.cl2.T * .72 + .2 ? m.cl2.k === 2 ? POSE.stab : m.cl2.k === 3 ? POSE.butt : POSE.thrust : POSE.wind, rate = 14;
         else if (m.lock) T0 = POSE.guard, rate = 15;
+        else if (m.blind > t && m.state === 'ok') T0 = POSE.dz30g, rate = 9;
         else if (m.p9 && G.BRP) T0 = G.BRP[m.p9]; else if (m.anim === 'throw') T0 = t - m.animT < .45 ? POSE.throw : POSE.thrown, rate = 14; else if (m.anim === 'sig') T0 = POSE.sig, rate = 9; else if (m.anim === 'pz' || m.pzH && t - m.pzH.t < 1.2) T0 = POSE.pz, rate = 11; else if (m.anim === 'aid') T0 = POSE.aid; else if (m.anim === 'loot') T0 = POSE.loot; else if (m.op19 && !mv) T0 = POSE.ctl; else if (m.cmd) T0 = POSE[m.cmd], rate = 5; else if (m.pz9) T0 = POSE[m.pz9]; else if (m.par) T0 = POSE.stand; else if (mv) T0 = m.goal?.run === 4 ? POSE.drag : st9 === 1 ? POSE.crun : m.spd > 2.4 ? POSE.run : POSE.walk;
         else if (m.panic && m.st === 2 && !tr20) T0 = POSE.cower; else if (m.s.id === 'mt' && !m.lead && t - (m.animT ?? -9) < 2.5) T0 = POSE.aid; else if (st9 === 2 && !tr20) T0 = m.sup > .8 ? POSE.cower : POSE.prone; else if (st9) T0 = aim ? POSE.kaim : POSE[['kneel', 'k2', 'kneel', 'k1'][m.i % 4]]; else T0 = aim ? POSE.aim : POSE[['stand', 's1', 's4', 's3', 's2'][m.i % 5]];
         const f = 1 - Math.exp(-rate * dt); for (let k = 0; k < 26; k++) p[k] += (T0[k] - p[k]) * f;

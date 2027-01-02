@@ -33,5 +33,5 @@ const make = async m => { const k = key(m); if (!got.has(k)) { await stage(); co
 Co.photo = make;
 // 자리만 먼저 그려 두고, 사진이 되면 채운다
 Co.idp = (m, dead) => { const s = got.get(key(m)); return `<span class="idp${dead ? ' dead' : ''}" data-idp="${m.id}">${s ? `<img src="${s}" alt="">` : ''}</span>`; };
-const v0 = Co.view; Co.view = (el, st) => { v0(el, st); if (st.tab === 'men' || st.tab === 'dead') setTimeout(() => stage().catch(() => 0), 900); for (const e of el.querySelectorAll('.idp:empty')) { const id = +e.dataset.idp, m = Object.values(Co.S.men).flat().find(m => m?.id === id) || Co.S.dead.find(m => m.id === id); if (m) make(m).then(s => { if (e.isConnected) e.innerHTML = `<img src="${s}" alt="">`; }).catch(x => { console.warn('증명사진', x.message); e.remove(); }); } };
+const v0 = Co.view; Co.view = (el, st) => { v0(el, st); if (st.tab === 'men' || st.tab === 'dead') setTimeout(() => stage().catch(() => 0), 900); for (const e of el.querySelectorAll('.idp:empty')) { const id = +e.dataset.idp, m = Object.values(Co.S.men).flat().concat(Co.S.rs30j || []).find(m => m?.id === id) || Co.S.dead.find(m => m.id === id); if (m) make(m).then(s => { if (e.isConnected) e.innerHTML = `<img src="${s}" alt="">`; }).catch(x => { console.warn('증명사진', x.message); e.remove(); }); } };
 })(window);

@@ -10,7 +10,7 @@ SP.UN = { sf: { name: '줄루', kn: '특전조', col: '#5b6b3a', nm: '줄' }, kt
 // ---------- 부대와 장비의 값 ----------
 SP.V = {
   // 특전사: 여섯 명. hurt: 총알에 맞아도 버티는 정도(낮을수록 단단하다), quiet: 적이 알아채는 정도(보통 병사 1)
-  sf: { n: 6, aim: .93, nerve: .96, eye: .95, fit: .97, rank: 5, hurt: .6, quiet: .5, flash: 4, smoke: 2, c4: 1, ac: 1.25, sup: .75,
+  sf: { n: 6, aim: .93, nerve: .96, eye: .95, fit: .97, rank: 5, hurt: .6, quiet: .5, flash: 2, smoke: 2, c4: 6, /* 섬광탄과 연막탄은 한 사람 값, C4는 분대 합계(한 사람에 하나) */ ac: 1.25, sup: .75,
     roles: ['팀장', '부팀장', '저격 담당관', '폭파 담당관', '의무 담당관', '통신 담당관'] },
   flash: { r: 7.5, sec: 6, fuse: 1.1 }, // 섬광탄: 반경, 앞을 못 보는 시간
   smoke: { r: 7, sec: 40 },
@@ -48,7 +48,7 @@ Object.defineProperties(SP, { MW: { get: () => G.M?.MW || 400 }, MD: { get: () =
 SP.map9 = () => G.M?.N9?.SP || null;
 SP.SEAT = { raid: 'detour', snipe: 'sniper', jam: 'jam', swarm: 'drone', elite: 'sof', tunnel: 'hole', fake: 'guise' };
 SP.seat = (S, k) => { const L = SP.map9()?.[SP.SEAT[k]]; if (!L?.length) return null; const M = G.M, H = M.OP.hq, O = S.T.objective, F = S.men.filter(m => !m.side && m.state === 'ok'), P = (k === 'fake' ? L.map(l => l[0]) : L).map(q => { if (Array.isArray(q)) return q; const b = q.b && M.buildings?.find(b => b.nm === q.b); return b ? [b.x, b.z] : q.x === undefined ? null : [q.x, q.z]; }).filter(Boolean), D = q => Math.min(999, ...F.map(m => Math.hypot(m.x - q[0], m.z - q[1])));
-  const far = { raid: 70, fake: 60, snipe: 60, jam: 40, swarm: 50, elite: 40, tunnel: 18 }[k]; let A = P.filter(q => D(q) > far); if (k === 'raid') { A = A.sort((a, b) => D(a) - D(b)).slice(0, 2); } if (k === 'tunnel') A = A.filter(q => { const d = Math.hypot(q[0] - O.x, q[1] - O.y) - 12; return F.filter(m => m.s.id !== 'mt' && Math.hypot(m.x - O.x, m.z - O.y) < d).length > 2; }); return A.length ? A[Math.random() * A.length | 0] : null; };
+  const far = { raid: 70, fake: 60, snipe: 60, jam: 40, swarm: 50, elite: 40, tunnel: 18 }[k]; let A = P.filter(q => D(q) > far); if (k === 'snipe' && S.t < 60) { /* 11.30: 시작 자리가 보이는 곳에는 두지 않는다 */ const B = A.filter(q => !S.men.some(m => { if (m.side || m.state !== 'ok') return false; const l = M.los(q[0], M.h(q[0], q[1]) + 1.2, q[1], m.x, M.h(m.x, m.z) + 1.5, m.z); return l >= 0 && l < 1.6; })); if (B.length) A = B; } if (k === 'raid') { A = A.sort((a, b) => D(a) - D(b)).slice(0, 2); } if (k === 'tunnel') A = A.filter(q => { const d = Math.hypot(q[0] - O.x, q[1] - O.y) - 12; return F.filter(m => m.s.id !== 'mt' && Math.hypot(m.x - O.x, m.z - O.y) < d).length > 2; }); return A.length ? A[Math.random() * A.length | 0] : null; };
 SP.opAt = n => typeof n === 'string' ? n : G.Co?.OPS?.[n]?.id || null;
 SP.stage = op => G.Co?.OPS?.findIndex(o => o.id === op) ?? -1;
 SP.list = op => (SP.map[op] || SP.map[SP.stage(op)] || []).filter(q => q.on !== false);
