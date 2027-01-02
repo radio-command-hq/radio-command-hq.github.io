@@ -80,7 +80,7 @@ const post0 = S.post; S.post = function (s, x, z, r, init) {
 S.nest8 = function (s) {
   const n = s.ns8; if (n.gone) { s.ns8 = null; return; } if (this.t < (s.nsT || 0) || s.steps.length || s.step && s.step.act !== 'defend') return; s.nsT = this.t + 3; const c = this.mid(s); if (hyp(c.x - n.x, c.z - n.z) > 16 || this.men.some(m => m.side && m.state === 'ok' && hyp(m.x - n.x, m.z - n.z) < 4)) return;
   const Q = slots(n), at = (m, p) => hyp(m.x - p[0], m.z - p[1]) < 1 || m.goal && hyp(m.goal.x - p[0], m.goal.z - p[1]) < 1, L = this.ok(s).filter(m => !m.task && !m.panic && !m.cb && !m.lock && !m.cl), F = Q.filter(p => !L.some(m => at(m, p))), R = L.filter(m => !Q.some(p => at(m, p)) && !(s.id === 'rc' && m.w.g === 'sr')).sort((a, b) => (b.mg ? 1 : 0) - (a.mg ? 1 : 0) || near(a, n) - near(b, n));
-  F.forEach((p, i) => { const m = R[i]; if (!m) return; m.goal = m.path = null; m.hold = 0; this.go(m, p[0], p[1], 1.5, '초소 배치'); m.hold = this.t + 20; }); if (!F.length && !s.nsR && Q.every(p => L.some(m => hyp(m.x - p[0], m.z - p[1]) < 1))) { s.nsR = 1; this.rec(s, '완료', `${n.no}번 초소 안에 ${Q.length}명 배치`); }
+  F.forEach((p, i) => { const m = R[i]; if (!m) return; m.goal = m.path = null; m.hold = 0; this.go(m, p[0], p[1], 1.5, '초소 배치'); m.hold = this.t + 20; }); if (!F.length && !s.nsR && Q.every(p => L.some(m => hyp(m.x - p[0], m.z - p[1]) < 1))) { s.nsR = 1; this.rec(s, '완료', `${G.pn32?.(n) || n.no + '번 초소'} 안에 ${Q.length}명 배치`); }
 };
 const cov0 = S.cover; S.cover = function (m, x, z, r, thr, why) { const n = m.side && m.state === 'ok' && !m.panic && inPost(m.s, m.x, m.z); if (n && !/패닉|수류탄/.test(why || '')) return; return cov0.call(this, m, x, z, r, thr, why); };
 const br0 = S.brain; S.brain = function (s) {

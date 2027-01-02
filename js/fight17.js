@@ -17,7 +17,7 @@ const br0 = S.brain; S.brain = function (s) { const r = br0.call(this, s); this.
 // ---------- K4 유탄 여덟 발쯤이면 모래주머니 초소가 무너진다. 콘크리트 벙커와 전차는 그대로다 ----------
 const bl0 = S.blast; S.blast = function (x, z, r, by, s, pz) {
   bl0.call(this, x, z, r, by, s, pz); if (this.bw !== 'K4 유탄기관포') return;
-  for (const n of M.nests) if (!n.gone && hyp(n.x - x, n.z - z) < 3.2 && (n.k4 = (n.k4 || 0) + 1) >= B.nest) { const p = M.wreckPos(n.x, n.z, 1.6); if (p) { this.fx.push({ k: 'posdown', ...p }); if (by?.s && !by.side) this.rec(by.s, '결과', '유탄으로 적 초소를 무너뜨림'); } }
+  for (const n of M.nests) if (!n.gone && hyp(n.x - x, n.z - z) < 3.2 && (n.k4 = (n.k4 || 0) + 1) >= B.nest) { const p = M.wreckPos(n.x, n.z, 1.6); if (p) { this.fx.push({ k: 'posdown', ...p }); if (by?.s && !by.side) this.rec(by.s, '결과', `유탄으로 적 ${G.pk32?.(n) === '사대' ? '사대를' : '초소를'} 무너뜨림`); } }
 };
 // ---------- 중화기 보급: 총은 그 자리에 두고 두 명이 트럭에 다녀온다. 쏘는 동안에도 받을 수 있다 ----------
 const st0 = S.hvStay; S.hvStay = function (m, ...a) { return m.run17 ? false : st0.call(this, m, ...a); };
